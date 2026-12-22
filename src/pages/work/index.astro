@@ -1,0 +1,166 @@
+---
+import Base from "../../layouts/Base.astro";
+import { works } from "../../data/site";
+import "../../styles/work.css";
+const icons = [
+  "M2 12h3l2-7 3 15 4-18 3 15 2-5h3",
+  "M12 2 22 7.5v10L12 23 2 17.5v-10L12 2ZM2 7.5 12 13l10-5.5M12 13v10",
+  "M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1116 0ZM15 10a3 3 0 11-6 0 3 3 0 016 0Z",
+  "M1 8 12 2l11 6-11 6L1 8Zm1 5 10 5 10-5M2 17l10 5 10-5",
+];
+---
+
+<Base title="精选作品" active="work">
+  <main class="archive">
+    <section class="index-rail">
+      <h1>
+        <span aria-hidden="true">＋</span>精选作品
+      </h1>
+      <div class="project-links">
+        {works.map((p, i) => (
+          <a
+            class="project-link"
+            data-key={p.slug}
+            aria-current={i === 0 ? "true" : undefined}
+            href={"/work/" + p.slug + "/"}
+          >
+            <span class="num">{p.number}</span>
+            <strong style={`view-transition-name:title-${p.slug}`}>
+              {p.name}
+            </strong>
+            <span class="go">↗</span>
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.35"
+              stroke-linejoin="round"
+            >
+              <path d={icons[i]} />
+            </svg>
+          </a>
+        ))}
+      </div>
+      <div class="specs" aria-live="polite">
+        {works.map((p, i) => (
+          <dl hidden={i !== 0}>
+            <div>
+              <dt>项目</dt>
+              <dd>
+                {p.number} / 0{works.length}
+              </dd>
+            </div>
+            <div>
+              <dt>方向</dt>
+              <dd>{p.role}</dd>
+            </div>
+            <div>
+              <dt>技术</dt>
+              <dd>{p.stack}</dd>
+            </div>
+          </dl>
+        ))}
+      </div>
+    </section>
+    <section class="showcase" aria-label="项目预览">
+      {works.map((p, i) => (
+        <a
+          class="art"
+          href={"/work/" + p.slug + "/"}
+          aria-hidden={i !== 0 ? "true" : "false"}
+          tabindex={i === 0 ? 0 : -1}
+        >
+          <img
+            src={"/images/" + p.slug + "-object.webp"}
+            alt={p.object}
+            fetchpriority={i === 0 ? "high" : "auto"}
+          />
+          <div>
+            <h2>{p.description}</h2>
+            <span>查看案例 ↗</span>
+          </div>
+        </a>
+      ))}
+      <div class="cycle">
+        <button aria-label="上一个项目">←</button>
+        <button aria-label="下一个项目">→</button>
+      </div>
+    </section>
+  </main>
+</Base>
+<script>
+  const links = [
+    ...document.querySelectorAll<HTMLAnchorElement>(".project-link"),
+  ];
+  const images = [...document.querySelectorAll<HTMLAnchorElement>(".art")];
+  const specs = [...document.querySelectorAll<HTMLElement>(".specs dl")];
+  const preview = document.querySelector<HTMLElement>(".showcase")!;
+  let current = 0;
+  function show(index: number) {
+    current = (index + links.length) % links.length;
+    links.forEach((link, i) => {
+      const on = i === current;
+      if (on) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+      images[i].ariaHidden = String(!on);
+      images[i].tabIndex = on ? 0 : -1;
+      specs[i].hidden = !on;
+    });
+    history.replaceState(
+      { ...history.state, project: links[current].dataset.key },
+      "",
+    );
+  }
+  const requested = location.hash.slice(1);
+  const saved = links.findIndex(
+    (link) => link.dataset.key === (history.state?.project ?? requested),
+  );
+  show(Math.max(0, saved));
+  links.forEach((link, i) => {
+    link.addEventListener("pointerenter", (e) => {
+      if (e.pointerType === "mouse") show(i);
+    });
+    link.addEventListener("focus", () => show(i));
+    link.addEventListener("click", () => show(i));
+  });
+  document
+    .querySelectorAll<HTMLButtonElement>(".cycle button")
+    .forEach((btn, i) => (btn.onclick = () => show(current + (i ? 1 : -1))));
+  document.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      if (!document.activeElement?.matches(".project-link")) return;
+    }
+    const dir = ["ArrowLeft", "ArrowUp"].includes(e.key)
+      ? -1
+      : ["ArrowRight", "ArrowDown"].includes(e.key)
+        ? 1
+        : 0;
+    if (!dir) return;
+    e.preventDefault();
+    show(current + dir);
+    links[current].focus({ preventScroll: true });
+  });
+  let start: number | undefined;
+  preview.addEventListener(
+    "touchstart",
+    (e) => {
+      start = e.touches[0].clientX;
+    },
+    { passive: true },
+  );
+  preview.addEventListener(
+    "touchend",
+    (e) => {
+      if (start === undefined) return;
+      const dx = e.changedTouches[0].clientX - start;
+      if (Math.abs(dx) > 44) {
+        e.preventDefault();
+        show(current - Math.sign(dx));
+      }
+      start = undefined;
+    },
+    { passive: false },
+  );
+</script>

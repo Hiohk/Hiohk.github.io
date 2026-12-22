@@ -1,0 +1,10 @@
+node_modules/
+.astro/
+dist/
+.DS_Store
+.impeccable/build/
+.guestbook/
+
+.wrangler/
+.dev.vars*
+.env*

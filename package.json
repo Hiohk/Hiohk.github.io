@@ -1,0 +1,33 @@
+{
+  "name": "hakliu-portfolio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "check": "astro check",
+    "preview": "astro preview",
+    "cf:migrate": "wrangler d1 migrations apply hakliu-guestbook --local",
+    "cf:dev": "npm run build && npm run cf:migrate && wrangler dev --local",
+    "cf:deploy": "npm run build && wrangler deploy",
+    "cf:check": "npm run build && wrangler deploy --dry-run"
+  },
+  "dependencies": {
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/inter": "^5.3.2",
+    "astro": "^5.18.2",
+    "gsap": "^3.15.1",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.4",
+    "@astrojs/language-server": "2.15.4",
+    "@types/three": "^0.180.0",
+    "prettier": "3.10.3",
+    "prettier-plugin-astro": "1.1.2",
+    "sharp": "^0.34.5",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.176.2"
+  }
+}

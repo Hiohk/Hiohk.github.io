@@ -1,0 +1,100 @@
+---
+import "@fontsource/anton/latin-400.css";
+import "@fontsource/inter/latin-800.css";
+import "../styles/site.css";
+import "../styles/transitions.css";
+import "../styles/theme.css";
+import { navigation } from "../data/site";
+const { title, active } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <script is:inline>
+      // Resolve before the first paint, including direct links to inner pages.
+      try {
+        const saved = localStorage.getItem("hakliu.theme");
+        document.documentElement.dataset.theme =
+          saved === "night" || saved === "day"
+            ? saved
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "night"
+              : "day";
+      } catch {
+        document.documentElement.dataset.theme = matchMedia(
+          "(prefers-color-scheme: dark)",
+        ).matches
+          ? "night"
+          : "day";
+      }
+    </script>
+    <link rel="icon" href="data:," />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Hakliu · 前端开发工程师的精选作品、技术文章与生活碎片"
+    />
+    <meta name="robots" content="noindex" />
+    <title>{title} · HAKLIU</title>
+  </head>
+  <body
+    class:list={{
+      "life-site":
+        active === "life" || active === "guestbook" || active === "about",
+      "work-site": active === "work",
+      "writing-site": active === "writing",
+    }}
+  >
+    <header>
+      <a class="brand" href="/" aria-label="Hakliu 首页">
+        <svg viewBox="0 0 80 40" fill="currentColor" aria-hidden="true">
+          <path d="M0 39 21 1h14L27 15h15L50 1h14L43 39H29l8-14H22l-8 14ZM49 39l13-23h14l-7 12h11l-6 11Z" />
+        </svg>
+        HAKLIU
+      </a>
+      <slot name="album-controls" />
+      <nav aria-label="主导航">
+        {navigation.map(([slug, label]) => (
+          <a
+            href={"/" + slug + "/"}
+            aria-current={active === slug ? "page" : undefined}
+          >
+            {label}
+          </a>
+        ))}
+      </nav>
+      <button
+        id="theme-toggle"
+        type="button"
+        aria-label="夜间模式"
+        aria-pressed="false"
+      >
+        <svg
+          viewBox="0 0 28 28"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <g class="sun">
+            <circle cx="14" cy="14" r="5.4" />
+            {Array.from({ length: 8 }, (_, i) => (
+              <path d="M14 2v3" transform={"rotate(" + i * 45 + " 14 14)"} />
+            ))}
+          </g>
+          <g class="moon">
+            <path d="M20 19A11 11 0 0 1 9 4a11 11 0 1 0 15 14q-2 1-4 1Z" />
+            <path d="M20 4v6m-3-3h6" />
+          </g>
+        </svg>
+      </button>
+    </header>
+    <slot />
+    <script src="../analytics.ts"></script>
+    <script src="../theme.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,51 @@
+---
+import "../styles/mailcard.css";
+const { item } = Astro.props;
+---
+
+<div class="mail-card" data-stamp={item.stamp}>
+  <div class="postmark" aria-hidden="true">
+    <svg
+      viewBox="0 0 156 80"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.1"
+    >
+      <circle cx="39" cy="40" r="36" />
+      <circle cx="39" cy="40" r="27" stroke-dasharray="2 1.8" />
+      <path d="M15 30h48M15 50h48" />
+      <g
+        fill="currentColor"
+        stroke="none"
+        font-family="monospace"
+        text-anchor="middle"
+      >
+        <text x="39" y="23" font-size="9">
+          HAKLIU
+        </text>
+        <text class="mail-date" x="39" y="43" font-size="8">
+          {item.date}
+        </text>
+        <text x="39" y="61" font-size="9">
+          POST
+        </text>
+      </g>
+      {Array.from({ length: 6 }, (_, i) => (
+        <path d={"M80 " + (17 + 9 * i) + "q10 -6 20 0t20 0t20 0t20 0"} />
+      ))}
+    </svg>
+  </div>
+  <div class="stamp" aria-hidden="true">
+    <img src={"/stamps/" + item.stamp + ".svg"} alt="" />
+  </div>
+  <p>{item.message}</p>
+  <span class="signature">— {item.name}</span>
+  <svg
+    class="emboss"
+    viewBox="0 0 80 40"
+    fill="currentColor"
+    aria-hidden="true"
+  >
+    <path d="M0 39 21 1h14L27 15h15L50 1h14L43 39H29l8-14H22l-8 14ZM49 39l13-23h14l-7 12h11l-6 11Z" />
+  </svg>
+</div>

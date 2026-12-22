@@ -1,0 +1,108 @@
+---
+import Base from "../layouts/Base.astro";
+import MailCard from "../components/MailCard.astro";
+import { samples, stampNames, staticGuestbook } from "../data/mail";
+import "../styles/life.css";
+import "../styles/guestbook.css";
+---
+
+<Base title="留言簿" active="guestbook">
+  <main class="postal">
+    <section class="writing-desk" id="write">
+      <h1>写张明信片</h1>
+      <p>
+        写下此刻的想法、问题或一句话，
+        <br />
+        {staticGuestbook ? "在本机预览你的明信片。" : "我会认真阅读。"}
+      </p>
+      <form method="post" action="/api/postcards">
+        <label>
+          昵称 <small>选填</small>
+          <input name="name" autocomplete="nickname" maxlength="24" />
+        </label>
+        <label>
+          留言
+          <textarea
+            name="message"
+            required
+            rows="4"
+            aria-describedby="length"
+          ></textarea>
+        </label>
+        <output id="length">0 / 200</output>
+        <fieldset>
+          <legend>邮票</legend>
+          {stampNames.map((name, i) => (
+            <label>
+              <input
+                type="radio"
+                name="stamp"
+                value={i}
+                checked={i === 0}
+                aria-label={name}
+              />
+              <img src={"/stamps/" + i + ".svg"} alt="" />
+            </label>
+          ))}
+        </fieldset>
+        <div class="send-row">
+          <button type="submit" disabled={staticGuestbook}>
+            {staticGuestbook ? "预览 ↗" : "寄出 ↗"}
+          </button>
+          <small>
+            {staticGuestbook ? "仅本机可见，不会寄出" : "审核通过后公开"}
+          </small>
+        </div>
+        <p role="status" class="feedback"></p>
+      </form>
+      <div class="receipt" hidden tabindex="-1">
+        <h2>已寄出</h2>
+        <p>明信片已收到，审核通过后会出现在留言簿里。</p>
+        <button>再写一张 ↗</button>
+      </div>
+    </section>
+    <section class="inbox" aria-label="翻阅明信片">
+      <div class="envelope" aria-hidden="true">
+        <i></i>
+        <i></i>
+      </div>
+      <button class="pile" aria-label="展开阅读当前明信片">
+        {samples.slice(0, 3).map((item) => (
+          <MailCard item={item} />
+        ))}
+      </button>
+      <div class="browse">
+        <span class="source">示例</span>
+        <button data-dir="-1" aria-label="上一张">
+          ←
+        </button>
+        <output aria-live="polite">01 / 04</output>
+        <button data-dir="1" aria-label="下一张">
+          →
+        </button>
+        <a href="#write">写一张 ↗</a>
+      </div>
+      <p class="offline" hidden>
+        留言服务暂不可用，<a href="/about/#contact">联系我 ↗</a>
+      </p>
+    </section>
+  </main>
+  <dialog class="read-mail" aria-label="阅读明信片">
+    <button class="dismiss" aria-label="关闭">
+      ×
+    </button>
+    <article>
+      <MailCard item={samples[0]} />
+    </article>
+    <div class="browse">
+      <button data-dir="-1" aria-label="上一张">
+        ←
+      </button>
+      <output>01 / 04</output>
+      <button data-dir="1" aria-label="下一张">
+        →
+      </button>
+    </div>
+  </dialog>
+</Base>
+<script src="../scene/postal.ts"></script>

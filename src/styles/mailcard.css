@@ -1,0 +1,97 @@
+.mail-card {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 1.64;
+  container-type: inline-size;
+  color: #242124;
+  background: linear-gradient(128deg, #f5efe9, #fffcf3 55%, #f1eae1);
+  border-radius: 3px;
+  box-shadow:
+    0 1px 2px #38251544,
+    0 6px 9px #34231820,
+    0 24px 28px -8px #33241650,
+    inset 0 0 1px 1px #fff9;
+  font-family: "Kaiti SC", STKaiti, KaiTi, "Songti SC", serif;
+  text-align: left;
+}
+.mail-card:after,
+.envelope:after,
+.stamp:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.32;
+  mix-blend-mode: multiply;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55 .86' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.76' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+}
+.mail-card p {
+  position: absolute;
+  top: 15%;
+  left: 8%;
+  width: 59%;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  font:
+    500 6.25cqw/1.55 "Kaiti SC",
+    STKaiti,
+    KaiTi,
+    "Songti SC",
+    serif;
+  letter-spacing: 0.064em;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  transform: rotate(-2deg);
+}
+.mail-card .signature {
+  position: absolute;
+  bottom: 10%;
+  left: 21%;
+  width: 50%;
+  font-size: 6cqw;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+  font-style: italic;
+}
+.emboss {
+  position: absolute;
+  bottom: 7%;
+  left: 6%;
+  width: 10%;
+  color: #e2d9cf;
+  filter: drop-shadow(-1px -1px 1px white) drop-shadow(0 1px 0.4px #76635099);
+}
+.stamp {
+  position: absolute;
+  right: 4%;
+  top: 5%;
+  width: 24%;
+  padding: 1.6%;
+  background: #fffdf7;
+  rotate: -3deg;
+  box-shadow: 0 1px 3px #34231836;
+  outline: 0.62cqw dotted #c5b7aa;
+  outline-offset: -0.6cqw;
+}
+.stamp img {
+  width: 100%;
+  display: block;
+}
+.postmark {
+  position: absolute;
+  right: 0;
+  top: 32%;
+  width: 44%;
+  z-index: 1;
+  color: #25222dcc;
+  transform: rotate(5deg);
+}
+.postmark svg {
+  width: 100%;
+}

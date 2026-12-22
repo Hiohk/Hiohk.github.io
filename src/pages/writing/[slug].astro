@@ -1,0 +1,88 @@
+---
+import Base from "../../layouts/Base.astro";
+import Diagram from "../../components/Diagram.astro";
+import { notes, pageSize } from "../../data/notes";
+import "../../styles/writing.css";
+export function getStaticPaths() {
+  return notes.map(({ slug }, i) => ({ params: { slug }, props: { i } }));
+}
+const { i } = Astro.props;
+const note = notes[i],
+  page = Math.floor(i / pageSize) + 1;
+const url = "/writing/" + (page > 1 ? "?page=" + page : "");
+const { Content, getHeadings } = note.md;
+const sections = getHeadings().filter((h) => h.depth === 2);
+const next = notes[(i + 1) % notes.length];
+---
+
+<Base active="writing" title={note.title}>
+  <progress
+    class="reading-progress"
+    value="0"
+    max="1"
+    aria-label="阅读进度"
+  ></progress>
+  <main class="reader">
+    <aside>
+      <a href={url} class="back-notes">
+        ←　文章目录
+      </a>
+      <details open>
+        <summary>本篇章节</summary>
+        <ol>
+          {sections.map((h, k) => (
+            <li>
+              <a
+                href={"#" + h.slug}
+                aria-current={k === 0 ? "location" : undefined}
+              >
+                {h.text}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </details>
+      <dl>
+        <div>
+          <dt>发布日期</dt>
+          <dd>{note.date}</dd>
+        </div>
+        <div>
+          <dt>技术标签</dt>
+          <dd>{note.tags}</dd>
+        </div>
+        <div>
+          <dt>阅读时长</dt>
+          <dd>约 {note.minutes} 分钟</dd>
+        </div>
+      </dl>
+    </aside>
+    <article>
+      <h1 style={"view-transition-name:note-" + note.slug}>{note.title}</h1>
+      <div class="byline">
+        {note.date}　/　{note.tags}　/　{note.minutes} 分钟
+      </div>
+      <p class="lead">{note.intro}</p>
+      <div class="prose">
+        {["orbit", "waveform", "spring", "space"].includes(note.slug) && (
+          <button class="drawing" aria-label="放大技术插图">
+            <Diagram
+              kind={["space", "orbit"].includes(note.slug) ? "orbit" : "wave"}
+            />
+          </button>
+        )}
+        <Content />
+      </div>
+      <div class="endnotes">
+        <a href={url}>全部文章</a>
+        <a href={"/writing/" + next.slug + "/"}>下一篇　{next.title} ↗</a>
+      </div>
+    </article>
+  </main>
+  <dialog class="zoom" aria-label="技术插图">
+    <form method="dialog">
+      <button aria-label="关闭插图">×</button>
+    </form>
+  </dialog>
+</Base>
+<script src="../../writing/reader.ts"></script>

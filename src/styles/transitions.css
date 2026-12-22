@@ -1,0 +1,150 @@
+/* Cross-document transitions preserve ordinary links, native history and WebGL teardown. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  header {
+    view-transition-name: masthead;
+  }
+  .showcase,
+  .case-body figure {
+    view-transition-name: project-media;
+  }
+  ::view-transition-group(*) {
+    animation-duration: 0.56s;
+    animation-timing-function: cubic-bezier(0.22, 0.76, 0.16, 1);
+  }
+  ::view-transition-old(root) {
+    animation: depart 0.22s ease-out both;
+  }
+  ::view-transition-new(root) {
+    animation: arrive 0.42s 0.17s cubic-bezier(0.18, 0.79, 0.22, 1) both;
+  }
+  ::view-transition-old(project-media),
+  ::view-transition-new(project-media) {
+    height: 100%;
+    object-fit: cover;
+    overflow: clip;
+  }
+  ::view-transition-new(project-media):only-child {
+    animation: unpack 0.52s 0.16s cubic-bezier(0.17, 0.8, 0.2, 1) both;
+  }
+  ::view-transition-old(project-media):only-child {
+    animation: depart 0.36s both;
+  }
+  ::view-transition-group(masthead) {
+    z-index: 3;
+  }
+  @keyframes depart {
+    to {
+      opacity: 0;
+      transform: translateY(-12px) scale(0.976);
+    }
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(15px);
+    }
+  }
+  @keyframes unpack {
+    from {
+      opacity: 0;
+      clip-path: inset(8% 84% 9% 0);
+      transform: translateX(-3%) rotate(-1deg);
+    }
+    to {
+      opacity: 1;
+      clip-path: inset(0);
+      transform: none;
+    }
+  }
+  @supports not (view-transition-name: root) {
+    .work-site main {
+      animation: arrive 0.46s both;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orbit:has(dialog[open] article[data-number="1"]:not([hidden])) .stage,
+  .book {
+    view-transition-name: journal;
+  }
+  ::view-transition-old(journal) {
+    animation: close-book 0.35s ease-in both;
+  }
+  ::view-transition-new(journal) {
+    animation: open-book 0.62s 0.09s cubic-bezier(0.19, 0.72, 0.19, 1) both;
+  }
+  @keyframes open-book {
+    from {
+      opacity: 0;
+      transform: perspective(1600px) translate(-10%, 2%) scale(0.64)
+        rotateY(26deg) rotateZ(-5deg);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes close-book {
+    to {
+      opacity: 0;
+      transform: perspective(1600px) scale(0.89) rotateY(-13deg);
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .entries strong,
+  .reader h1 {
+    view-transition-class: note-title;
+  }
+  ::view-transition-new(.note-title):only-child {
+    animation: arrive 0.32s 0.3s both;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .prints button[aria-pressed="true"] img,
+  .exposure img {
+    view-transition-name: negative;
+  }
+  ::view-transition-group(negative) {
+    animation-duration: 0.72s;
+    z-index: 2;
+  }
+  ::view-transition-old(negative),
+  ::view-transition-new(negative) {
+    height: 100%;
+    object-fit: cover;
+    overflow: clip;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .letter-preview .mail-card,
+  .pile .mail-card:first-child {
+    view-transition-name: letter;
+  }
+  ::view-transition-group(letter) {
+    animation-duration: 0.72s;
+    z-index: 2;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage.handoff .avatar-transfer,
+  .closeup {
+    view-transition-name: profile;
+  }
+  ::view-transition-group(profile) {
+    animation-duration: 0.78s;
+    animation-timing-function: cubic-bezier(0.18, 0.77, 0.2, 1);
+  }
+  ::view-transition-old(profile),
+  ::view-transition-new(profile) {
+    height: 100%;
+    width: 100%;
+    object-fit: fill;
+  }
+  ::view-transition-new(profile):only-child {
+    animation: arrive 0.48s ease-out both;
+  }
+}

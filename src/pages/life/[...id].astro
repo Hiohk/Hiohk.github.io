@@ -1,0 +1,125 @@
+---
+import Base from "../../layouts/Base.astro";
+import { moments } from "../../data/life";
+import "../../styles/life.css";
+export function getStaticPaths() {
+  return moments.map((m, index) => ({
+    params: { id: index ? m.id : undefined },
+    props: { index },
+  }));
+}
+const { index } = Astro.props;
+const item = moments[index];
+const months = [...new Set(moments.map((m) => m.date.slice(0, 7)))];
+---
+
+<Base title={item.title + " · 生活碎片"} active="life">
+  <div
+    slot="album-controls"
+    class="album-controls"
+    role="group"
+    aria-label="相册模式"
+  >
+    <button data-mode="film" aria-pressed="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M2 4h20v16H2zM6 4v16M18 4v16M2 9h4m12 0h4M2 15h4m12 0h4" />
+      </svg>
+      胶片
+    </button>
+    <button data-mode="gallery" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M2 12l10-5 10 5-10 5zM2 17l10 5 10-5M2 7l10-5 10 5" />
+      </svg>
+      空间画廊
+    </button>
+  </div>
+  <main class="album" data-index={index}>
+    <h1>生活碎片</h1>
+    <section class="gallery" aria-label="空间画廊" hidden>
+      {moments.map((m) => (
+        <button aria-label={m.title} tabindex="-1">
+          {m.src ? (
+            <canvas aria-hidden="true"></canvas>
+          ) : (
+            <span class="memo">{m.alt}</span>
+          )}
+        </button>
+      ))}
+      <span class="scroll-guide" aria-hidden="true">
+        ↕　滚动浏览　·　点击放大
+      </span>
+    </section>
+    <button class="exposure" aria-label="放大查看">
+      {item.src ? (
+        <img src={item.src} alt={item.alt} fetchpriority="high" />
+      ) : (
+        <span class="memo">{item.alt}</span>
+      )}
+    </button>
+    <div class="legend">
+      <label class="calendar">
+        <time>{item.date.replaceAll("-", ".")}</time>⌄
+        <select aria-label="按月份回看">
+          {months.map((month) => (
+            <option value={month} selected={item.date.startsWith(month)}>
+              {month.replace("-", " 年 ")} 月
+            </option>
+          ))}
+        </select>
+      </label>
+      <span class="place">{item.place}</span>
+      <strong>{item.title}</strong>
+      <div class="switcher">
+        <output aria-live="polite"></output>
+        {[-1, 1].map((dir) => (
+          <a
+            href={moments[(index + dir + moments.length) % moments.length].href}
+            data-step={dir}
+            aria-label={dir < 0 ? "上一张" : "下一张"}
+          >
+            {dir < 0 ? "←" : "→"}
+          </a>
+        ))}
+      </div>
+    </div>
+    <div class="strip" aria-label="胶片条">
+      {moments.map((m, i) => (
+        <a
+          href={m.href}
+          aria-label={m.title}
+          aria-current={i === index ? "true" : undefined}
+        >
+          {m.src ? (
+            <img src={m.src} data-focus={m.focus} alt="" />
+          ) : (
+            <span class="memo">{m.title}</span>
+          )}
+        </a>
+      ))}
+    </div>
+  </main>
+  <dialog class="viewer" aria-label="放大查看">
+    <div class="light"></div>
+    <div class="tools">
+      <button class="magnify" aria-label="放大两倍">
+        ＋
+      </button>
+      <button class="dismiss" aria-label="关闭" autofocus>
+        ×
+      </button>
+    </div>
+    <div class="viewer-caption">
+      <span aria-live="polite"></span>
+      <div class="switcher">
+        <output></output>
+        <button data-step="-1" aria-label="上一张">
+          ←
+        </button>
+        <button data-step="1" aria-label="下一张">
+          →
+        </button>
+      </div>
+    </div>
+  </dialog>
+</Base>
+<script src="../../scene/album.ts"></script>

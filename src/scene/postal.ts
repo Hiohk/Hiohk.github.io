@@ -1,0 +1,327 @@
+import {
+  staticGuestbook,
+  fill,
+  readPage,
+  samples,
+  type Card,
+} from "../data/mail";
+const get = <T extends HTMLElement = HTMLElement>(s: string) =>
+  document.querySelector<T>(s)!;
+const pile = get(".pile"),
+  reader = get<HTMLDialogElement>(".read-mail");
+const cards = [...pile.querySelectorAll<HTMLElement>(".mail-card")];
+const full = get(".read-mail .mail-card");
+const motion = !matchMedia("(prefers-reduced-motion:reduce)").matches;
+let entries: Card[] = samples,
+  index = 0,
+  more = false,
+  cursor = 0,
+  loading = false;
+const endpoint = "/api/postcards";
+function draw() {
+  cards.forEach((el, i) => {
+    el.hidden = i >= entries.length;
+    if (!el.hidden) fill(el, entries[(index + i) % entries.length]);
+  });
+  fill(full, entries[index]);
+  full.scrollTop = 0;
+  get(".source").textContent = entries === samples ? "示例" : "来信";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  document
+    .querySelectorAll(".browse output")
+    .forEach(
+      (el) =>
+        (el.textContent =
+          pad(index + 1) + " / " + pad(entries.length) + (more ? "+" : "")),
+    );
+  document
+    .querySelectorAll<HTMLButtonElement>("[data-dir]")
+    .forEach((el) => (el.disabled = entries.length === 1));
+}
+async function load() {
+  if (loading) return;
+  loading = true;
+  try {
+    const page = await readPage(cursor);
+    if (page.cards.length) {
+      if (entries === samples) {
+        entries = [];
+        index = 0;
+      }
+      for (const row of page.cards) {
+        cursor = row.id;
+        entries.push(row);
+      }
+      more = page.more;
+      draw();
+    }
+    get(".offline").hidden = true;
+  } catch {
+    get(".offline").hidden = false;
+  } finally {
+    loading = false;
+  }
+}
+draw();
+load();
+function effect(
+  el: HTMLElement,
+  frames: Keyframe[],
+  duration = 460,
+  easing = "cubic-bezier(.2,.78,.22,1)",
+) {
+  if (motion)
+    return el.animate(frames, {
+      duration,
+      easing,
+    });
+}
+function turn(dir: number) {
+  if (reader.classList.contains("previewing")) return;
+  if (entries.length < 2) return;
+  if (dir > 1) {
+    index = (index + dir) % entries.length;
+    draw();
+    effect(cards[0], [
+      { transform: "translate(14%,25%) rotate(14deg)" },
+      { transform: "none" },
+    ]);
+    return;
+  }
+  const el = reader.open ? full : cards[0];
+  const ghost = el.cloneNode(true) as HTMLElement;
+  if (motion) {
+    ghost.inert = true;
+    ghost.style.cssText =
+      "position:absolute;inset:0 auto auto 0;pointer-events:none;z-index:7;view-transition-name:none";
+    if (!reader.open) {
+      ghost.style.top = el.offsetTop + "px";
+      ghost.style.left = el.offsetLeft + "px";
+      ghost.style.rotate = "-10deg";
+    }
+    // Keep the outgoing card above the stack without changing its sibling positions.
+    const overlay = document.createElement("div");
+    overlay.style.cssText =
+      "position:absolute;inset:0;pointer-events:none;z-index:6";
+    overlay.append(ghost);
+    el.parentElement!.append(overlay);
+    const anim = effect(
+      ghost,
+      [
+        { transform: "none", opacity: 1 },
+        {
+          transform:
+            "translate(" + -dir * 55 + "%,-12%) rotate(" + -dir * 17 + "deg)",
+          opacity: 0,
+        },
+      ],
+      420,
+    )!;
+    anim.finished.then(
+      () => overlay.remove(),
+      () => overlay.remove(),
+    );
+  }
+  index = (index + dir + entries.length) % entries.length;
+  draw();
+  effect(el, [
+    { opacity: 0.4, transform: "translate(" + dir * 13 + "%,8%) rotate(9deg)" },
+    { opacity: 1, transform: "none" },
+  ]);
+  if (more && index >= entries.length - 3) load();
+}
+document
+  .querySelectorAll<HTMLElement>("[data-dir]")
+  .forEach((el) => (el.onclick = () => turn(Number(el.dataset.dir))));
+document.addEventListener("keydown", (e) => {
+  if (
+    e.target instanceof HTMLInputElement ||
+    e.target instanceof HTMLTextAreaElement ||
+    e.altKey ||
+    e.ctrlKey ||
+    e.metaKey
+  )
+    return;
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+    e.preventDefault();
+    turn(e.key === "ArrowRight" ? 1 : -1);
+  }
+});
+let swiped = false;
+for (const area of [pile, full]) {
+  let start: number | null = null;
+  area.onpointerdown = (e) => {
+    if (!e.isPrimary || e.button !== 0) return;
+    start = e.clientX;
+    swiped = false;
+  };
+  area.onpointercancel = () => (start = null);
+  area.onpointerup = (e) => {
+    if (start !== null && Math.abs(e.clientX - start) > 40) {
+      swiped = true;
+      turn(Math.sign(start - e.clientX));
+    }
+    start = null;
+  };
+  area.ondragstart = (e) => e.preventDefault();
+}
+pile.onclick = (e) => {
+  if (swiped && e.detail) return;
+  const n = cards.indexOf((e.target as HTMLElement).closest(".mail-card")!);
+  if (n > 0) {
+    turn(n);
+    return;
+  }
+  reader.showModal();
+  full.scrollTop = 0;
+  effect(full, [
+    { transform: "scale(.65) rotate(-10deg)", opacity: 0 },
+    { transform: "none", opacity: 1 },
+  ]);
+};
+get(".dismiss").onclick = () => reader.close();
+reader.onclick = (e) => {
+  if (e.target === reader) reader.close();
+};
+const form = get<HTMLFormElement>("form"),
+  message = get<HTMLTextAreaElement>("textarea"),
+  name = get<HTMLInputElement>("[name=name]"),
+  submit = get<HTMLButtonElement>("[type=submit]"),
+  receipt = get(".receipt");
+const feedback = get(".feedback"),
+  count = get("#length");
+const key = "postcard-draft";
+function draft() {
+  return {
+    name: name.value,
+    message: message.value,
+    stamp: Number(new FormData(form).get("stamp")),
+  };
+}
+function update() {
+  const n = [...message.value].length;
+  count.textContent = n + " / 200";
+  count.classList.toggle("over", n > 200);
+  message.setCustomValidity(
+    n > 200
+      ? "留言请控制在 200 字以内。"
+      : n && !message.value.trim()
+        ? "请写下留言。"
+        : "",
+  );
+}
+try {
+  const saved = JSON.parse(sessionStorage.getItem(key) || "null");
+  if (saved) {
+    name.value = saved.name;
+    message.value = saved.message;
+    form.querySelector<HTMLInputElement>(
+      'input[type=radio][value="' + saved.stamp + '"]',
+    )!.checked = true;
+  }
+} catch {}
+update();
+form.oninput = () => {
+  update();
+  feedback.textContent = "";
+  try {
+    sessionStorage.setItem(key, JSON.stringify(draft()));
+  } catch {}
+};
+if (staticGuestbook) submit.disabled = false;
+reader.onclose = () => {
+  if (reader.classList.contains("previewing")) {
+    reader.classList.remove("previewing");
+    draw();
+  }
+};
+form.onsubmit = async (e) => {
+  e.preventDefault();
+  if (submit.disabled) return;
+  const data = draft();
+  if (staticGuestbook) {
+    fill(full, {
+      ...data,
+      name: data.name.trim() || "匿名",
+      date: new Date().toISOString().slice(2, 10).replaceAll("-", "."),
+    });
+    reader.classList.add("previewing");
+    reader.showModal();
+    full.scrollTop = 0;
+    effect(full, [
+      { transform: "translateY(15%) rotate(-9deg)", opacity: 0 },
+      { transform: "none", opacity: 1 },
+    ]);
+    return;
+  }
+  submit.textContent = "寄送中…";
+  feedback.textContent = "";
+  for (const input of form.querySelectorAll("button,input,textarea"))
+    input.setAttribute("disabled", "");
+  try {
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (res.status === 429) {
+      feedback.textContent = "寄得太快了，请等 30 秒再试。";
+      return;
+    }
+    if (res.status !== 201 || (await res.json()).status !== "pending")
+      throw Error();
+    try {
+      sessionStorage.removeItem(key);
+    } catch {}
+    const outgoing = full.cloneNode(true) as HTMLElement;
+    outgoing.classList.add("outgoing");
+    fill(outgoing, {
+      ...data,
+      name: data.name || "匿名",
+      date: new Date().toISOString().slice(2, 10).replaceAll("-", "."),
+    });
+    document.body.append(outgoing);
+    const anim = effect(
+      outgoing,
+      [
+        { opacity: 0, transform: "translate(-50%,-10%) scale(.68)" },
+        {
+          opacity: 1,
+          transform: "translate(-50%,-50%) rotate(-6deg)",
+          offset: 0.36,
+        },
+        {
+          opacity: 1,
+          transform: "translate(-50%,-50%) rotate(-6deg)",
+          offset: 0.62,
+        },
+        {
+          opacity: 0,
+          transform: "translate(65%,-125%) rotate(14deg) scale(.35)",
+        },
+      ],
+      1350,
+      "ease-in-out",
+    );
+    if (anim) await anim.finished.catch(() => {});
+    outgoing.remove();
+    form.reset();
+    update();
+    form.hidden = true;
+    receipt.hidden = false;
+    receipt.focus();
+  } catch {
+    feedback.textContent = "未能确认寄送，草稿已保留。请稍后再试。";
+    get(".offline").hidden = false;
+  } finally {
+    submit.textContent = "寄出 ↗";
+    for (const input of form.querySelectorAll("button,input,textarea"))
+      input.removeAttribute("disabled");
+  }
+};
+get(".receipt button").onclick = () => {
+  receipt.hidden = true;
+  form.hidden = false;
+  message.focus();
+};

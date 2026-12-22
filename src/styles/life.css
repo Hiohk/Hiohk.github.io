@@ -1,0 +1,542 @@
+.life-site {
+  --edge: 3.6vw;
+  --mono: Menlo, monospace;
+  min-height: 100svh;
+  background: radial-gradient(
+    ellipse at 50% 55%,
+    #fff 20%,
+    #f4f3f6 75%,
+    #eeedf1
+  );
+  font:
+    500 clamp(14px, 1.2vw, 22px)/1.5 Arial,
+    "PingFang SC",
+    sans-serif;
+}
+.life-site header {
+  gap: 3vw;
+  padding: 2.5svh var(--edge);
+}
+.life-site header::before {
+  content: "";
+  order: 1;
+  flex: 1;
+  height: 1px;
+  background: #17161e45;
+}
+.life-site nav {
+  order: 2;
+  font:
+    500 clamp(15px, 1.2vw, 24px) Arial,
+    sans-serif;
+  gap: 2.35vw;
+}
+.life-site nav a {
+  border: 0;
+}
+.life-site .brand {
+  font:
+    800 clamp(18px, 1.42vw, 32px) Inter,
+    sans-serif;
+}
+.life-site button {
+  background: none;
+  font: inherit;
+  padding: 0;
+  border: none;
+}
+.album {
+  position: relative;
+  margin: 1.2svh var(--edge) 0;
+}
+.album h1 {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.exposure,
+.light {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: 100%;
+  height: min(39.15vw, 64svh);
+  touch-action: pan-y pinch-zoom;
+  cursor: zoom-in;
+  user-select: none;
+}
+.exposure img,
+.light img {
+  grid-area: 1/1;
+  max-width: 100%;
+  max-height: 100%;
+
+  display: block;
+  pointer-events: none;
+}
+.exposure,
+.light {
+  grid-template: 100% / 100%;
+}
+.exposure img,
+.light img {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+}
+.memo {
+  display: grid;
+  place-items: center;
+  white-space: pre-line;
+  background:
+    repeating-linear-gradient(#b1935820 0 1px, transparent 1px 2em), #faf6ea;
+  color: #20347b;
+  font:
+    500 clamp(18px, 2vw, 36px)/2 "Kaiti SC",
+    STKaiti,
+    serif;
+  box-shadow: 0 6px 20px #241d1630;
+  rotate: -2deg;
+  width: min(85%, 56vh);
+  height: 82%;
+}
+.legend,
+.viewer-caption,
+.tools,
+.switcher,
+.calendar {
+  display: flex;
+  align-items: center;
+}
+.legend {
+  min-height: 8svh;
+  gap: 1.55vw;
+  padding: 9px 0;
+}
+.calendar {
+  position: relative;
+  gap: 0.45em;
+  font: 500 0.95em var(--mono);
+}
+.calendar:hover,
+.calendar:focus-within {
+  color: var(--blue);
+}
+.calendar select {
+  position: absolute;
+  inset: -10px 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.place {
+  border-left: 1px solid #0005;
+  padding-left: 1.55vw;
+  font-weight: 600;
+}
+.legend strong {
+  font-weight: 400;
+  color: #555;
+}
+.switcher {
+  margin-left: auto;
+  gap: clamp(9px, 1.24vw, 24px);
+}
+.switcher output {
+  font: 500 0.96em var(--mono);
+  margin-right: 1vw;
+  white-space: nowrap;
+}
+.switcher a,
+.life-site .viewer button {
+  width: clamp(38px, 3.1vw, 58px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 1px solid;
+  border-radius: 50%;
+  font: 400 clamp(22px, 1.75vw, 34px)/1 Arial;
+}
+.switcher a:hover {
+  background: var(--blue);
+  color: white;
+  border-color: transparent;
+}
+.strip {
+  display: flex;
+  justify-content: safe center;
+  gap: 1.15vw;
+  padding: 7px 6px 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.strip a {
+  flex: 0 0 min(10.8vw, 17.6svh);
+  aspect-ratio: 1.48;
+  display: grid;
+  grid-template: 100%/100%;
+  overflow: hidden;
+  background: #ede7d6;
+  position: relative;
+}
+.strip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.42s;
+}
+.strip .memo {
+  width: 100%;
+  height: 100%;
+  font-size: clamp(14px, 1.28vw, 24px);
+  rotate: 0;
+}
+.strip a[aria-current] {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.strip a:hover img {
+  transform: scale(1.08);
+}
+.strip a:focus-visible {
+  outline: 3px solid;
+  outline-offset: 3px;
+}
+.album::after,
+.album::before {
+  content: "＋";
+  position: absolute;
+  bottom: 0;
+  font-size: 22px;
+  font-weight: 200;
+}
+.album::after {
+  right: 0;
+}
+.album::before {
+  left: 0;
+}
+html:has(.viewer[open]) {
+  overflow: hidden;
+}
+.viewer {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: none;
+  color: white;
+  background: #0c0c0e;
+  overflow: hidden;
+}
+.viewer::backdrop {
+  background: transparent;
+}
+.light {
+  height: 100%;
+  touch-action: none;
+}
+.light.enlarged {
+  cursor: grab;
+}
+.light.enlarged:active {
+  cursor: grabbing;
+}
+.tools,
+.viewer-caption {
+  position: absolute;
+  right: 0;
+  left: 0;
+  gap: 12px;
+  padding: clamp(16px, 2vw, 36px) 3vw;
+}
+.tools {
+  top: 0;
+  justify-content: flex-end;
+  background: linear-gradient(#0005, transparent);
+  pointer-events: none;
+}
+.viewer-caption {
+  bottom: 0;
+  background: linear-gradient(transparent, #000b);
+  pointer-events: none;
+  text-shadow: 0 1px 4px #000;
+}
+.life-site .viewer button {
+  pointer-events: auto;
+  background: #08090b66;
+  border-color: #fffa;
+}
+.life-site .viewer button:hover {
+  background: white;
+  color: black;
+}
+.life-site .viewer button[hidden] {
+  display: none;
+}
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .life-site header {
+    padding: 16px var(--edge);
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .life-site nav {
+    width: 100%;
+    justify-content: space-between;
+    font-size: clamp(13px, 3.6vw, 20px);
+  }
+  .album {
+    margin-top: 3vh;
+  }
+  .exposure {
+    height: clamp(240px, 49svh, 95vw);
+  }
+  .exposure {
+    position: relative;
+  }
+  .exposure[data-wide] img {
+    object-fit: cover;
+    object-position: 72% center;
+  }
+  .exposure:has(img)::after {
+    content: "⤢";
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    color: white;
+    background: #15182188;
+    font: 24px/36px Arial;
+    width: 36px;
+    border-radius: 50%;
+  }
+  .album::before,
+  .album::after {
+    display: none;
+  }
+  .legend {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 6px 10px;
+    margin: 1vh 0 2vh;
+  }
+  .legend strong {
+    grid-column: 1/3;
+    font-size: 18px;
+    font-weight: 600;
+    color: inherit;
+  }
+  .legend .switcher {
+    grid-row: 1/3;
+    grid-column: 3;
+    display: grid;
+    grid-template-columns: auto auto;
+  }
+  .legend output {
+    text-align: center;
+    grid-column: 1/3;
+    margin: 0;
+    font-size: 12px;
+  }
+  .strip {
+    gap: 12px;
+    scroll-snap-type: x proximity;
+  }
+  .strip a {
+    flex-basis: clamp(96px, 28vw, 160px);
+    scroll-snap-align: center;
+  }
+  .switcher a,
+  .life-site .viewer button {
+    width: 42px;
+  }
+  .viewer-caption span {
+    font-size: 13px;
+    max-width: 45%;
+  }
+  .memo {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .strip img {
+    transition: none;
+  }
+}
+
+.album-controls {
+  order: 1;
+  display: flex;
+  gap: 1.5em;
+  font-size: clamp(13px, 1.05vw, 18px);
+  font-weight: 500;
+}
+.album-controls button {
+  display: flex;
+  gap: 0.45em;
+  align-items: center;
+  min-height: 32px;
+  white-space: nowrap;
+}
+.album-controls svg {
+  width: 1.35em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.album-controls :is([aria-pressed="true"], button:hover) {
+  color: var(--blue);
+}
+body:has(.in-space) {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+.in-space {
+  flex: 1;
+  min-height: 0;
+  margin-top: 0;
+}
+.in-space :is(.exposure, .strip),
+.in-space::before,
+.in-space::after {
+  display: none;
+}
+.gallery {
+  position: absolute;
+  inset: 0 calc(-1 * var(--edge));
+  touch-action: pinch-zoom;
+  overflow: clip;
+  user-select: none;
+  cursor: grab;
+}
+.gallery button {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% 0;
+}
+.gallery [aria-current] {
+  cursor: zoom-in;
+}
+.gallery:active,
+.gallery:active button {
+  cursor: grabbing;
+}
+.gallery canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.gallery .memo {
+  width: 100%;
+  height: 100%;
+  rotate: 0deg;
+  font-size: min(2.5svh, 4vw);
+}
+.scroll-guide {
+  position: absolute;
+  bottom: 4svh;
+  left: var(--edge);
+  font: 500 0.85em var(--mono);
+  opacity: 0.75;
+}
+@media (min-width: 761px) and (aspect-ratio > 1/1) {
+  .in-space .legend {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.55em;
+    pointer-events: none;
+  }
+  .in-space .legend > * {
+    pointer-events: auto;
+  }
+  .in-space .legend strong {
+    order: -1;
+    font-weight: 700;
+    font-size: 1.95em;
+    letter-spacing: -0.04em;
+    color: inherit;
+  }
+  .in-space .place {
+    padding: 0;
+    border: 0;
+    font-weight: 400;
+  }
+  .in-space .calendar {
+    color: var(--blue);
+    font-size: 0.88em;
+  }
+  .in-space .switcher {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    flex-direction: column;
+  }
+  .in-space .switcher a {
+    rotate: 90deg;
+  }
+  .in-space .switcher output {
+    order: 1;
+    margin: 0;
+  }
+  .in-space .switcher a:last-child {
+    order: 2;
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .life-site:has(.album) header::before {
+    background: transparent;
+  }
+  .album-controls {
+    gap: 12px;
+    margin-right: 6px;
+  }
+  .scroll-guide {
+    display: none;
+  }
+  .in-space {
+    display: flex;
+    flex-direction: column;
+  }
+  .gallery {
+    position: relative;
+    flex: 1;
+    inset: auto;
+    margin: 0 calc(-1 * var(--edge));
+  }
+  .in-space .legend {
+    margin: 1svh 0;
+  }
+}
+@media (max-width: 385px) {
+  .album-controls svg {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gallery [aria-current],
+  .exposure .memo {
+    view-transition-name: negative;
+  }
+}
+.gallery .photo-surface {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.gallery button canvas {
+  object-fit: cover;
+}

@@ -1,0 +1,117 @@
+---
+const { kind = "orbit" } = Astro.props;
+const orbit = kind === "orbit";
+const cubes = [
+  [273, 206, 1],
+  [101, 136, 0.32],
+  [466, 180, 0.37],
+  [161, 303, 0.23],
+];
+const curves = Array.from({ length: 8 }, (_, j) =>
+  Array.from({ length: 161 }, (_, i) => {
+    const x = i * 3,
+      y =
+        Math.exp(-((x - 152) ** 2) / 2700) * 109 +
+        Math.exp(-((x - 322) ** 2) / 5500) * 84;
+    return (
+      (i ? "L" : "M") +
+      (x + 43) +
+      " " +
+      (206 + Math.sin((x + j * 4) / 15) * (y + 6) + j * 1.6)
+    );
+  }).join(" "),
+);
+---
+
+<svg
+  class="diagram"
+  viewBox="0 0 560 400"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.55"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  role="img"
+  aria-label={
+    orbit ? "标有旋转方向和半径的立方体轨道草图" : "随时间变化的波形草图"
+  }
+>
+  <g stroke-width=".9" stroke-dasharray="7 6">
+    <path d="M30 210H530 M274 24V372 M73 334 477 69" />
+    <rect x="91" y="71" width="370" height="257" />
+  </g>
+  {orbit ? (
+    <g>
+      <g transform="rotate(-17 275 200)">
+        <ellipse cx="275" cy="200" rx="235" ry="86" />
+        <ellipse cx="276" cy="201" rx="233" ry="87" stroke-width=".8" />
+        <circle cx="365" cy="121" r="4" fill="currentColor" />
+      </g>
+      <ellipse
+        cx="275"
+        cy="200"
+        rx="219"
+        ry="89"
+        transform="rotate(21 275 200)"
+        stroke-dasharray="4 5"
+      />
+      <ellipse
+        cx="275"
+        cy="200"
+        rx="174"
+        ry="68"
+        transform="rotate(-61 275 200)"
+      />
+      <path d="M274 202 364 98 M269 35l5-14 5 14M518 205l14 5-14 5M442 119l13 3-8 11" />
+      {cubes.map(([x, y, k]) => (
+        <g
+          transform={`translate(${x} ${y}) scale(${k}) rotate(-14)`}
+          stroke-width={1.6 / k ** 0.42}
+        >
+          <path
+            fill="var(--cube-face,#eff1ff)"
+            d="M-66-46 16-76 72-32 71 41-9 76-66 33Z"
+          />
+          <path
+            d="M-66-46-9-1 72-32M-9-1V76 M-67 34 16 1V-76M16 1 71 41"
+            stroke-dasharray="4 4"
+          />
+          <path d="M-66-46-9-1 72-32M-9-1V76" />
+          {Array.from({ length: 26 }, (_, j) => (
+            <path
+              stroke-width="1"
+              d={`M${-65 + j * 2.15} ${-44 + j * 1.7}l0 76 M${-7 + j * 3} ${j * -1.17}l-1 74`}
+            />
+          ))}
+        </g>
+      ))}
+    </g>
+  ) : (
+    <g>
+      {curves.map((d, j) => (
+        <path d={d} opacity={1 - j * 0.08} />
+      ))}
+      <path d="M186 69V324M331 69V324M186 84H331m-8-5 8 5-8 5M194 79l-8 5 8 5" />
+    </g>
+  )}
+  <g
+    stroke="none"
+    fill="currentColor"
+    font-family="Bradley Hand, cursive"
+    font-style="italic"
+    font-size="21"
+  >
+    <text x="48" y="49" transform="rotate(-5 48 49)">
+      {orbit ? "ω = 2π / T" : "A(t)"}
+    </text>
+    <text x="378" y="66" transform="rotate(4 378 66)">
+      {orbit ? "y = r sin θ" : "Δt = 1 / f"}
+    </text>
+    <text x="363" y="364" transform="rotate(-4 363 364)">
+      {orbit ? "P(t) = R(ωt) · P₀" : "time →"}
+    </text>
+    <text x="72" y="371">
+      {orbit ? "r = 3.0" : "y = sin(ωt)"}
+    </text>
+  </g>
+</svg>

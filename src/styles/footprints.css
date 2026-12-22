@@ -1,0 +1,411 @@
+.foot-trigger {
+  position: absolute;
+  right: calc(5.4vw + 2 * clamp(44px, 3.2vw, 72px));
+  bottom: 4%;
+  height: clamp(44px, 3.2vw, 72px);
+  display: flex;
+  align-items: center;
+  gap: 0.52em;
+  z-index: 2;
+  padding: 0 0.9vw 0 0;
+  font:
+    500 clamp(14px, 1.05vw, 22px) Arial,
+    sans-serif;
+  background: none;
+  border: none;
+}
+.foot-trigger svg {
+  color: var(--blue);
+  width: 1.65em;
+}
+.foot-trigger:hover {
+  color: var(--blue);
+}
+.orbit.open .foot-trigger {
+  visibility: hidden;
+}
+#footprints {
+  --tint: #faf9f5;
+  --text: #11131b;
+  --sub: #585d70;
+  --rule: #1c264537;
+  --grid: #4c77ba0b;
+  width: min(670px, 94vw);
+  max-height: 94svh;
+  height: fit-content;
+  margin: auto 3vw auto auto;
+  background: var(--tint);
+  color: var(--text);
+  box-shadow:
+    0 30px 80px #06091552,
+    0 4px 12px #0609151a;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: auto;
+  font:
+    400 15px/1.45 Arial,
+    "PingFang SC",
+    sans-serif;
+  user-select: text;
+}
+[data-theme="night"] #footprints {
+  --tint: #1b202e;
+  --text: #f4f5fb;
+  --sub: #b7bed1;
+  --rule: #bdd0fd40;
+  --grid: #afc9ff08;
+  box-shadow:
+    0 22px 85px #000a,
+    0 0 0 1px #e2ecff30;
+}
+#footprints::backdrop {
+  background: #0b102c38;
+  backdrop-filter: blur(7px);
+}
+[data-theme="night"] #footprints::backdrop {
+  background: #05081466;
+}
+#footprints .sheet {
+  padding: 30px 36px 22px;
+  background:
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0/19px 19px,
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0/19px 19px;
+}
+#footprints button {
+  font: inherit;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+#footprints button:hover,
+#footprints button[aria-pressed="true"] {
+  color: var(--blue);
+}
+#footprints :is(.foot-head, .period, .readout, .axis, h3, .leaderboard a) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#footprints .foot-head {
+  align-items: start;
+}
+#footprints .serial {
+  font:
+    600 12px Menlo,
+    monospace;
+  color: var(--blue);
+  letter-spacing: 0.07em;
+}
+#foot-title {
+  font:
+    700 36px/1.3 Arial,
+    sans-serif;
+  letter-spacing: -0.05em;
+  margin-top: 5px;
+}
+#footprints .foot-close {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid;
+  font: 300 27px/1 Arial;
+}
+#footprints .foot-close:hover {
+  transform: rotate(12deg);
+}
+.period {
+  margin: 16px 0 5px;
+}
+#footprints :is(time, .axis, output, small, .leaderboard b) {
+  font:
+    400 12px/1.6 Menlo,
+    monospace;
+  color: var(--sub);
+}
+.period div {
+  display: flex;
+  gap: 18px;
+}
+#footprints .period button {
+  font-size: 14px;
+  position: relative;
+  padding: 8px 0;
+}
+.period button[aria-pressed="true"]:after {
+  position: absolute;
+  content: "";
+  bottom: 4px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: currentColor;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  border-block: 1px solid var(--rule);
+}
+#footprints .metrics button {
+  padding: 17px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 5px;
+  position: relative;
+}
+#footprints .metrics button[aria-pressed="true"]:after {
+  content: "";
+  height: 3px;
+  background: currentColor;
+  position: absolute;
+  inset: auto 12% -1px 0;
+}
+.metrics b {
+  font: 700 clamp(22px, 2.4vw, 32px)/1.1 Arial;
+  letter-spacing: -0.055em;
+  font-variant-numeric: tabular-nums;
+}
+.metrics span {
+  font-size: 14px;
+}
+.graph {
+  padding: 21px 0;
+}
+#footprints output {
+  color: var(--blue);
+  font-weight: bold;
+}
+.plot {
+  position: relative;
+  height: clamp(88px, 15vh, 150px);
+  margin: 12px 5px 7px;
+  color: var(--blue);
+  background: linear-gradient(to bottom, var(--rule) 1px, transparent 1px) 0
+    0/100% 33.33%;
+  border-bottom: 1px solid var(--rule);
+}
+.plot svg,
+.plot input {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  margin: 0;
+  inset: 0;
+}
+.plot input {
+  opacity: 0;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.plot:focus-within {
+  outline: 1px dashed var(--blue);
+  outline-offset: 6px;
+}
+.tracker {
+  position: absolute;
+  inset: 0 auto;
+  width: 1px;
+  border-left: 1px dashed currentColor;
+}
+.tracker i {
+  position: absolute;
+  top: var(--y);
+  transform: translate(-55%, -50%);
+  width: 10px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow:
+    0 0 0 2px var(--tint),
+    0 0 0 6px color-mix(in srgb, currentColor 14%, transparent);
+}
+#footprints h3 {
+  font-size: 16px;
+  margin: 0;
+  padding: 12px 0;
+  border-block: 1px solid var(--rule);
+}
+#footprints h3 span {
+  font-size: 13px;
+  color: var(--sub);
+  font-weight: 400;
+}
+#footprints ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+#footprints .leaderboard a {
+  gap: 16px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--rule);
+}
+#footprints .leaderboard p {
+  padding: 17px 0;
+  border-bottom: 1px solid var(--rule);
+  color: var(--sub);
+  font-size: 14px;
+}
+.leaderboard strong {
+  min-width: 6em;
+  font-size: 16px;
+  letter-spacing: -0.04em;
+}
+.bar {
+  flex: 1;
+  background: var(--rule);
+  height: 4px;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--blue);
+  transform-origin: left;
+}
+#footprints .leaderboard b {
+  min-width: 3em;
+  text-align: right;
+  color: inherit;
+  font-size: 14px;
+}
+.method {
+  font-size: 13px;
+  color: var(--sub);
+  margin-top: 14px;
+}
+.method summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.method p {
+  margin-top: 9px;
+  line-height: 1.75;
+}
+.foot-message {
+  padding: 44px 0;
+  border-top: 1px solid var(--rule);
+  color: var(--sub);
+}
+.foot-message button {
+  margin-left: 18px;
+  color: var(--blue);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #footprints[open] {
+    animation: unfile 0.48s cubic-bezier(0.2, 0.74, 0.23, 1) both;
+  }
+  #footprints[open]::backdrop {
+    animation: fade-paper 0.3s both;
+  }
+  .bar i {
+    animation: rank 0.55s ease-out;
+  }
+  @keyframes unfile {
+    from {
+      opacity: 0;
+      transform: translateY(11vh) rotate(3deg);
+    }
+  }
+  @keyframes fade-paper {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes rank {
+    from {
+      transform: scaleX(0);
+    }
+  }
+}
+@media (max-width: 960px) {
+  .foot-trigger span {
+    display: none;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .foot-trigger {
+    right: calc(5% + 112px);
+    padding: 0 4px;
+    gap: 3px;
+  }
+  .foot-trigger span {
+    display: none;
+  }
+  #footprints {
+    margin: auto;
+    max-height: 95svh;
+  }
+}
+@media (max-width: 560px) {
+  #footprints .sheet {
+    padding: 21px 16px;
+  }
+  #foot-title {
+    font-size: 29px;
+  }
+  #footprints .period {
+    flex-wrap: wrap;
+    gap: 3px;
+    margin: 11px 0 5px;
+  }
+  #footprints time {
+    font-size: 11px;
+  }
+  .period div {
+    gap: 12px;
+  }
+  #footprints .period button,
+  .metrics span {
+    font-size: 12px;
+  }
+  .metrics b {
+    font-size: clamp(17px, 5.3vw, 24px);
+  }
+  #footprints .metrics button {
+    padding: 13px 0;
+  }
+  #footprints .metrics {
+    grid-template-columns: repeat(4, 1fr) 1.12fr;
+  }
+  .graph {
+    padding: 17px 0;
+  }
+  #footprints .leaderboard a {
+    gap: 10px;
+  }
+}
+#footprints .report[aria-busy="true"] {
+  opacity: 0.6;
+  transition: opacity 0.15s 0.1s;
+}
+#footprints .metrics button {
+  min-width: 0;
+}
+#footprints .metrics span {
+  white-space: nowrap;
+}
+@media (max-width: 380px) {
+  #footprints .metrics {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  #footprints .metrics button {
+    padding: 8px 0;
+  }
+  #footprints .metrics button[aria-pressed="true"]:after {
+    height: 2px;
+  }
+  #footprints .period div {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+@media (max-width: 340px) {
+  .foot-trigger {
+    right: calc(5% + 101px);
+    font-size: 0;
+    width: 36px;
+  }
+  .foot-trigger svg {
+    width: 22px;
+  }
+}

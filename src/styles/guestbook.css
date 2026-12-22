@@ -1,0 +1,482 @@
+.postal {
+  display: grid;
+  grid-template-columns: 35% 65%;
+  padding: 0 0 0 7vw;
+  overflow: clip;
+  min-height: 90svh;
+  align-items: center;
+  position: relative;
+}
+.postal:before,
+.postal:after {
+  content: "＋";
+  position: absolute;
+  left: 4vw;
+  top: 3%;
+  font: 300 1.6em Arial;
+  color: #333;
+}
+.postal:after {
+  top: auto;
+  bottom: 4%;
+}
+.writing-desk {
+  position: relative;
+  z-index: 2;
+  width: 25vw;
+  padding: 3vh 0;
+}
+.writing-desk h1 {
+  font-size: clamp(32px, 3.3vw, 72px);
+  letter-spacing: -0.05em;
+  line-height: 1.2;
+}
+.writing-desk > p,
+.receipt p {
+  color: #45424a;
+  line-height: 1.8;
+  margin: 1.4em 0 2em;
+  font-size: 1.08em;
+}
+.writing-desk label {
+  display: block;
+  font-weight: 600;
+}
+.writing-desk small,
+.feedback,
+.offline {
+  font-size: max(0.85em, 13px);
+  color: #514e58;
+  font-weight: 400;
+}
+.writing-desk label small {
+  margin-left: 0.45em;
+}
+.writing-desk input:not([type]),
+.writing-desk textarea {
+  display: block;
+  border: none;
+  border-radius: 0;
+  width: 100%;
+  background: transparent;
+  font:
+    400 max(16px, 1.24vw)/1.65 Arial,
+    sans-serif;
+  color: #142882;
+  padding: 4px 0;
+  outline: none;
+  border-bottom: 1px solid #4f4b55;
+  margin-bottom: 1.25em;
+}
+.writing-desk textarea {
+  margin: 0.45em 0 0.25em;
+  padding: 0.5em;
+  border: 1px solid #79747e;
+  resize: vertical;
+}
+.writing-desk input:not([type]):focus,
+.writing-desk textarea:focus {
+  border-color: var(--blue);
+  box-shadow: 0 1px var(--blue);
+}
+#length {
+  display: block;
+  text-align: right;
+  font:
+    0.84em Menlo,
+    monospace;
+}
+#length.over,
+.feedback {
+  color: #a22b17;
+}
+.writing-desk fieldset {
+  margin: 0.4em 0 1.3em;
+  padding: 0;
+  border: 0;
+  display: flex;
+  align-items: center;
+  gap: 1em;
+}
+.writing-desk legend {
+  float: left;
+  line-height: 3em;
+  margin-right: 1.5em;
+  font-weight: 600;
+}
+.writing-desk fieldset label {
+  position: relative;
+  cursor: pointer;
+  padding: 4px;
+}
+.writing-desk fieldset img {
+  width: 2.15em;
+  display: block;
+  outline: 2px dotted white;
+  outline-offset: -1px;
+  transition: transform 0.22s;
+}
+.writing-desk fieldset label:hover img {
+  transform: translateY(-3px);
+}
+.writing-desk [type="radio"] {
+  position: absolute;
+  opacity: 0;
+}
+.writing-desk label:has(:checked) {
+  outline: 2px solid var(--blue);
+}
+.writing-desk label:has(:focus-visible) {
+  outline: 3px solid black;
+}
+.send-row {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+}
+.send-row button,
+.receipt button {
+  background: #1538f6;
+  color: white;
+  font-weight: 600;
+  font-size: 1.14em;
+  padding: 0.6em 1.55em;
+  transition: transform 0.2s;
+}
+.send-row button:hover,
+.receipt button:hover {
+  transform: translateY(-3px);
+}
+.send-row button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.feedback {
+  margin-top: 0.7em;
+}
+.receipt h2 {
+  color: var(--blue);
+}
+.inbox {
+  position: relative;
+  height: min(51vw, 82svh);
+  min-height: 42vw;
+  isolation: isolate;
+  perspective: 1400px;
+}
+.envelope {
+  position: absolute;
+  top: 12%;
+  left: 57%;
+  width: 65%;
+  aspect-ratio: 1.22;
+  background: linear-gradient(145deg, #06166f, #163ae9 65%, #0a208e);
+  rotate: 10deg;
+  box-shadow:
+    0 20px 30px #0a0e2444,
+    inset 0 -4px 6px #08094288;
+  border-radius: 0.5vw;
+}
+.envelope:before {
+  content: "";
+  position: absolute;
+  inset: 0 0 55%;
+  border-radius: 0.5vw 0.5vw 22% 22%;
+  background: linear-gradient(145deg, #3152f7, #0522a2);
+  box-shadow: 0 9px 14px #07093799;
+}
+.envelope:after {
+  opacity: 0.85;
+}
+.envelope i {
+  position: absolute;
+  left: 34%;
+  top: 30%;
+  width: 10%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle,
+      #060717 12%,
+      #f1efef 14%,
+      #73767d 22%,
+      transparent 24%
+    ),
+    conic-gradient(#93939a, white, #999ba7, #f3f2ef, #93939a);
+  box-shadow: 1px 4px 6px #040932;
+  z-index: 1;
+}
+.envelope i + i {
+  top: 53%;
+}
+.envelope i + i:before {
+  content: "";
+  position: absolute;
+  bottom: 28%;
+  left: 34%;
+  width: 25%;
+  height: 203%;
+  border: 2px solid #fff9e0;
+  border-radius: 40px;
+  filter: drop-shadow(1px 1px 2px #050521);
+}
+.inbox .pile {
+  position: absolute;
+  inset: 0 0 13%;
+  width: 100%;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  cursor: zoom-in;
+}
+.pile .mail-card {
+  position: absolute;
+  top: 7%;
+  left: -3%;
+  width: 59%;
+  rotate: -10deg;
+  z-index: 3;
+  transition: translate 0.3s;
+}
+.pile .mail-card:nth-child(2) {
+  top: 37%;
+  left: 14%;
+  rotate: 9deg;
+  z-index: 2;
+}
+.pile .mail-card:nth-child(3) {
+  top: 61%;
+  left: 4%;
+  rotate: 6deg;
+  z-index: 1;
+}
+.pile .mail-card:not(:first-child) p {
+  top: 43%;
+  left: 19%;
+  font-size: 5.45cqw;
+  -webkit-line-clamp: 2;
+}
+.pile .mail-card:not(:first-child) .postmark {
+  display: none;
+}
+.pile .mail-card:not(:first-child) .signature {
+  left: 46%;
+}
+@media (hover: hover) {
+  .pile .mail-card:hover {
+    translate: 0 -8px;
+  }
+}
+.browse {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+  font:
+    500 0.94em Menlo,
+    monospace;
+}
+.inbox .browse {
+  position: absolute;
+  bottom: 0;
+  right: 5vw;
+  z-index: 4;
+}
+.browse button,
+.read-mail .dismiss {
+  width: clamp(40px, 3vw, 62px);
+  aspect-ratio: 1;
+  border: 1px solid;
+  border-radius: 50%;
+  font: 400 1.5em Arial;
+}
+.browse button:hover,
+.read-mail .dismiss:hover {
+  color: var(--blue);
+}
+.source {
+  color: #565260;
+  font-size: 0.92em;
+}
+.browse a {
+  display: none;
+}
+.offline {
+  position: absolute;
+  right: 5%;
+  bottom: 10%;
+}
+.offline a {
+  color: var(--blue);
+}
+.read-mail {
+  position: fixed;
+  border: none;
+  overflow: visible;
+  width: min(760px, 86vw);
+  padding: 0;
+  background: none;
+}
+.read-mail::backdrop {
+  background: #171621aa;
+  backdrop-filter: blur(7px);
+}
+html:has(.read-mail[open]) {
+  overflow: hidden;
+}
+.read-mail .dismiss {
+  position: absolute;
+  right: 0;
+  top: -52px;
+  color: white;
+}
+.read-mail .browse {
+  margin-top: 15px;
+  color: white;
+}
+.read-mail button:hover {
+  background: white;
+  color: var(--blue);
+}
+.read-mail .mail-card {
+  aspect-ratio: auto;
+  min-height: min(55cqw, 46vh);
+  padding: 10% 7% 6%;
+  max-height: 65svh;
+  overflow: auto;
+}
+.read-mail .mail-card p,
+.read-mail .signature {
+  position: relative;
+  inset: auto;
+  display: block;
+  white-space: pre-wrap;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  width: auto;
+  font-size: clamp(18px, 3.7cqw, 28px);
+  transform: none;
+  line-height: 1.75;
+}
+.read-mail .signature {
+  margin: 1em 0 0 15%;
+  text-align: right;
+}
+.read-mail .stamp {
+  width: 16%;
+  top: 1em;
+}
+.read-mail .postmark {
+  width: 32%;
+  top: 12cqw;
+}
+.read-mail .mail-card p:before {
+  content: "";
+  float: right;
+  width: 36%;
+  height: 21cqw;
+}
+.read-mail .emboss {
+  bottom: 18px;
+}
+@media (max-width: 950px), (max-aspect-ratio: 1/1) {
+  .postal {
+    display: flex;
+    flex-direction: column;
+    padding: 0 5vw;
+    min-height: auto;
+  }
+  .postal:before,
+  .postal:after {
+    display: none;
+  }
+  .inbox {
+    order: -1;
+    width: 100%;
+    height: 110vw;
+    max-height: 90vh;
+    min-height: 89vw;
+    margin: 2vh 0;
+  }
+  .inbox .pile {
+    bottom: 20%;
+  }
+  .pile .mail-card {
+    width: 75%;
+    left: 1%;
+    top: 6%;
+  }
+  .pile .mail-card:nth-child(2) {
+    left: 19%;
+    top: 36%;
+  }
+  .pile .mail-card:nth-child(3) {
+    left: 9%;
+    top: 61%;
+  }
+  .envelope {
+    left: 68%;
+    width: 85%;
+  }
+  .inbox .browse {
+    left: 0;
+    right: 0;
+    bottom: 2%;
+    gap: 3vw;
+  }
+  .browse a {
+    display: block;
+    color: var(--blue);
+    font-weight: bold;
+    margin-left: auto;
+  }
+  .offline {
+    bottom: 14%;
+    right: 0;
+    background: white;
+  }
+  .writing-desk {
+    width: 100%;
+    max-width: 540px;
+    border-top: 1px solid #1114;
+    padding: 4vh 0 8vh;
+  }
+  .writing-desk > p {
+    margin: 1em 0;
+  }
+  .read-mail .mail-card {
+    min-height: 69vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pile .mail-card,
+  .writing-desk fieldset img,
+  .send-row button {
+    transition: none;
+  }
+}
+.read-mail article {
+  position: relative;
+}
+.read-mail .mail-card {
+  touch-action: pan-y pinch-zoom;
+}
+.pile .mail-card[hidden] {
+  display: none;
+}
+.browse button:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+.outgoing {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: min(530px, 84vw);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.read-mail.previewing .browse {
+  display: none;
+}

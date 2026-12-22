@@ -1,0 +1,67 @@
+---
+import Base from "../../layouts/Base.astro";
+import Diagram from "../../components/Diagram.astro";
+import { spreads, notes } from "../../data/notes";
+import "../../styles/writing.css";
+---
+
+<Base title="文章目录" active="writing">
+  <main class="desk">
+    <h1 class="visually-hidden">文章目录</h1>
+    <div class="book" aria-label="技术笔记本">
+      {spreads.map((posts, page) => (
+        <section class="spread" hidden={page !== 0}>
+          <div class="leaf verso">
+            <a href={"/writing/" + posts[0].slug + "/"}>
+              <span class="hand">{posts[0].tags}</span>
+              <Diagram kind={posts[0].slug} />
+              <strong>
+                {posts[0].title} <span>↗</span>
+              </strong>
+            </a>
+          </div>
+          <div class="leaf recto">
+            <div class="index-label">
+              文章 <span>{String(notes.length).padStart(2, "0")}</span>
+            </div>
+            <div class="entries">
+              {posts.map((post) => (
+                <a href={"/writing/" + post.slug + "/"}>
+                  <time datetime={post.date}>{post.date}</time>
+                  <strong style={"view-transition-name:note-" + post.slug}>
+                    {post.title}
+                  </strong>
+                  <span>↗</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+      ))}
+      <div class="spine" aria-hidden="true">
+        {Array.from({ length: 14 }, () => (
+          <i></i>
+        ))}
+      </div>
+      <div class="turns" aria-label="翻页">
+        <button aria-label="上一页" disabled>
+          ←
+        </button>
+        <output aria-live="polite">
+          01 / {String(spreads.length).padStart(2, "0")}
+        </output>
+        <button aria-label="下一页" disabled={spreads.length < 2}>
+          →
+        </button>
+      </div>
+    </div>
+    <noscript>
+      {notes.map((post) => (
+        <p>
+          <a href={"/writing/" + post.slug + "/"}>{post.title}</a>
+        </p>
+      ))}
+    </noscript>
+  </main>
+</Base>
+<script src="../../writing/book.ts"></script>

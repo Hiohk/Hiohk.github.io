@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS footprints (
+  day TEXT NOT NULL,
+  metric TEXT NOT NULL,
+  total INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY(day, metric)
+) WITHOUT ROWID;

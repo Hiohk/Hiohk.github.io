@@ -1,0 +1,185 @@
+---
+import Base from "../layouts/Base.astro";
+import { profile, skills } from "../data/profile";
+import { projects } from "../data/site";
+import "../styles/life.css";
+import "../styles/about.css";
+---
+
+<Base title="关于我" active="about">
+  <main class="about">
+    <div class="portrait-space">
+      <img
+        class="closeup"
+        src="/images/avatar.webp"
+        alt="戴蓝色耳机、抱着笔记本电脑的 Hakliu 人物分身"
+        fetchpriority="high"
+      />
+    </div>
+    <div class="bio">
+      <h1>你好，我是 Hakliu</h1>
+      <p class="intro">
+        一名前端开发工程师，关注交互设计与摄影。
+        <br />
+        最近在用 <a href="/writing/orbit/">Three.js</a> 探索网页里的空间交互。
+      </p>
+      <section id="contact" aria-label="联系方式">
+        <a
+          href={profile.email ? "mailto:" + profile.email : "/guestbook/#write"}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            aria-hidden="true"
+          >
+            <path d="M2 4h20v16H2zM2 5l10 8L22 5" />
+          </svg>
+          {profile.email || "写张明信片"}
+        </a>
+        <a
+          data-github
+          href={profile.github}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.26.79-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.35-1.3-1.7-1.3-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.77 2.72 1.26 3.39.97.1-.75.41-1.26.74-1.55-2.58-.3-5.3-1.29-5.3-5.74 0-1.27.46-2.31 1.2-3.12-.12-.29-.51-1.47.12-3.07 0 0 .98-.31 3.2 1.19a11 11 0 0 1 5.83 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.24 2.78.12 3.07.75.81 1.2 1.85 1.2 3.12 0 4.46-2.73 5.44-5.32 5.73.42.36.79 1.07.79 2.16v3.18c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z" />
+          </svg>
+          {profile.github.replace("https://", "")}
+        </a>
+        <button
+          class="copy-contact"
+          data-value={profile.email || profile.github}
+          aria-label={profile.email ? "复制邮箱" : "复制 GitHub 地址"}
+          title={profile.email ? "复制邮箱" : "复制 GitHub 地址"}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+          >
+            <rect x="8" y="8" width="13" height="13" rx="2" />
+            <path d="M15 5V3H3v12h2" />
+          </svg>
+          <span role="status"></span>
+        </button>
+      </section>
+      <div class="print-row">
+        {profile.resume ? (
+          <a href={profile.resume} download>
+            下载简历 ↗
+          </a>
+        ) : (
+          <button id="print">打印履历 ↗</button>
+        )}
+      </div>
+      <section class="cv-row" id="resume">
+        <h2>经历{profile.demo && <small>示例</small>}</h2>
+        <div class="timeline">
+          {profile.roles.map((role) => (
+            <details>
+              <summary>
+                <span>{role.period}</span>
+                <b>{role.title}</b>
+                <i aria-hidden="true"></i>
+                <p>{role.summary}</p>
+              </summary>
+              <div class="contribution">
+                <p>{role.detail}</p>
+                <a href={"/work/" + role.project + "/"}>
+                  查看 {projects.find((p) => p.slug === role.project)?.name} ↗
+                </a>
+              </div>
+            </details>
+          ))}
+        </div>
+      </section>
+      <section class="cv-row skills">
+        <h2>技能</h2>
+        <div>
+          <div class="skill-list">
+            {skills.map(([name], i) => (
+              <button aria-expanded="false" aria-controls={"skill-" + i}>
+                {name}
+              </button>
+            ))}
+          </div>
+          {skills.map(([, description, title, url], i) => (
+            <div class="skill-note" id={"skill-" + i} hidden>
+              <p>{description}</p>
+              <a href={url}>{title} ↗</a>
+            </div>
+          ))}
+        </div>
+      </section>
+      {profile.education.length > 0 && (
+        <section class="cv-row">
+          <h2>教育</h2>
+          <div>
+            {profile.education.map((e) => (
+              <p>
+                {e.period}　{e.school} · {e.subject}
+              </p>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  </main>
+</Base>
+<script>
+  const copy = document.querySelector<HTMLButtonElement>(".copy-contact")!;
+  let timer = 0;
+  copy.onclick = async () => {
+    const status = copy.querySelector("span")!;
+    try {
+      await navigator.clipboard.writeText(copy.dataset.value!);
+      status.textContent = "已复制";
+    } catch {
+      status.textContent = "请手动复制";
+      const fallback = document.createElement("input");
+      fallback.className = "manual-copy";
+      fallback.readOnly = true;
+      fallback.value = copy.dataset.value!;
+      fallback.ariaLabel = "手动复制联系方式";
+      copy.after(fallback);
+      fallback.select();
+      fallback.onblur = () => fallback.remove();
+    }
+    clearTimeout(timer);
+    timer = window.setTimeout(() => (status.textContent = ""), 2000);
+  };
+  const buttons =
+    document.querySelectorAll<HTMLButtonElement>(".skill-list button");
+  buttons.forEach(
+    (b) =>
+      (b.onclick = () => {
+        const open = b.ariaExpanded !== "true";
+        buttons.forEach((el) => {
+          const active = el === b && open;
+          el.ariaExpanded = String(active);
+          document.getElementById(el.getAttribute("aria-controls")!)!.hidden =
+            !active;
+        });
+      }),
+  );
+  document
+    .querySelector("#print")
+    ?.addEventListener("click", () => window.print());
+  const closed = new Set<HTMLDetailsElement>();
+  window.addEventListener("beforeprint", () =>
+    document
+      .querySelectorAll<HTMLDetailsElement>("details:not([open])")
+      .forEach((el) => {
+        closed.add(el);
+        el.open = true;
+      }),
+  );
+  window.addEventListener("afterprint", () => {
+    closed.forEach((el) => (el.open = false));
+    closed.clear();
+  });
+</script>

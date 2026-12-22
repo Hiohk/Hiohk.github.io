@@ -1,0 +1,86 @@
+---
+import Base from "../../layouts/Base.astro";
+import { works } from "../../data/site";
+import "../../styles/work.css";
+export function getStaticPaths() {
+  return works.map((project, index) => ({
+    params: { slug: project.slug },
+    props: { project, index },
+  }));
+}
+const { project: p, index } = Astro.props;
+const next = works[(index + 1) % works.length];
+const back = "/work/#" + p.slug;
+const image = "/images/" + p.slug + ".webp";
+---
+
+<Base title={p.name + " · " + p.description} active="work">
+  <main class="case" data-project={p.slug}>
+    <div class="case-top">
+      <a href={back}>←　全部作品</a>
+      <span>
+        {p.number} / 0{works.length}
+      </span>
+    </div>
+    <div class="case-heading">
+      <h1 style={`view-transition-name:title-${p.slug}`}>{p.name}</h1>
+      <div>
+        <small>角色</small>
+        {p.role}
+      </div>
+      <a class="inspect" href={image}>
+        查看界面 ↗
+      </a>
+    </div>
+    <div class="case-body">
+      <figure>
+        <a class="screen" href={image} aria-label={"放大 " + p.name + " 界面"}>
+          <img src={image} alt={p.image} fetchpriority="high" />
+          <span aria-hidden="true">⤢</span>
+        </a>
+        <figcaption>
+          <strong>{p.description}</strong>
+          <span>{p.stack}</span>
+        </figcaption>
+      </figure>
+      <section aria-label="案例解读">
+        {[
+          ["我的职责", p.task],
+          ["关键取舍", p.choice],
+          ["验证方式", p.test],
+        ].map(([heading, body]) => (
+          <div>
+            <h2>{heading}</h2>
+            <p>{body}</p>
+          </div>
+        ))}
+      </section>
+    </div>
+    <div class="case-bottom">
+      <a href={back}>← 返回索引</a>
+      <a href={"/work/" + next.slug + "/"}>
+        下一个案例　<strong>{next.name} ↗</strong>
+      </a>
+    </div>
+  </main>
+  <dialog class="viewer" aria-label={p.description + " 界面大图"}>
+    <form method="dialog">
+      <button aria-label="关闭大图">×</button>
+    </form>
+    <img src={image} alt={p.image} />
+  </dialog>
+</Base>
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>(".viewer")!;
+  document.querySelectorAll<HTMLAnchorElement>(".screen,.inspect").forEach(
+    (el) =>
+      (el.onclick = (e) => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault();
+        viewer.showModal();
+      }),
+  );
+  viewer.onclick = (e) => {
+    if (e.target === viewer) viewer.close();
+  };
+</script>
