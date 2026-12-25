@@ -14,6 +14,13 @@ const months = [...new Set(moments.map((m) => m.date.slice(0, 7)))];
 ---
 
 <Base title={item.title + " · 生活碎片"} active="life">
+  <button slot="tools" aria-label="放大照片" id="expand-photo">
+    ⛶
+  </button>
+  <script>
+    document.querySelector<HTMLButtonElement>("#expand-photo")!.onclick = () =>
+      document.querySelector<HTMLButtonElement>(".exposure")!.click();
+  </script>
   <div
     slot="album-controls"
     class="album-controls"

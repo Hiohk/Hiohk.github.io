@@ -6,6 +6,40 @@ import "../../styles/writing.css";
 ---
 
 <Base title="文章目录" active="writing">
+  <input
+    slot="tools"
+    id="search"
+    type="search"
+    aria-label="搜索文章"
+    placeholder="搜索文章"
+  />
+  <section id="results" hidden aria-label="搜索结果">
+    {notes.map((n) => (
+      <a href={"/writing/" + n.slug + "/"}>
+        <strong>{n.title}</strong>
+        <small>
+          {n.tags} · {n.date}
+        </small>
+      </a>
+    ))}
+    <p role="status" hidden>
+      没有匹配的文章
+    </p>
+  </section>
+  <script>
+    const search = document.querySelector<HTMLInputElement>("#search")!;
+    const results = document.querySelector<HTMLElement>("#results")!;
+    search.oninput = () => {
+      const q = search.value.trim().toLowerCase();
+      document.querySelector<HTMLElement>(".desk")!.hidden = !!q;
+      results.hidden = !q;
+      for (const a of results.querySelectorAll("a"))
+        a.hidden = !a.textContent?.toLowerCase().includes(q);
+      results.querySelector("p")!.hidden =
+        !!results.querySelector("a:not([hidden])");
+    };
+    search.onkeydown = (e) => e.stopPropagation();
+  </script>
   <main class="desk">
     <h1 class="visually-hidden">文章目录</h1>
     <div class="book" aria-label="技术笔记本">

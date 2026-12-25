@@ -15,6 +15,21 @@ const image = "/images/" + p.slug + ".webp";
 ---
 
 <Base title={p.name + " · " + p.description} active="work">
+  <Fragment slot="tools">
+    <a href={back}>← 全部作品</a>
+    <b>{p.name}</b>
+    <a
+      aria-label="上一个项目"
+      href={
+        "/work/" + works[(index + works.length - 1) % works.length].slug + "/"
+      }
+    >
+      ‹
+    </a>
+    <a aria-label="下一个项目" href={"/work/" + next.slug + "/"}>
+      ›
+    </a>
+  </Fragment>
   <main class="case" data-project={p.slug}>
     <div class="case-top">
       <a href={back}>←　全部作品</a>

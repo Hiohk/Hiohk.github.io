@@ -1,4 +1,6 @@
 ---
+import Diagram from "../components/Diagram.astro";
+import "../styles/home.css";
 import Footprints from "../components/Footprints.astro";
 import { prints } from "../data/life";
 import MailCard from "../components/MailCard.astro";
@@ -25,162 +27,258 @@ const cta = ["全部作品", "文章目录", "进入相册", "前往留言簿", 
 ---
 
 <Base title="前端开发工程师">
-  <main class="orbit">
-    <div class="stage">
-      <div class="ellipse"></div>
-      <div class="poster">
-        <img
-          class="person"
-          src="/images/avatar.webp"
-          fetchpriority="high"
-          alt=""
-        />
-        {navigation.slice(0, 4).map(([slug], i) => (
-          <a
-            class={"still still-" + i}
-            href={"/" + slug + "/"}
-            aria-label={descriptions[i]}
+  <div class="opening">
+    <section class="orbit hero">
+      <div class="sky" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+      </div>
+      <div class="stage">
+        <div class="poster">
+          <img
+            class="person"
+            src="/images/avatar.webp"
+            fetchpriority="high"
+            alt=""
+          />
+          {navigation.slice(0, 4).map(([slug], i) => (
+            <a
+              class={"still still-" + i}
+              href={"/" + slug + "/"}
+              aria-label={descriptions[i]}
+            >
+              <img src={"/images/orbit-" + i + ".webp"} alt="" />
+            </a>
+          ))}
+        </div>
+        <canvas aria-hidden="true"></canvas>
+        <img class="avatar-transfer" src="/images/avatar.webp" alt="" />
+        <div class="shadow ground"></div>
+        {navigation.slice(0, 4).map(([slug, title], i) => (
+          <>
+            <div class="shadow object-shadow"></div>
+            <a
+              class={"tag tag-" + i}
+              href={"/" + slug + "/"}
+              data-open={i}
+              aria-label={descriptions[i] + " " + title}
+            >
+              <svg
+                viewBox="0 0 110 35"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M 2 32 L 30 2 H 110"
+                  fill="none"
+                  stroke="currentColor"
+                  vector-effect="non-scaling-stroke"
+                />
+                <circle cx="3" cy="31" r="3" />
+              </svg>
+              0{i + 1} {title}
+            </a>
+          </>
+        ))}
+        <div class="cross left"></div>
+        <div class="cross right"></div>
+      </div>
+      <div class="hello">
+        <h1>
+          有些瞬间，
+          <br />
+          <em>
+            值得慢放<span>。</span>
+          </em>
+        </h1>
+        <p>
+          比如松手后，按钮轻轻弹回的那一下。
+          <br />
+          还有海边，电车驶过的那几秒。
+        </p>
+        <div class="actions">
+          <a class="primary" href="/work/">
+            查看作品
+          </a>
+          <a href="/about/#resume">查看履历 ›</a>
+        </div>
+      </div>
+      <a href="#works" class="scroll">
+        ↓　向下探索
+      </a>
+      <div class="switches">
+        {[-1, 1].map((d) => (
+          <button
+            data-direction={d}
+            aria-label={d === 1 ? "向右旋转" : "向左旋转"}
           >
-            <img src={"/images/orbit-" + i + ".webp"} alt="" />
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+            >
+              <path d="M3 12h17m-7-7 7 7-7 7" />
+            </svg>
+          </button>
+        ))}
+      </div>
+      <dialog aria-labelledby="sectionName">
+        <button class="close" aria-label="收起预览" autofocus>
+          ×
+        </button>
+        {navigation.map(([slug, title], i) => (
+          <article hidden data-number={i}>
+            {i === 0 && (
+              <div class="files">
+                {projects.slice(0, 3).map((project, j) => (
+                  <a href={"/work/" + project.slug + "/"}>
+                    <small>0{j + 1}</small>
+                    <strong
+                      style={`view-transition-name: title-${project.slug}`}
+                    >
+                      {project.name}
+                    </strong>
+                    <span>{project.description}</span>↗
+                  </a>
+                ))}
+              </div>
+            )}
+            {i === 1 && (
+              <div class="note">
+                <small>
+                  01 / {notes[0].tags}　{notes[0].minutes} 分钟阅读
+                </small>
+                <h3>
+                  <a href={"/writing/" + notes[0].slug + "/"}>
+                    {notes[0].title} ↗
+                  </a>
+                </h3>
+                <p>{notes[0].intro}</p>
+              </div>
+            )}
+            {i === 2 && (
+              <div class="prints">
+                {prints.map(({ title: caption, src, date, href, alt }, n) => (
+                  <button
+                    data-href={href}
+                    data-date={date}
+                    aria-label={caption}
+                    aria-pressed={n === 0 ? "true" : "false"}
+                  >
+                    <img src={src} alt={alt} />
+                  </button>
+                ))}
+              </div>
+            )}
+            {i === 3 && (
+              <div class="letter-preview">
+                <a href="/guestbook/" aria-label="翻阅留言簿">
+                  <MailCard item={samples[0]} />
+                </a>
+              </div>
+            )}
+            {i === 4 && (
+              <div class="note">
+                <small>FRONTEND DEVELOPER</small>
+                <h3>
+                  <a href="/about/">Hakliu ↗</a>
+                </h3>
+                <p>前端开发工程师，最近在用 Three.js 探索网页里的空间交互。</p>
+                <p>React　/　TypeScript　/　WebGL</p>
+              </div>
+            )}
+            <div class="caption">
+              <span>
+                0{i + 1} / {title}
+              </span>
+              <strong data-title={titles[i]}>{titles[i]}</strong>
+              {i === 2 && <time>{prints[0].date}</time>}
+              <a href={"/" + slug + "/" + (i === 4 ? "#resume" : "")}>
+                {cta[i]} ↗
+              </a>
+            </div>
+          </article>
+        ))}
+        <span id="sectionName" class="sr"></span>
+      </dialog>
+      {import.meta.env.PUBLIC_STATIC_GUESTBOOK !== "true" &&
+        import.meta.env.PUBLIC_DISABLE_STATS !== "true" && <Footprints />}
+    </section>
+  </div>
+  <main>
+    <section id="works">
+      <div class="head">
+        <h2>
+          精选作品<span>。</span>
+        </h2>
+        <a href="/work/">全部作品 ›</a>
+      </div>
+      <div class="products">
+        {projects.slice(0, 3).map((project, i) => (
+          <a class={"product p" + i} href={"/work/" + project.slug + "/"}>
+            <img
+              loading="lazy"
+              src={"/images/" + project.slug + "-object.webp"}
+              alt=""
+            />
+            <div>
+              <h3>{project.name}</h3>
+              <p>{project.description}</p>
+              <span>查看项目 ›</span>
+            </div>
           </a>
         ))}
       </div>
-      <canvas aria-hidden="true"></canvas>
-      <img class="avatar-transfer" src="/images/avatar.webp" alt="" />
-      <div class="shadow ground"></div>
-      {navigation.slice(0, 4).map(([slug, title], i) => (
-        <>
-          <div class="shadow object-shadow"></div>
-          <a
-            class={"tag tag-" + i}
-            href={"/" + slug + "/"}
-            data-open={i}
-            aria-label={descriptions[i] + " " + title}
-          >
-            <svg
-              viewBox="0 0 110 35"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M 2 32 L 30 2 H 110"
-                fill="none"
-                stroke="currentColor"
-                vector-effect="non-scaling-stroke"
-              />
-              <circle cx="3" cy="31" r="3" />
-            </svg>
-            0{i + 1} {title}
+    </section>
+    <section class="journal">
+      <div class="mini">
+        <div class="sheet">
+          <Diagram kind={notes[0].slug} />
+        </div>
+        <img src="/images/orbit-1.webp" loading="lazy" alt="" />
+      </div>
+      <div>
+        <div class="head">
+          <h2>技术手记</h2>
+          <a href="/writing/">全部文章 ›</a>
+        </div>
+        {notes.slice(0, 3).map((n) => (
+          <a class="row" href={"/writing/" + n.slug + "/"}>
+            <small>{n.tags}</small>
+            <h3>{n.title}</h3>
+            <time>{n.date}</time>
+            <span>↗</span>
           </a>
-        </>
-      ))}
-      <div class="cross left"></div>
-      <div class="cross right"></div>
-    </div>
-    <div class="identity">
-      <h1>Hakliu</h1>
-      <h2>前端开发工程师</h2>
-      <a href="/about/#resume">查看履历 ↗</a>
-    </div>
-    <div class="guide">
-      <span aria-hidden="true">✥</span> 拖动探索 · 点击打开
-    </div>
-    <div class="switches">
-      {[-1, 1].map((d) => (
-        <button
-          data-direction={d}
-          aria-label={d === 1 ? "向右旋转" : "向左旋转"}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-          >
-            <path d="M3 12h17m-7-7 7 7-7 7" />
-          </svg>
-        </button>
-      ))}
-    </div>
-    <dialog aria-labelledby="sectionName">
-      <button class="close" aria-label="收起预览" autofocus>
-        ×
-      </button>
-      {navigation.map(([slug, title], i) => (
-        <article hidden data-number={i}>
-          {i === 0 && (
-            <div class="files">
-              {projects.slice(0, 3).map((project, j) => (
-                <a href={"/work/" + project.slug + "/"}>
-                  <small>0{j + 1}</small>
-                  <strong style={`view-transition-name: title-${project.slug}`}>
-                    {project.name}
-                  </strong>
-                  <span>{project.description}</span>↗
-                </a>
-              ))}
-            </div>
-          )}
-          {i === 1 && (
-            <div class="note">
-              <small>
-                01 / {notes[0].tags}　{notes[0].minutes} 分钟阅读
-              </small>
-              <h3>
-                <a href={"/writing/" + notes[0].slug + "/"}>
-                  {notes[0].title} ↗
-                </a>
-              </h3>
-              <p>{notes[0].intro}</p>
-            </div>
-          )}
-          {i === 2 && (
-            <div class="prints">
-              {prints.map(({ title: caption, src, date, href, alt }, n) => (
-                <button
-                  data-href={href}
-                  data-date={date}
-                  aria-label={caption}
-                  aria-pressed={n === 0 ? "true" : "false"}
-                >
-                  <img src={src} alt={alt} />
-                </button>
-              ))}
-            </div>
-          )}
-          {i === 3 && (
-            <div class="letter-preview">
-              <a href="/guestbook/" aria-label="翻阅留言簿">
-                <MailCard item={samples[0]} />
-              </a>
-            </div>
-          )}
-          {i === 4 && (
-            <div class="note">
-              <small>FRONTEND DEVELOPER</small>
-              <h3>
-                <a href="/about/">Hakliu ↗</a>
-              </h3>
-              <p>前端开发工程师，最近在用 Three.js 探索网页里的空间交互。</p>
-              <p>React　/　TypeScript　/　WebGL</p>
-            </div>
-          )}
-          <div class="caption">
-            <span>
-              0{i + 1} / {title}
-            </span>
-            <strong data-title={titles[i]}>{titles[i]}</strong>
-            {i === 2 && <time>{prints[0].date}</time>}
-            <a href={"/" + slug + "/" + (i === 4 ? "#resume" : "")}>
-              {cta[i]} ↗
-            </a>
-          </div>
-        </article>
-      ))}
-      <span id="sectionName" class="sr"></span>
-    </dialog>
-    {import.meta.env.PUBLIC_STATIC_GUESTBOOK !== "true" &&
-      import.meta.env.PUBLIC_DISABLE_STATS !== "true" && <Footprints />}
+        ))}
+      </div>
+    </section>
   </main>
+  <a class="photohero" href="/life/?mode=gallery">
+    <img src="/images/life-coast.webp" loading="lazy" alt="" />
+    <div>
+      <h2>生活碎片</h2>
+      <p>去空间画廊看看 ›</p>
+    </div>
+  </a>
+  <section class="end">
+    <h2>
+      很高兴认识你<span>。</span>
+    </h2>
+    <p>我是 Hakliu，喜欢交互设计与摄影的前端开发工程师。</p>
+    <div class="actions">
+      <a class="primary" href="/about/#resume">
+        我的履历
+      </a>
+      <a href="https://github.com/Hiohk">GitHub ↗</a>
+    </div>
+  </section>
+  <footer>
+    <a href="/">© Hakliu</a>
+    <a href="/guestbook/">写张明信片 ↗</a>
+    <a href="/about/">关于我</a>
+  </footer>
 </Base>
 <script src="../scene/home.ts"></script>
+<script src="../scene/scroll.js"></script>

@@ -69,6 +69,7 @@ function display(index: number) {
 }
 function open(index: number) {
   if (active !== -1) return;
+  if (scrollY > 0) window.scrollTo({ top: 0, behavior: "instant" });
   const orbit = Math.round(position);
   history.replaceState({ ...history.state, orbit }, "");
   history.pushState({ orbit, peek: index }, "", "#preview-" + index);
@@ -196,7 +197,7 @@ window.addEventListener("keydown", (e) => {
         3
     ].click();
   }
-  if (active === -1) {
+  if (active === -1 && scrollY < main.clientHeight) {
     e.preventDefault();
     step(direction);
   }
@@ -292,7 +293,8 @@ window.addEventListener(
       e.ctrlKey ||
       document.querySelector("#footprints[open]") ||
       drag ||
-      document.documentElement.scrollHeight > innerHeight + 1
+      !stage.contains(e.target as Node) ||
+      Math.abs(e.deltaY) >= Math.abs(e.deltaX)
     )
       return;
     const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
@@ -341,8 +343,13 @@ async function start() {
   }
   frame(previous);
   main.classList.add("ready");
+  let visible = true;
   const loop = () =>
-    view.renderer.setAnimationLoop(document.hidden ? null : frame);
+    view.renderer.setAnimationLoop(document.hidden || !visible ? null : frame);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    loop();
+  }).observe(main);
   document.addEventListener("visibilitychange", loop);
   loop();
   canvas.addEventListener("webglcontextlost", (e) => {

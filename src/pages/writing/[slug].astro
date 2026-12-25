@@ -16,6 +16,21 @@ const next = notes[(i + 1) % notes.length];
 ---
 
 <Base active="writing" title={note.title}>
+  <Fragment slot="tools">
+    <a href={url}>← 文章目录</a>
+    <button aria-label="循环切换正文字号" id="size">
+      Aa
+    </button>
+  </Fragment>
+  <script>
+    let size = 0;
+    document.querySelector<HTMLButtonElement>("#size")!.onclick = () => {
+      size = (size + 1) % 3;
+      document.querySelector<HTMLElement>(".prose")!.style.fontSize =
+        1 + size * 0.12 + "em";
+      window.dispatchEvent(new Event("resize"));
+    };
+  </script>
   <progress
     class="reading-progress"
     value="0"

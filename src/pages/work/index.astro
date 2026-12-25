@@ -11,6 +11,27 @@ const icons = [
 ---
 
 <Base title="精选作品" active="work">
+  <button slot="tools" id="layout" aria-controls="project-grid">
+    网格视图
+  </button>
+  <section hidden id="project-grid" aria-label="全部作品">
+    {works.map((p) => (
+      <a href={"/work/" + p.slug + "/"}>
+        <img alt="" src={"/images/" + p.slug + "-object.webp"} />
+        <strong>{p.name}</strong>
+        <span>{p.description} ›</span>
+      </a>
+    ))}
+  </section>
+  <script>
+    const toggle = document.querySelector<HTMLButtonElement>("#layout")!;
+    const grid = document.querySelector<HTMLElement>("#project-grid")!;
+    toggle.onclick = () => {
+      grid.hidden = !grid.hidden;
+      document.querySelector<HTMLElement>(".archive")!.hidden = !grid.hidden;
+      toggle.textContent = grid.hidden ? "网格视图" : "列表视图";
+    };
+  </script>
   <main class="archive">
     <section class="index-rail">
       <h1>

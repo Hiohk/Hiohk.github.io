@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Hakliu V4 · 全站设计评审</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #eeeff3;
+      color: #17171a;
+      font:
+        16px/1.55 -apple-system,
+        sans-serif;
+    }
+    main {
+      width: 92%;
+      margin: auto;
+      padding: 4vw 0;
+    }
+    h1 {
+      font-size: clamp(30px, 4vw, 70px);
+      letter-spacing: -0.055em;
+      margin: 0;
+    }
+    h2 {
+      margin: 64px 0 24px;
+      font-size: 30px;
+      letter-spacing: -0.04em;
+    }
+    p {
+      color: #535763;
+    }
+    a {
+      color: #035cbf;
+      text-decoration: none;
+    }
+    section {
+      display: grid;
+      gap: 32px;
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+    }
+    section.phone {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    figure {
+      margin: 0;
+      min-width: 0;
+    }
+    img {
+      display: block;
+      width: 100%;
+      border-radius: 12px;
+      box-shadow: 0 5px 20px #1621400d;
+    }
+    figcaption {
+      margin: 14px 0 4px;
+      font-weight: 600;
+      font-size: 18px;
+    }
+    small {
+      color: #585d68;
+    }
+    #board {
+      display: none;
+    }
+    .story #board,
+    .mobile #mobile,
+    .pages #pages {
+      display: grid;
+    }
+    body:is(.story, .mobile, .pages) main > * {
+      display: none;
+    }
+    body:is(.story, .mobile, .pages) main {
+      padding: 3vw 0;
+    }
+    .story #board {
+      display: grid;
+    }
+    .mobile #mobile {
+      display: grid;
+    }
+    .pages #pages {
+      display: grid;
+    }
+    body:not([class]) #board {
+      display: grid;
+    }
+    @media (max-width: 700px) {
+      section {
+        grid-template-columns: 1fr;
+      }
+      section.phone {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+    }
+  </style>
+  <body>
+    <main>
+      <h1>Hakliu<span style="color: #156bf2">.</span>　V4.3 设计评审</h1>
+      <p>
+        独立预览稿，项目和履历为示例。点击画面查看原图，点击标题进入对应页面。<a
+          href="index.html"
+          >打开交互原型 ↗</a
+        >
+      </p>
+      <h2>有些瞬间，值得慢放。</h2>
+      <section><a href="index.html"><img src="screens/dock-show1280.jpg" alt="日间首页"></a><a href="index.html?dark"><img src="screens/sky-night-1200.jpg" alt="夜间首页"></a></section>
+      <p><a href="dock.mp4">播放Dock 操作录屏 ↗</a>　<a href="screens/sky-menu-390.jpg">手机导航 ↗</a></p>
+      <h2>桌面 · 栏目与详情</h2>
+      <section id="pages"></section>
+      <h2>手机 · 390 px</h2>
+      <section id="mobile" class="phone"></section>
+    </main>
+    <script>
+      const add = (section, key, t, d = "", route = key) => {
+        const src = "screens/" + key + ".jpg";
+        document.getElementById(section).innerHTML +=
+          '<figure><a href="' +
+          src +
+          '"><img src="' +
+          src +
+          '" alt="' +
+          t +
+          '"></a><figcaption><a href="index.html' +
+          (route === "dark" ? "?dark#home" : "#" + route) +
+          '">' +
+          t +
+          " ↗</a></figcaption><small>" +
+          d +
+          "</small></figure>";
+      };
+      add("mobile","sky-390","首页 · 日间","","home");
+      add("mobile","sky-night-390","首页 · 夜间","","dark");
+      add("mobile","sky-menu-390","导航","","home");
+      for (const [k, t] of Object.entries({
+        work: "作品集",
+        case0: "项目详情",
+        writing: "文章目录",
+        read0: "文章阅读",
+        life: "胶片相册",
+        space: "空间画廊",
+        mail: "留言簿",
+        about: "关于我",
+        stats: "网站足迹",
+      })) {
+        add("pages", k, t);
+        add("mobile", "m-" + k, t, "", k);
+      }
+      if (location.hash) document.body.className = location.hash.slice(1);
+    </script>
+  </body>
+</html>

@@ -104,7 +104,7 @@ export async function gallery(
   function resize() {
     width = canvas.clientWidth;
     height = canvas.clientHeight;
-    compact = matchMedia("(max-aspect-ratio:1/1)").matches;
+    compact = width <= 800;
     renderer.setPixelRatio(Math.min(devicePixelRatio, compact ? 1.6 : 2));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
@@ -242,6 +242,15 @@ export async function gallery(
         : hovered >= 0
           ? "pointer"
           : "grab"));
+    // Map the orbit into the hero artwork, returning to the full viewport for previews.
+    const fly = reduced ? 0 : Number(stage.dataset.fly || 0);
+    position += fly * 1.35;
+    const cx = compact ? 0.5 : 0.704 - 0.012 * fly;
+    const cy = compact ? Math.max(0.67, 0.5 + 135 / height) : 0.52;
+    const sx =
+      (compact ? Math.min(1, (height / width) * 0.48) : 0.635) *
+      (1 + fly * 0.38);
+    const sy = (compact ? 0.46 : 0.94) * (1 + fly * 0.4);
     const size = Math.min(
         width * (compact ? 0.748 : 0.488),
         height * (compact ? 0.54 : 0.805),
@@ -250,19 +259,20 @@ export async function gallery(
     stage.classList.toggle("handoff", active === 4 && focus === 1);
     const bodySize =
       size *
+      lerp((compact ? 0.65 : 0.74) * (1 - 0.78 * fly * fly), 1, focus) *
       (isPortrait ? 1 + focus * (compact ? -0.32 : 0.09) : 1 - 0.32 * focus);
     body.scale.set(bodySize, bodySize * 0.98, 1);
     body.material.opacity = isPortrait ? 1 : 1 - focus;
     body.visible = body.material.opacity > 0.005;
     body.position.set(
       lerp(
-        compact ? 0 : -0.013 * width,
+        (cx - 0.5) * width,
         compact ? 0 : -0.217 * width,
         isPortrait ? focus : 0,
       ) +
         size * (0.017 * pointerX + 0.012 * Math.sin(0.79 * time) * floatAmount),
       lerp(
-        (compact ? 0.006 : 0.032) * height,
+        (0.5 - cy) * height,
         (compact ? 0.231 : 0) * height,
         isPortrait ? focus : 0,
       ) +
@@ -342,8 +352,12 @@ export async function gallery(
             : id === 0
               ? 0.517
               : 0.475,
-        screenX = lerp(left, targetX, chosen ? focus : 0),
-        screenY = lerp(top, targetY, chosen ? focus : 0),
+        screenX = lerp(cx + (left - 0.5) * sx, targetX, chosen ? focus : 0),
+        screenY = lerp(
+          cy + (top - (compact ? 0.47 : 0.48)) * sy,
+          targetY,
+          chosen ? focus : 0,
+        ),
         normalSize =
           Math.min(
             width *
@@ -363,7 +377,11 @@ export async function gallery(
               : [0.337, 0.202, 0.36, 0.3][id]),
           height * (compact ? 0.326 : 0.54),
         ),
-        scale = lerp(normalSize, chosen ? expandedSize : 0, focus);
+        scale = lerp(
+          normalSize * (compact ? 0.59 : 0.62) * (1 + fly * fly * 2),
+          chosen ? expandedSize : 0,
+          focus,
+        );
       root.visible = scale > 1;
       root.position.set(
         (screenX - 0.5) * width * perspective,

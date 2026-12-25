@@ -7,6 +7,16 @@ import "../styles/guestbook.css";
 ---
 
 <Base title="留言簿" active="guestbook">
+  <button slot="tools" id="compose">
+    写明信片
+  </button>
+  <script>
+    document.querySelector<HTMLButtonElement>("#compose")!.onclick = () => {
+      const field = document.querySelector("textarea")!;
+      field.focus();
+      field.scrollIntoView({ block: "center" });
+    };
+  </script>
   <main class="postal">
     <section class="writing-desk" id="write">
       <h1>写张明信片</h1>

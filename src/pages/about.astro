@@ -7,6 +7,12 @@ import "../styles/about.css";
 ---
 
 <Base title="关于我" active="about">
+  <Fragment slot="tools">
+    <a data-github href={profile.github} target="_blank" rel="noopener">
+      GitHub ↗
+    </a>
+    <button onclick="window.print()">打印履历</button>
+  </Fragment>
   <main class="about">
     <div class="portrait-space">
       <img

@@ -4,8 +4,11 @@ import "@fontsource/inter/latin-800.css";
 import "../styles/site.css";
 import "../styles/transitions.css";
 import "../styles/theme.css";
+import "../styles/studio.css";
+import "../styles/navigation.css";
 import { navigation } from "../data/site";
 const { title, active } = Astro.props;
+const labels = ["作品", "文章", "生活碎片", "留言簿", "关于我"];
 ---
 
 <!doctype html>
@@ -41,6 +44,7 @@ const { title, active } = Astro.props;
   </head>
   <body
     class:list={{
+      home: !active,
       "life-site":
         active === "life" || active === "guestbook" || active === "about",
       "work-site": active === "work",
@@ -52,19 +56,28 @@ const { title, active } = Astro.props;
         <svg viewBox="0 0 80 40" fill="currentColor" aria-hidden="true">
           <path d="M0 39 21 1h14L27 15h15L50 1h14L43 39H29l8-14H22l-8 14ZM49 39l13-23h14l-7 12h11l-6 11Z" />
         </svg>
-        HAKLIU
+        Hakliu
       </a>
       <slot name="album-controls" />
-      <nav aria-label="主导航">
-        {navigation.map(([slug, label]) => (
-          <a
-            href={"/" + slug + "/"}
-            aria-current={active === slug ? "page" : undefined}
-          >
-            {label}
-          </a>
-        ))}
-      </nav>
+      <div class="tools">
+        <slot name="tools" />
+      </div>
+      <button id="menu" aria-controls="dock" aria-expanded="false">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          {[2, 11].map((x) =>
+            [2, 11].map((y) => (
+              <rect x={x} y={y} width="7" height="7" rx="2" />
+            )),
+          )}
+        </svg>
+        <span>菜单</span>
+      </button>
       <button
         id="theme-toggle"
         type="button"
@@ -93,6 +106,50 @@ const { title, active } = Astro.props;
         </svg>
       </button>
     </header>
+    <div class="launcher">
+      <button
+        class="handle"
+        aria-label="展开导航"
+        aria-controls="dock"
+        aria-expanded="false"
+      ></button>
+      <nav inert id="dock" aria-label="主导航">
+        <a href="/" aria-current={!active ? "page" : undefined}>
+          <i>
+            <svg viewBox="0 0 44 44" aria-hidden="true">
+              <rect width="44" height="44" rx="12" fill="#264cff" />
+              <path
+                fill="white"
+                d="M7 21 22 8l15 13-3 3-1-1v12h-8v-9h-6v9h-8V23l-1 1z"
+              />
+            </svg>
+          </i>
+          <span>首页</span>
+        </a>
+        {navigation.map(([slug], i) => (
+          <a
+            href={"/" + slug + "/"}
+            aria-current={active === slug ? "page" : undefined}
+          >
+            <i>
+              <img
+                src={
+                  i === 4
+                    ? "/images/avatar.webp"
+                    : "/images/orbit-" + i + ".webp"
+                }
+                alt=""
+              />
+            </i>
+            <span>{labels[i]}</span>
+          </a>
+        ))}
+        <button aria-label="收起导航" class="fold">
+          ⌄
+        </button>
+      </nav>
+    </div>
+    <script src="../dock.js"></script>
     <slot />
     <script src="../analytics.ts"></script>
     <script src="../theme.ts"></script>
