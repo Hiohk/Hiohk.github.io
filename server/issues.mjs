@@ -58,7 +58,8 @@ async function github(env, path, body) {
     },
     body: body ? JSON.stringify(body) : undefined,
   });
-  if (!response.ok) throw Error("GitHub unavailable");
+  if (!response.ok)
+    throw Error(`GitHub API request failed with HTTP ${response.status}`);
   return response.json();
 }
 async function read(env, after) {
@@ -68,8 +69,16 @@ async function read(env, after) {
     variables: { owner, name, after },
   });
   const repo = result.data?.repository;
-  if (result.errors?.length || repo?.isPrivate !== true)
-    throw Error("Mailbox unavailable");
+  if (result.errors?.length) {
+    const type = result.errors[0].type ?? result.errors[0].extensions?.type;
+    const safeType =
+      typeof type === "string" && /^[A-Z0-9_]{1,40}$/.test(type)
+        ? type
+        : "UNKNOWN";
+    throw Error(`GitHub GraphQL request failed (${safeType})`);
+  }
+  if (repo?.isPrivate !== true)
+    throw Error("Configured mailbox is missing or not private");
   const { nodes, pageInfo } = repo.issues;
   return {
     cards: nodes.flatMap(decode),
@@ -141,12 +150,17 @@ export default {
     if (request.method === "OPTIONS")
       return new Response(null, { status: 204, headers });
     if (!["GET", "POST"].includes(request.method)) return reply(405);
-    if (
-      !env.GITHUB_TOKEN ||
-      !env.TURNSTILE_SECRET ||
-      !/^[-\w]+\/[\w.-]+$/.test(env.MAIL_REPO)
-    )
+    const missing = [];
+    if (!env.GITHUB_TOKEN) missing.push("GITHUB_TOKEN");
+    if (!env.TURNSTILE_SECRET) missing.push("TURNSTILE_SECRET");
+    if (!/^[-\w]+\/[\w.-]+$/.test(env.MAIL_REPO)) missing.push("MAIL_REPO");
+    if (missing.length) {
+      console.error(
+        "[hakliu-postcards] missing Worker configuration:",
+        missing.join(", "),
+      );
       return reply(503);
+    }
     const ip = request.headers.get("CF-Connecting-IP") || "local";
     try {
       if (request.method === "GET") {
@@ -174,15 +188,26 @@ export default {
       if (!(await verified(env, data.token, ip))) return reply(403);
       const path = "repos/" + env.MAIL_REPO;
       const repo = await github(env, path);
-      if (repo.private !== true || repo.has_issues !== true || repo.archived)
+      if (repo.private !== true || repo.has_issues !== true || repo.archived) {
+        console.error(
+          "[hakliu-postcards] mailbox repository configuration invalid",
+        );
         return reply(503);
+      }
       const issue = await github(env, path + "/issues", {
         title: "明信片 · " + new Date().toISOString().slice(0, 10),
         body: encode(fields),
       });
-      if (!issue.number) return reply(503);
+      if (!issue.number) {
+        console.error("[hakliu-postcards] GitHub did not create an issue");
+        return reply(503);
+      }
       return reply(201, { status: "pending" });
-    } catch {
+    } catch (error) {
+      console.error(
+        "[hakliu-postcards] request failed:",
+        error instanceof Error ? error.message : "Unknown error",
+      );
       return reply(503);
     }
   },

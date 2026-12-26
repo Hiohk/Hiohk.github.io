@@ -3,10 +3,24 @@
   "name": "hakliu-postcards",
   "main": "server/issues.mjs",
   "compatibility_date": "2026-01-15",
+  "compatibility_flags": ["fetch_redirect_error"],
   "workers_dev": true,
   "vars": {
     "SITE_ORIGIN": "https://hiohk.github.io",
     "MAIL_REPO": "Hiohk/hakliu-postcards",
+  },
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": true,
+      "persist": true,
+    },
+    "traces": {
+      "enabled": false,
+      "head_sampling_rate": 1,
+      "persist": true,
+    },
   },
   "ratelimits": [
     {

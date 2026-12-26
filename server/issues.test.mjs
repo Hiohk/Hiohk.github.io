@@ -152,3 +152,22 @@ test("CORS, validation, submission limits and verification fail closed", async (
   assert.equal(res.status, 503);
   assert.deepEqual(await res.json(), {});
 });
+
+test("GitHub read errors are logged without exposing credentials", async (t) => {
+  t.mock.method(globalThis, "fetch", async () =>
+    Response.json({
+      errors: [{ type: "FORBIDDEN", message: "do not log this detail" }],
+    }),
+  );
+  const log = t.mock.method(console, "error", () => {});
+
+  const response = await request();
+
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), {});
+  assert.match(log.mock.calls[0].arguments[1], /FORBIDDEN/);
+  assert.doesNotMatch(
+    JSON.stringify(log.mock.calls),
+    /test-only|private|do not log this detail/,
+  );
+});
