@@ -33,5 +33,18 @@
       "namespace_id": "1102",
       "simple": { "limit": 30, "period": 60 },
     },
+    {
+      "name": "METRICS_LIMIT",
+      "namespace_id": "1103",
+      "simple": { "limit": 90, "period": 60 },
+    },
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "hakliu-guestbook",
+      "database_id": "00c0b369-710b-44b3-8b99-9864bb09848d",
+      "migrations_dir": "migrations",
+    },
   ],
 }

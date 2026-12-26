@@ -39,6 +39,32 @@ test("daily counters use server dates, atomic increments and a closed metric lis
     (await send(["page"], { Origin: "https://other.test" })).status,
     403,
   );
+  assert.deepEqual((await read("all")).rows, []);
+  const publicEnv = { DB, SITE_ORIGIN: "https://hiohk.github.io" };
+  const publicPost = await send(
+    ["page"],
+    { Origin: publicEnv.SITE_ORIGIN },
+    now,
+    publicEnv,
+  );
+  assert.equal(publicPost.status, 204);
+  assert.equal(
+    publicPost.headers.get("Access-Control-Allow-Origin"),
+    publicEnv.SITE_ORIGIN,
+  );
+  const preflight = await stats(
+    new Request(endpoint, {
+      method: "OPTIONS",
+      headers: { Origin: publicEnv.SITE_ORIGIN },
+    }),
+    publicEnv,
+    now,
+  );
+  assert.equal(preflight.status, 204);
+  assert.equal(
+    preflight.headers.get("Access-Control-Allow-Headers"),
+    "Content-Type",
+  );
   assert.equal((await send(["page"], { DNT: "1" })).status, 204);
   assert.equal((await send(["page"], { "sec-gpc": "1" })).status, 204);
   assert.equal(
@@ -51,7 +77,6 @@ test("daily counters use server dates, atomic increments and a closed metric lis
     429,
   );
   assert.equal((await send(["a".repeat(270)])).status, 413);
-  assert.deepEqual((await read("all")).rows, []);
   await send(["page"], {}, now - 7 * 86400000);
   await send(["resume"], {}, now - 1);
   await send(["visit", "page", "project:love-letter"]);

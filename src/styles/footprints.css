@@ -1,28 +1,32 @@
 .foot-trigger {
-  position: absolute;
-  right: calc(5.4vw + 2 * clamp(44px, 3.2vw, 72px));
-  bottom: 4%;
-  height: clamp(44px, 3.2vw, 72px);
-  display: flex;
+  position: static;
+  display: inline-flex;
   align-items: center;
-  gap: 0.52em;
-  z-index: 2;
-  padding: 0 0.9vw 0 0;
-  font:
-    500 clamp(14px, 1.05vw, 22px) Arial,
-    sans-serif;
+  gap: 8px;
+  min-height: 0;
+  width: auto;
+  padding: 0;
+  color: var(--sub);
+  font: inherit;
+  text-align: left;
   background: none;
-  border: none;
-}
-.foot-trigger svg {
-  color: var(--blue);
-  width: 1.65em;
+  border: 0;
 }
 .foot-trigger:hover {
   color: var(--blue);
 }
-.orbit.open .foot-trigger {
-  visibility: hidden;
+.foot-count {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+.foot-count b {
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.foot-open {
+  white-space: nowrap;
 }
 #footprints {
   --tint: #faf9f5;
@@ -317,20 +321,7 @@
     }
   }
 }
-@media (max-width: 960px) {
-  .foot-trigger span {
-    display: none;
-  }
-}
-@media (max-aspect-ratio: 1/1) {
-  .foot-trigger {
-    right: calc(5% + 112px);
-    padding: 0 4px;
-    gap: 3px;
-  }
-  .foot-trigger span {
-    display: none;
-  }
+@media (max-width: 700px) {
   #footprints {
     margin: auto;
     max-height: 95svh;
@@ -397,15 +388,5 @@
   #footprints .period div {
     width: 100%;
     justify-content: space-between;
-  }
-}
-@media (max-width: 340px) {
-  .foot-trigger {
-    right: calc(5% + 101px);
-    font-size: 0;
-    width: 36px;
-  }
-  .foot-trigger svg {
-    width: 22px;
   }
 }

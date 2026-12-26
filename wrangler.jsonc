@@ -20,6 +20,7 @@
     {
       "binding": "DB",
       "database_name": "hakliu-guestbook",
+      "database_id": "00c0b369-710b-44b3-8b99-9864bb09848d",
       "migrations_dir": "migrations",
     },
   ],

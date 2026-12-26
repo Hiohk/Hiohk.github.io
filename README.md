@@ -111,6 +111,7 @@ npm run preview
    ```sh
    npx wrangler login
    npm run issues:check
+   npm run issues:migrate
    npm run issues:deploy
    ```
 
@@ -132,6 +133,20 @@ npm run preview
 - 移除标签或关闭 Issue 即可撤回。关闭不会删除私有仓库中的原文。
 - Worker 按来源 IP 限频，并通过 Turnstile 验证；访客 IP 不写入 Issue。
 - 离线验证 Worker：`node --test server/issues.test.mjs`。该测试不会访问真实仓库。
+
+### 网站访问统计
+
+首页页脚显示累计页面浏览次数；“网站足迹”面板可查看访问、页面浏览、作品浏览等每日汇总。统计由 Cloudflare Worker 写入 D1，不保存原始访问记录或访客标识，并遵守 DNT/GPC。浏览次数不等于独立访客人数。
+
+首次部署或 D1 尚未初始化时，先创建数据库并将 Wrangler 返回的 `database_id` 填入 `wrangler.issues.jsonc` 与 `wrangler.jsonc`，再应用 migrations 并部署 Worker：
+
+```sh
+npx wrangler d1 create hakliu-guestbook
+npm run issues:migrate
+npm run issues:deploy
+```
+
+GitHub Pages 构建沿用 `PUBLIC_POSTCARD_WORKER` Repository variable，将统计请求发送到留言 Worker；`PUBLIC_DISABLE_STATS=true` 可关闭统计埋点。Cloudflare Web Analytics 则在 Cloudflare 控制台查看，不会被公开 API 暴露。
 
 ## 其他部署模式
 

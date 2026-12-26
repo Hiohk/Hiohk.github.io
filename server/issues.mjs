@@ -1,4 +1,5 @@
 import { validate } from "./postcards.mjs";
+import { stats } from "./stats.mjs";
 
 const marker = "<!-- hakliu-postcard:v1 -->\n";
 const fence = "```json\n";
@@ -129,6 +130,7 @@ async function verified(env, token, ip) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/stats") return stats(request, env);
     if (url.pathname !== "/api/postcards")
       return new Response(null, { status: 404 });
     const origin = request.headers.get("Origin");

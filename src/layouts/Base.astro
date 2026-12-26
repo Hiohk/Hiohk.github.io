@@ -33,14 +33,26 @@ const labels = ["作品", "文章", "生活碎片", "留言簿", "关于我"];
           : "day";
       }
     </script>
-    <link rel="icon" href="data:," />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta
       name="description"
-      content="Hakliu · 前端开发工程师的精选作品、技术文章与生活碎片"
+      content="Hakliu · 全栈开发与 AI 探索，记录作品、技术文章与生活片段"
     />
     <meta name="robots" content="noindex" />
     <title>{title} · HAKLIU</title>
+    <!-- Cloudflare Web Analytics -->
+    {
+      import.meta.env.PROD && (
+        <script
+          is:inline
+          type="module"
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon='{"token": "5e6086148f3f46f6b4cd2db0bc82c99f"}'
+        ></script>
+      )
+    }
+    <!-- End Cloudflare Web Analytics -->
   </head>
   <body
     class:list={{

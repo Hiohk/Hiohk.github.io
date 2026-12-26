@@ -6,7 +6,6 @@ import HomePost from "../components/HomePost.astro";
 import PhotoRoll from "../components/PhotoRoll.astro";
 
 import "../styles/home.css";
-import Footprints from "../components/Footprints.astro";
 import { prints } from "../data/life";
 import MailCard from "../components/MailCard.astro";
 import { samples } from "../data/mail";
@@ -31,7 +30,7 @@ const titles = [
 const cta = ["全部作品", "文章目录", "进入相册", "前往留言簿", "查看履历"];
 ---
 
-<Base title="前端开发工程师">
+<Base title="全栈开发与 AI">
   <HomeMusic slot="tools" />
   <div class="opening" id="top">
     <section class="orbit hero">
@@ -211,8 +210,6 @@ const cta = ["全部作品", "文章目录", "进入相册", "前往留言簿", 
         ))}
         <span id="sectionName" class="sr"></span>
       </dialog>
-      {import.meta.env.PUBLIC_STATIC_GUESTBOOK !== "true" &&
-        import.meta.env.PUBLIC_DISABLE_STATS !== "true" && <Footprints />}
     </section>
   </div>
   <main>

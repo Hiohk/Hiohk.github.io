@@ -10,6 +10,7 @@
     "preview": "astro preview",
     "issues:check": "wrangler deploy --config wrangler.issues.jsonc --dry-run",
     "issues:deploy": "wrangler deploy --config wrangler.issues.jsonc",
+    "issues:migrate": "wrangler d1 migrations apply hakliu-guestbook --remote",
     "cf:migrate": "wrangler d1 migrations apply hakliu-guestbook --local",
     "cf:dev": "npm run build && npm run cf:migrate && wrangler dev --local",
     "cf:deploy": "npm run build && wrangler deploy",

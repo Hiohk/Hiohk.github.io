@@ -153,6 +153,23 @@ test("CORS, validation, submission limits and verification fail closed", async (
   assert.deepEqual(await res.json(), {});
 });
 
+test("the public stats endpoint allows the configured site origin", async () => {
+  const DB = {
+    prepare: () => ({
+      bind: () => ({ all: async () => ({ results: [] }) }),
+    }),
+  };
+  const response = await worker.fetch(
+    new Request("https://example.invalid/api/stats?range=all", {
+      headers: { Origin: origin },
+    }),
+    { ...env, DB },
+  );
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"), origin);
+  assert.deepEqual((await response.json()).rows, []);
+});
+
 test("GitHub read errors are logged without exposing credentials", async (t) => {
   t.mock.method(globalThis, "fetch", async () =>
     Response.json({

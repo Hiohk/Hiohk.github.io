@@ -1,14 +1,18 @@
-const endpoint = "/api/stats";
+const worker = import.meta.env.PUBLIC_POSTCARD_WORKER?.trim();
+export const statsEndpoint =
+  import.meta.env.PUBLIC_STATIC_GUESTBOOK === "true" && worker
+    ? worker + "/api/stats"
+    : "/api/stats";
 const token = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
 const disabled =
-  import.meta.env.PUBLIC_STATIC_GUESTBOOK === "true" ||
+  (import.meta.env.PUBLIC_STATIC_GUESTBOOK === "true" && !worker) ||
   import.meta.env.PUBLIC_DISABLE_STATS === "true" ||
   navigator.doNotTrack === "1" ||
   (navigator as Navigator & { globalPrivacyControl?: boolean })
     .globalPrivacyControl;
 let firstRequest: Promise<void> | undefined;
 function report(metrics: string[]) {
-  return fetch(endpoint, {
+  return fetch(statsEndpoint, {
     method: "POST",
     body: JSON.stringify(metrics),
     headers: { "Content-Type": "application/json" },
@@ -87,6 +91,28 @@ function start() {
 if (!disabled) {
   document.addEventListener("visibilitychange", start);
   start();
+}
+const pageviews = document.querySelector<HTMLElement>("[data-pageviews]");
+if (pageviews) {
+  void (async () => {
+    await firstRequest;
+    const res = await fetch(statsEndpoint + "?range=all", {
+      signal: AbortSignal.timeout(6500),
+      referrerPolicy: "no-referrer",
+    });
+    if (!res.ok) throw Error();
+    const data = (await res.json()) as {
+      rows: { metric: string; total: number }[];
+    };
+    const total = data.rows.reduce(
+      (sum, row) => sum + (row.metric === "page" ? row.total : 0),
+      0,
+    );
+    pageviews.textContent = new Intl.NumberFormat("zh-CN").format(total);
+  })().catch(() => {
+    pageviews.textContent = "—";
+    pageviews.setAttribute("aria-label", "累计页面浏览暂不可用");
+  });
 }
 export function initialPageView() {
   return firstRequest;

@@ -1,4 +1,4 @@
-import { initialPageView } from "./analytics";
+import { initialPageView, statsEndpoint } from "./analytics";
 type Row = { day: string; metric: string; total: number };
 type Report = { today: string; start: string; rows: Row[] };
 const panel = document.querySelector<HTMLDialogElement>("#footprints")!;
@@ -139,7 +139,7 @@ async function load() {
   find("time").textContent = "读取中…";
   try {
     await initialPageView();
-    const res = await fetch("/api/stats?range=" + period, {
+    const res = await fetch(statsEndpoint + "?range=" + period, {
       signal: AbortSignal.timeout(6500),
       referrerPolicy: "no-referrer",
     });

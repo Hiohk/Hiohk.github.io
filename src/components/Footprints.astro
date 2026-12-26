@@ -5,23 +5,16 @@ import "../styles/footprints.css";
 
 <button
   class="foot-trigger"
-  aria-label="网站足迹"
+  aria-label="累计页面浏览，打开网站足迹"
   title="网站足迹"
   aria-haspopup="dialog"
   aria-controls="footprints"
 >
-  <svg
-    viewBox="0 0 26 24"
-    width="24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="1.9"
-    stroke-linecap="round"
-    aria-hidden="true"
-  >
-    <path d="M3 18v-5m5 5V5m5 13V9m5 9V3m5 15v-7" />
-  </svg>
-  <span>网站足迹</span> ↗
+  <span class="foot-count">
+    <b data-pageviews aria-live="polite">—</b>
+    <span>次浏览</span>
+  </span>
+  <span class="foot-open">网站足迹 ↗</span>
 </button>
 <dialog id="footprints" aria-labelledby="foot-title">
   <div class="sheet">
