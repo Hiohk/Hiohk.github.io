@@ -1,5 +1,7 @@
 import {
   staticGuestbook,
+  endpoint,
+  turnstileKey,
   fill,
   readPage,
   samples,
@@ -15,9 +17,9 @@ const motion = !matchMedia("(prefers-reduced-motion:reduce)").matches;
 let entries: Card[] = samples,
   index = 0,
   more = false,
-  cursor = 0,
+  cursor: string | number = 0,
   loading = false;
-const endpoint = "/api/postcards";
+const verification = window as Window & { turnstile?: { reset: () => void } };
 function draw() {
   cards.forEach((el, i) => {
     el.hidden = i >= entries.length;
@@ -42,19 +44,30 @@ async function load() {
   if (loading) return;
   loading = true;
   try {
-    const page = await readPage(cursor);
+    let page = await readPage(cursor);
+    // Skip pages containing only unrelated or malformed Issues.
+    while (
+      page.more &&
+      page.cards.length < 2 &&
+      page.cursor &&
+      page.cursor !== cursor
+    ) {
+      const next = await readPage(page.cursor);
+      if (next.cursor === page.cursor) break;
+      page = { ...next, cards: [...page.cards, ...next.cards] };
+    }
+    more = page.more;
+    if (page.cursor) cursor = page.cursor;
     if (page.cards.length) {
       if (entries === samples) {
         entries = [];
         index = 0;
       }
       for (const row of page.cards) {
-        cursor = row.id;
         entries.push(row);
       }
-      more = page.more;
-      draw();
     }
+    draw();
     get(".offline").hidden = true;
   } catch {
     get(".offline").hidden = false;
@@ -190,6 +203,15 @@ const form = get<HTMLFormElement>("form"),
   receipt = get(".receipt");
 const feedback = get(".feedback"),
   count = get("#length");
+if (turnstileKey) {
+  const script = document.createElement("script");
+  script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+  script.async = true;
+  script.onerror = () => {
+    feedback.textContent = "安全验证加载失败，请检查网络后刷新页面。";
+  };
+  document.head.append(script);
+}
 const key = "postcard-draft";
 function draft() {
   return {
@@ -198,17 +220,22 @@ function draft() {
     stamp: Number(new FormData(form).get("stamp")),
   };
 }
-function update() {
+const messageError = get("#message-error");
+function update(showEmpty = message.hasAttribute("aria-invalid")) {
   const n = [...message.value].length;
   count.textContent = n + " / 200";
   count.classList.toggle("over", n > 200);
-  message.setCustomValidity(
+  const error =
     n > 200
-      ? "留言请控制在 200 字以内。"
-      : n && !message.value.trim()
-        ? "请写下留言。"
-        : "",
-  );
+      ? "请再删减 " + (n - 200) + " 个字"
+      : !message.value.trim()
+        ? "请先写下留言"
+        : "";
+  message.setCustomValidity(error);
+  const hint = showEmpty || n > 200 ? error : "";
+  if (messageError.textContent !== hint) messageError.textContent = hint;
+  if (hint) message.setAttribute("aria-invalid", "true");
+  else message.removeAttribute("aria-invalid");
 }
 try {
   const saved = JSON.parse(sessionStorage.getItem(key) || "null");
@@ -220,6 +247,11 @@ try {
     )!.checked = true;
   }
 } catch {}
+message.addEventListener("invalid", (event) => {
+  event.preventDefault();
+  update(true);
+  message.focus();
+});
 update();
 form.oninput = () => {
   update();
@@ -254,6 +286,11 @@ form.onsubmit = async (e) => {
     ]);
     return;
   }
+  const token = new FormData(form).get("cf-turnstile-response");
+  if (turnstileKey && !token) {
+    feedback.textContent = "请先完成安全验证，再寄出明信片。";
+    return;
+  }
   submit.textContent = "寄送中…";
   feedback.textContent = "";
   for (const input of form.querySelectorAll("button,input,textarea"))
@@ -262,11 +299,17 @@ form.onsubmit = async (e) => {
     const res = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data),
-      signal: AbortSignal.timeout(10000),
+      body: JSON.stringify(turnstileKey ? { ...data, token } : data),
+      signal: AbortSignal.timeout(16000),
     });
+    if (turnstileKey && res.status === 403) {
+      feedback.textContent = "验证未通过，请重新验证后寄出。";
+      return;
+    }
     if (res.status === 429) {
-      feedback.textContent = "寄得太快了，请等 30 秒再试。";
+      feedback.textContent = turnstileKey
+        ? "寄得太快了，请等一分钟再试。"
+        : "寄得太快了，请等 30 秒再试。";
       return;
     }
     if (res.status !== 201 || (await res.json()).status !== "pending")
@@ -318,6 +361,7 @@ form.onsubmit = async (e) => {
     submit.textContent = "寄出 ↗";
     for (const input of form.querySelectorAll("button,input,textarea"))
       input.removeAttribute("disabled");
+    if (turnstileKey) verification.turnstile?.reset();
   }
 };
 get(".receipt button").onclick = () => {

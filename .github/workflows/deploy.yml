@@ -33,10 +33,12 @@ jobs:
       - name: Check types
         run: npm run check
 
-      - name: Build (static mode for GitHub Pages)
+      - name: Build for GitHub Pages
         run: npm run build
         env:
           PUBLIC_STATIC_GUESTBOOK: "true"
+          PUBLIC_POSTCARD_WORKER: ${{ vars.PUBLIC_POSTCARD_WORKER }}
+          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

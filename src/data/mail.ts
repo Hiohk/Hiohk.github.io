@@ -1,5 +1,17 @@
+const worker = import.meta.env.PUBLIC_POSTCARD_WORKER?.trim();
+export const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY?.trim();
+if (
+  Boolean(worker) !== Boolean(turnstileKey) ||
+  (worker &&
+    (!worker.startsWith("https://") || new URL(worker).origin !== worker))
+) {
+  throw Error(
+    "Configure both PUBLIC_POSTCARD_WORKER (HTTPS origin without trailing slash) and PUBLIC_TURNSTILE_SITE_KEY.",
+  );
+}
+export const endpoint = (worker || "") + "/api/postcards";
 export const staticGuestbook =
-  import.meta.env.PUBLIC_STATIC_GUESTBOOK === "true";
+  !worker && import.meta.env.PUBLIC_STATIC_GUESTBOOK === "true";
 export const samples = [
   {
     name: "L.",
@@ -37,19 +49,21 @@ export function fill(el: HTMLElement, item: Card) {
   el.dataset.stamp = String(item.stamp);
 }
 
-export async function readPage(cursor = 0) {
-  if (staticGuestbook) return { cards: [], more: false };
+export async function readPage(cursor: number | string = 0) {
+  if (staticGuestbook) return { cards: [], more: false, cursor: null };
   const res = await fetch(
-    "/api/postcards" + (cursor ? "?before=" + cursor : ""),
+    endpoint + (cursor ? "?before=" + encodeURIComponent(cursor) : ""),
     { signal: AbortSignal.timeout(6000) },
   );
   if (!res.ok) throw Error();
   const data = (await res.json()) as {
     cards: (Omit<Card, "date"> & { id: number; created: number })[];
     more: boolean;
+    cursor?: string | null;
   };
   return {
     more: data.more,
+    cursor: data.cursor ?? data.cards.at(-1)?.id ?? null,
     cards: data.cards.map((row) => ({
       ...row,
       date: new Date(row.created)

@@ -45,6 +45,35 @@ src/data/life.ts 管理相册顺序、日期、地点、说明及首页的三张
 
 在 src/data/profile.ts 更新经历、项目和教育信息，替换样例后将 demo 改为 false。教育数组为空时不展示。已配置 GitHub 主页 https://github.com/Hiohk 。构建时可设置 PUBLIC_CONTACT_EMAIL 和 PUBLIC_RESUME_URL，未设置时默认提供站内明信片和打印履历。仅在这些公开变量中填写允许访客看到的内容。
 
+### GitHub Pages + 私有 Issues 留言箱
+
+网站仍由 GitHub Pages 发布。独立 Worker 只处理 `/api/postcards`，无需 D1 或常驻 Node 服务。访客不用登录 GitHub。昵称、留言和邮票编号会存到私有仓库，GitHub 上显示的 Issue 作者是令牌持有人。访客 IP 用于限频和 Turnstile 验证，不写入 Issue。
+
+#### 首次上线
+
+1. 在 [GitHub 新建仓库](https://github.com/new)，默认名称为 `Hiohk/hakliu-postcards`，选择 **Private**。启用 Issues，在 Issues → Labels 里新建 `approved`。单独使用该仓库收信，不要把它设为公开，也不要给访客写权限。仓库名或网站域名有变化时，先改 `wrangler.issues.jsonc` 中的 `MAIL_REPO` 和 `SITE_ORIGIN`。后者默认是 `https://hiohk.github.io`，不带路径和末尾斜杠。
+2. [创建 GitHub 细粒度令牌](https://github.com/settings/personal-access-tokens/new)。Repository access 只选上述私有仓库，Repository permissions 只开启 Issues 读写，保留默认 Metadata 读取权限。记下有效期，到期前重新设置 Worker 密钥。
+3. 在 [Cloudflare Turnstile](https://dash.cloudflare.com/?to=/:account/turnstile) 新建 Managed 组件，允许主机名 `hiohk.github.io`。保留公开的 Site Key 和私密的 Secret Key，注意区分。
+4. 在项目根目录按顺序执行下面的命令。首次部署只创建独立 Worker，密钥不全时接口拒绝服务。后两条命令分别在提示时粘贴 GitHub 令牌和 Turnstile Secret Key。不要将密钥写入代码、聊天、Pages 变量或命令行参数。
+
+```sh
+npx wrangler login
+npm run issues:check
+npm run issues:deploy
+npx wrangler secret put GITHUB_TOKEN --config wrangler.issues.jsonc
+npx wrangler secret put TURNSTILE_SECRET --config wrangler.issues.jsonc
+```
+
+5. 在 [网站仓库的 Actions Variables](https://github.com/Hiohk/Hiohk.github.io/settings/variables/actions) 新建两个 Repository variables。将 `PUBLIC_POSTCARD_WORKER` 设为部署输出的 HTTPS 地址，如 `https://hakliu-postcards.EXAMPLE.workers.dev`（用实际地址，不加末尾斜杠或 API 路径），将 `PUBLIC_TURNSTILE_SITE_KEY` 设为公开的 Site Key。两项都留空时 Pages 保持本机预览，只填一项会阻止构建。统计功能仍关闭。
+6. 将本次更改发布到网站仓库的 main 分支。若代码已发布，修改变量后在 Actions 里重新运行 Deploy to GitHub Pages。访问 Worker 地址下的 `/api/postcards`，应返回含 `cards` 数组的 JSON。在正式域名寄一张测试明信片，先确认网站看不到它，再按下方流程审核、刷新验证。
+
+#### 日常审核
+
+- 新留言是未打标签的 Open Issue。内容位于 JSON 代码块中，保留格式和开头的标记。按需查看昵称、正文和邮票编号。
+- 公开时添加小写 `approved` 标签，保持 Open。首页和留言页下次读取会显示已审核的留言，无需重新部署。
+- 撤回时移除标签或关闭 Issue。关闭不会删除仓库中的原文。没有已公开留言时显示标为“示例”的卡片。
+- 每个来源 IP 在每个 Cloudflare 节点每分钟最多提交 2 次、读取 30 次。验证失败也可能占用提交次数。接口返回 503 时检查令牌有效期、仓库可见性及 Issues 权限。403 时检查站点来源和 Turnstile 主机名、密钥。运行 `node --test server/issues.test.mjs` 可离线测试审核与错误处理，不触碰实际仓库。
+
 ## Cloudflare Workers + D1
 
 推荐 Node.js 24。项目使用 Workers Static Assets 托管 dist，/api/postcards 由 server/worker.mjs 处理。不要设置 PUBLIC_STATIC_GUESTBOOK=true。Astro 本地 SQLite、Wrangler 本地 D1、线上 D1 相互独立，不会自动同步。

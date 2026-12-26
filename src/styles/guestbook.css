@@ -52,43 +52,63 @@
 .writing-desk label small {
   margin-left: 0.45em;
 }
-.writing-desk input:not([type]),
-.writing-desk textarea {
+.postal .writing-desk {
+  --field-error: #b13225;
+}
+[data-theme="night"] .postal .writing-desk {
+  --field-error: #ffafa4;
+}
+.postal .writing-desk :is(input:not([type]), textarea) {
   display: block;
-  border: none;
-  border-radius: 0;
   width: 100%;
-  background: transparent;
-  font:
-    400 max(16px, 1.24vw)/1.65 Arial,
-    sans-serif;
-  color: #142882;
-  padding: 4px 0;
+  font-family: inherit;
+  font-weight: 400;
+  line-height: 1.55;
+  color: inherit;
+  margin: 7px 0 18px;
+  caret-color: var(--blue);
   outline: none;
-  border-bottom: 1px solid #4f4b55;
-  margin-bottom: 1.25em;
+  transition:
+    border-color 150ms,
+    box-shadow 150ms;
 }
-.writing-desk textarea {
-  margin: 0.45em 0 0.25em;
-  padding: 0.5em;
-  border: 1px solid #79747e;
+.postal .writing-desk textarea[name] {
+  margin-bottom: 0;
   resize: vertical;
+  min-height: 112px;
 }
-.writing-desk input:not([type]):focus,
-.writing-desk textarea:focus {
+.postal .writing-desk :is(input:not([type]), textarea):focus {
   border-color: var(--blue);
-  box-shadow: 0 1px var(--blue);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 13%, transparent);
+}
+.postal .writing-desk #write-message[aria-invalid="true"] {
+  border-color: var(--field-error);
+}
+.postal .writing-desk #write-message[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--field-error) 12%, transparent);
+}
+.message-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 6px 0 12px;
+  font-size: 13px;
+  min-height: 22px;
+}
+#message-error {
+  color: var(--field-error);
 }
 #length {
-  display: block;
-  text-align: right;
+  white-space: nowrap;
+  color: var(--secondary, #555b69);
   font:
-    0.84em Menlo,
+    12px Menlo,
     monospace;
 }
 #length.over,
 .feedback {
-  color: #a22b17;
+  color: var(--field-error);
 }
 .writing-desk fieldset {
   margin: 0.4em 0 1.3em;
@@ -126,8 +146,9 @@
 .writing-desk label:has(:checked) {
   outline: 2px solid var(--blue);
 }
-.writing-desk label:has(:focus-visible) {
-  outline: 3px solid black;
+.writing-desk fieldset label:has(:focus-visible) {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
 }
 .send-row {
   display: flex;
@@ -303,8 +324,11 @@
 }
 .offline {
   position: absolute;
-  right: 5%;
-  bottom: 10%;
+  right: 5vw;
+  top: calc(100% + 8px);
+}
+.inbox:has(.offline:not([hidden])) {
+  margin-bottom: 44px;
 }
 .offline a {
   color: var(--blue);
@@ -431,9 +455,8 @@ html:has(.read-mail[open]) {
     margin-left: auto;
   }
   .offline {
-    bottom: 14%;
     right: 0;
-    background: white;
+    top: 100%;
   }
   .writing-desk {
     width: 100%;
@@ -479,4 +502,82 @@ html:has(.read-mail[open]) {
 
 .read-mail.previewing .browse {
   display: none;
+}
+
+body .postal {
+  font:
+    400 15px/1.65 -apple-system,
+    "PingFang SC",
+    sans-serif;
+}
+body .postal::before {
+  content: "";
+  height: 4px;
+  left: 0;
+  right: 0;
+}
+.postal .writing-desk h1 {
+  font-size: clamp(28px, 2.5vw, 36px);
+}
+.postal .writing-desk > p {
+  font-size: 16px;
+  margin: 14px 0 24px;
+}
+.postal .writing-desk :is(input:not([type]), textarea) {
+  font-size: 16px;
+}
+@media (min-width: 951px) and (aspect-ratio>1/1) {
+  body main.postal {
+    width: min(86%, 1100px);
+    margin: clamp(32px, 4vw, 68px) auto 90px;
+    grid-template-columns: 34% 1fr;
+    gap: 8%;
+    min-height: 0;
+    padding: 28px 0;
+  }
+  .postal .writing-desk {
+    width: 100%;
+    padding: 16px 0;
+  }
+  .postal .inbox {
+    height: clamp(480px, 43vw, 560px);
+    min-height: 0;
+  }
+  .postal .envelope {
+    left: 51%;
+    width: 45%;
+  }
+  .postal .inbox .pile {
+    bottom: 28%;
+  }
+  .postal .pile .mail-card {
+    left: 2%;
+    width: 60%;
+  }
+  .postal .pile .mail-card:nth-child(2) {
+    left: 23%;
+  }
+  .postal .pile .mail-card:nth-child(3) {
+    left: 11%;
+  }
+}
+@media (max-width: 950px), (max-aspect-ratio: 1/1) {
+  .postal .inbox {
+    width: min(100%, 470px);
+    height: min(100vw, 520px);
+    min-height: 0;
+  }
+  .postal .inbox .pile {
+    bottom: 28%;
+  }
+  .postal .pile .mail-card:nth-child(3) {
+    top: 55%;
+  }
+  .postal .inbox .envelope {
+    left: 64%;
+    width: 56%;
+  }
+  .postal .writing-desk {
+    max-width: 470px;
+  }
 }

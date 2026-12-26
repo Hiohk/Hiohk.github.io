@@ -15,6 +15,7 @@ export default defineConfig({
     server: {
       fs: {
         deny: [
+          "**/.dev.vars*",
           ".env",
           ".env.*",
           "*.{crt,pem}",

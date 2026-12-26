@@ -1,7 +1,13 @@
 ---
 import Base from "../layouts/Base.astro";
 import MailCard from "../components/MailCard.astro";
-import { samples, stampNames, staticGuestbook } from "../data/mail";
+import {
+  endpoint,
+  turnstileKey,
+  samples,
+  stampNames,
+  staticGuestbook,
+} from "../data/mail";
 import "../styles/life.css";
 import "../styles/guestbook.css";
 ---
@@ -25,7 +31,7 @@ import "../styles/guestbook.css";
         <br />
         {staticGuestbook ? "在本机预览你的明信片。" : "我会认真阅读。"}
       </p>
-      <form method="post" action="/api/postcards">
+      <form method="post" action={endpoint}>
         <label>
           昵称 <small>选填</small>
           <input name="name" autocomplete="nickname" maxlength="24" />
@@ -33,13 +39,17 @@ import "../styles/guestbook.css";
         <label>
           留言
           <textarea
+            id="write-message"
             name="message"
             required
             rows="4"
-            aria-describedby="length"
+            aria-describedby="message-error length"
           ></textarea>
         </label>
-        <output id="length">0 / 200</output>
+        <div class="message-meta">
+          <span id="message-error" role="alert"></span>
+          <output id="length">0 / 200</output>
+        </div>
         <fieldset>
           <legend>邮票</legend>
           {stampNames.map((name, i) => (
@@ -55,6 +65,17 @@ import "../styles/guestbook.css";
             </label>
           ))}
         </fieldset>
+        {turnstileKey && (
+          <div class="verification">
+            <div
+              class="cf-turnstile"
+              data-sitekey={turnstileKey}
+              data-action="postcard"
+              data-size="flexible"
+              data-language="zh-cn"
+            ></div>
+          </div>
+        )}
         <div class="send-row">
           <button type="submit" disabled={staticGuestbook}>
             {staticGuestbook ? "预览 ↗" : "寄出 ↗"}
@@ -116,3 +137,9 @@ import "../styles/guestbook.css";
   </dialog>
 </Base>
 <script src="../scene/postal.ts"></script>
+<style>
+  .verification {
+    margin: 0 0 16px;
+    min-height: 65px;
+  }
+</style>

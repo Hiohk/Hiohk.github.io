@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "hakliu-postcards",
+  "main": "server/issues.mjs",
+  "compatibility_date": "2026-01-15",
+  "workers_dev": true,
+  "vars": {
+    "SITE_ORIGIN": "https://hiohk.github.io",
+    "MAIL_REPO": "Hiohk/hakliu-postcards",
+  },
+  "ratelimits": [
+    {
+      "name": "WRITE_LIMIT",
+      "namespace_id": "1101",
+      "simple": { "limit": 2, "period": 60 },
+    },
+    {
+      "name": "READ_LIMIT",
+      "namespace_id": "1102",
+      "simple": { "limit": 30, "period": 60 },
+    },
+  ],
+}
