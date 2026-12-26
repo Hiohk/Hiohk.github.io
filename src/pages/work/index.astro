@@ -1,38 +1,40 @@
 ---
+import ProjectArt from "../../components/ProjectArt.astro";
 import Base from "../../layouts/Base.astro";
 import { works } from "../../data/site";
 import "../../styles/work.css";
-const icons = [
-  "M2 12h3l2-7 3 15 4-18 3 15 2-5h3",
-  "M12 2 22 7.5v10L12 23 2 17.5v-10L12 2ZM2 7.5 12 13l10-5.5M12 13v10",
-  "M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1116 0ZM15 10a3 3 0 11-6 0 3 3 0 016 0Z",
-  "M1 8 12 2l11 6-11 6L1 8Zm1 5 10 5 10-5M2 17l10 5 10-5",
-];
 ---
 
 <Base title="精选作品" active="work">
-  <button slot="tools" id="layout" aria-controls="project-grid">
-    网格视图
+  <button slot="tools" id="layout" aria-controls="selection archive">
+    列表视图
   </button>
-  <section hidden id="project-grid" aria-label="全部作品">
+  <main id="selection">
+    <h1>精选作品</h1>
     {works.map((p) => (
-      <a href={"/work/" + p.slug + "/"}>
-        <img alt="" src={"/images/" + p.slug + "-object.webp"} />
-        <strong>{p.name}</strong>
-        <span>{p.description} ›</span>
-      </a>
+      <article>
+        <a href={"/work/" + p.slug + "/"}>
+          <ProjectArt project={p} />
+          <div>
+            <small>{p.number}</small>
+            <h2>{p.name}</h2>
+            <span aria-hidden="true">↗</span>
+          </div>
+          <p>{p.description}</p>
+        </a>
+      </article>
     ))}
-  </section>
+  </main>
   <script>
     const toggle = document.querySelector<HTMLButtonElement>("#layout")!;
-    const grid = document.querySelector<HTMLElement>("#project-grid")!;
+    const grid = document.querySelector<HTMLElement>("#selection")!;
     toggle.onclick = () => {
       grid.hidden = !grid.hidden;
       document.querySelector<HTMLElement>(".archive")!.hidden = !grid.hidden;
       toggle.textContent = grid.hidden ? "网格视图" : "列表视图";
     };
   </script>
-  <main class="archive">
+  <main class="archive" id="archive" hidden>
     <section class="index-rail">
       <h1>
         <span aria-hidden="true">＋</span>精选作品
@@ -50,16 +52,6 @@ const icons = [
               {p.name}
             </strong>
             <span class="go">↗</span>
-            <svg
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.35"
-              stroke-linejoin="round"
-            >
-              <path d={icons[i]} />
-            </svg>
           </a>
         ))}
       </div>
@@ -92,11 +84,7 @@ const icons = [
           aria-hidden={i !== 0 ? "true" : "false"}
           tabindex={i === 0 ? 0 : -1}
         >
-          <img
-            src={"/images/" + p.slug + "-object.webp"}
-            alt={p.object}
-            fetchpriority={i === 0 ? "high" : "auto"}
-          />
+          <ProjectArt project={p} />
           <div>
             <h2>{p.description}</h2>
             <span>查看案例 ↗</span>
@@ -137,6 +125,8 @@ const icons = [
   const saved = links.findIndex(
     (link) => link.dataset.key === (history.state?.project ?? requested),
   );
+  if (requested && saved >= 0)
+    document.querySelector<HTMLButtonElement>("#layout")!.click();
   show(Math.max(0, saved));
   links.forEach((link, i) => {
     link.addEventListener("pointerenter", (e) => {
@@ -149,6 +139,7 @@ const icons = [
     .querySelectorAll<HTMLButtonElement>(".cycle button")
     .forEach((btn, i) => (btn.onclick = () => show(current + (i ? 1 : -1))));
   document.addEventListener("keydown", (e) => {
+    if (preview.closest("[hidden]")) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       if (!document.activeElement?.matches(".project-link")) return;

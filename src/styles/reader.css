@@ -1,0 +1,219 @@
+/* Only imported by article detail pages. */
+body.writing-site:has(.reader) {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, "PingFang SC", sans-serif;
+}
+main.reader {
+  width: min(88%, 1070px);
+  max-width: none;
+  padding: 0;
+  margin: clamp(42px, 6vw, 92px) auto 116px;
+  grid-template-columns: 19% minmax(0, 1fr);
+  gap: 7%;
+}
+main.reader aside {
+  font-size: 14px;
+  border: none;
+  padding: 0;
+  top: 56px;
+}
+main.reader summary {
+  margin: 0 0 18px;
+  font-size: 14px;
+  list-style: none;
+  color: var(--ink);
+}
+main.reader summary::-webkit-details-marker {
+  display: none;
+}
+.reader summary::after {
+  content: "+";
+  float: right;
+  color: var(--sub);
+}
+.reader details[open] summary::after {
+  content: "−";
+}
+.reader aside ol a {
+  border-left: 2px solid var(--hairline, #8791a433);
+  padding: 10px 0 10px 14px;
+  color: var(--sub);
+}
+.reader aside ol a::before {
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+}
+.reader aside ol a[aria-current],
+.reader aside ol a:hover {
+  color: var(--blue);
+  border-color: currentColor;
+}
+main.reader article {
+  font:
+    400 17px/1.9 -apple-system,
+    "PingFang SC",
+    sans-serif;
+  padding: 0;
+  max-width: 100%;
+  min-width: 0;
+  background: none;
+  border-radius: 0;
+}
+.reader .mast {
+  margin-bottom: 36px;
+  padding-bottom: 36px;
+  border-bottom: 1px solid var(--rule-light);
+}
+.reader .mast.illustrated {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 31%;
+  gap: 5%;
+  align-items: center;
+}
+.reader .mast .byline {
+  display: block;
+  font:
+    500 13px/1.7 -apple-system,
+    "PingFang SC",
+    sans-serif;
+  color: var(--sub);
+  margin: 0 0 14px;
+}
+.reader .mast h1 {
+  font-size: clamp(28px, 2.35vw, 36px);
+  font-weight: 700;
+  line-height: 1.32;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.reader article .mast .lead {
+  padding: 0;
+  border: 0;
+  margin: 16px 0 0;
+  color: var(--sub);
+  font-size: 16px;
+  line-height: 1.82;
+}
+.reader .mast .drawing {
+  float: none;
+  width: 100%;
+  padding: 6px;
+  position: relative;
+  background:
+    linear-gradient(#6892de1a 1px, transparent 1px) 0 0/16px 16px,
+    linear-gradient(90deg, #6892de1a 1px, transparent 1px) 0 0/16px 16px;
+  color: var(--blue);
+  margin: 0;
+  border-radius: 0;
+  --cube-face: var(--bg);
+}
+.reader .drawing span {
+  position: absolute;
+  right: 4px;
+  bottom: 0;
+  font-size: 17px;
+}
+.reader .drawing svg {
+  display: block;
+  width: 100%;
+}
+.reader .prose {
+  max-width: 40em;
+  overflow-wrap: anywhere;
+}
+.reader article .prose h2 {
+  font-size: 1.24em;
+  letter-spacing: -0.025em;
+  line-height: 1.45;
+  margin: 2em 0 0.85em;
+  padding: 0;
+  border: 0;
+}
+.reader article .prose h2:first-child {
+  margin-top: 0;
+}
+.reader .prose h2::before {
+  content: counter(section, decimal-leading-zero);
+  color: var(--blue);
+  font: 500 0.68em var(--mono);
+  margin-right: 0.85em;
+  vertical-align: 0.12em;
+}
+.reader .prose p {
+  margin-bottom: 1.05em;
+}
+.reader .prose :not(pre) > code {
+  font-size: 0.9em;
+  background: var(--paper);
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+.reader .endnotes {
+  align-items: center;
+  font-size: 15px;
+  line-height: 1.6;
+  border-top: 1px solid var(--rule-light);
+  padding-top: 24px;
+}
+.reader .endnotes a:last-child {
+  text-align: right;
+}
+.reader .endnotes small {
+  display: block;
+  color: var(--sub);
+  font-weight: 400;
+}
+@media (max-width: 780px), (max-aspect-ratio: 1/1) {
+  main.reader {
+    margin: 22px auto 88px;
+    width: min(89%, 680px);
+    display: block;
+  }
+  main.reader aside {
+    position: relative;
+    top: auto;
+    margin-bottom: 26px;
+    overflow: visible;
+  }
+  main.reader details {
+    position: static;
+    max-width: 100%;
+    background: none;
+    padding: 0;
+    box-shadow: none;
+  }
+  main.reader details[open] {
+    padding: 0;
+    box-shadow: none;
+  }
+  main.reader summary {
+    text-align: left;
+    margin: 0;
+    border-bottom: 1px solid var(--rule-light);
+    padding-bottom: 12px;
+  }
+  main.reader article {
+    font-size: 16px;
+  }
+  .reader .mast.illustrated {
+    display: block;
+  }
+  .reader .mast {
+    margin-bottom: 26px;
+    padding-bottom: 24px;
+  }
+  .reader .mast .drawing {
+    width: min(72%, 264px);
+    margin: 18px auto 0;
+  }
+  .reader .mast h1 {
+    font-size: clamp(25px, 6vw, 32px);
+  }
+  .reader .mast .byline {
+    font-size: 12px;
+  }
+  .reader .endnotes {
+    font-size: 14px;
+  }
+}

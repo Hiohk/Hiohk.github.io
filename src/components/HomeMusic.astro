@@ -1,0 +1,146 @@
+<button
+  id="home-music"
+  type="button"
+  aria-label="背景音乐"
+  aria-pressed="false"
+  hidden
+>
+  <svg
+    class="note"
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    aria-hidden="true"
+  >
+    <path d="M9 5.6a1.4 1.4 0 0 1 1.1-1.37l9-1.9A1.15 1.15 0 0 1 20.5 3.46V16c0 2.3-1.94 3.65-4.12 3.65-1.65 0-2.88-.92-2.88-2.34 0-1.51 1.16-2.48 3.05-2.89l2.15-.46V7.24L10.8 8.9v9.15c0 2.3-1.94 3.65-4.12 3.65-1.65 0-2.88-.92-2.88-2.34 0-1.51 1.16-2.48 3.05-2.89L9 16Z" />
+  </svg>
+  <svg
+    class="wave"
+    width="22"
+    height="20"
+    viewBox="0 0 22 20"
+    aria-hidden="true"
+  >
+    {[6, 13, 18, 10, 5].map((height, i) => (
+      <rect
+        x={i * 4.5 + 1}
+        y={10 - height / 2}
+        width="2"
+        height={height}
+        rx="1"
+      />
+    ))}
+  </svg>
+</button>
+<audio id="home-track" preload="none" loop src="/audio/glimmer.mp3"></audio>
+<span role="status"></span>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>("#home-music")!;
+  const track = document.querySelector<HTMLAudioElement>("#home-track")!;
+  const message = track.nextElementSibling!;
+  track.volume = 0.16;
+  button.hidden = false;
+
+  function sync() {
+    button.setAttribute("aria-pressed", String(!track.paused));
+  }
+
+  track.addEventListener("play", sync);
+  track.addEventListener("pause", sync);
+  window.addEventListener("pagehide", () => track.pause());
+  button.addEventListener("click", async () => {
+    if (!track.paused) {
+      track.pause();
+      sync();
+      return;
+    }
+    message.textContent = "";
+    if (track.error) track.load();
+    try {
+      await track.play();
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      track.pause();
+      sync();
+      message.textContent = "音乐播放失败，请点击重试";
+    }
+  });
+</script>
+
+<style>
+  #home-music:not([hidden]) {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    padding: 0;
+    fill: currentColor;
+    transition:
+      background-color 180ms,
+      color 180ms;
+  }
+  #home-music::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+  }
+  #home-music[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  @media (hover: hover) {
+    #home-music[aria-pressed="false"]:hover {
+      color: var(--blue);
+    }
+  }
+  @media (max-width: 800px) {
+    #home-music:not([hidden]) {
+      width: 32px;
+      height: 32px;
+    }
+    #home-music svg {
+      width: 18px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [aria-pressed="true"] .wave rect {
+      transform-origin: center;
+      animation: equalize 1.1s ease-in-out infinite alternate;
+    }
+    .wave rect:nth-child(even) {
+      animation-delay: -0.8s;
+    }
+    .wave rect:nth-child(3) {
+      animation-delay: -1.4s;
+    }
+    .wave rect:last-child {
+      animation-delay: -0.4s;
+    }
+  }
+  @keyframes equalize {
+    from {
+      transform: scaleY(0.35);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+  [aria-pressed="false"] .wave,
+  [aria-pressed="true"] .note,
+  [role="status"]:empty {
+    display: none;
+  }
+  [role="status"] {
+    position: absolute;
+    top: 100%;
+    right: 4vw;
+    background: var(--bg);
+    color: var(--ink);
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+</style>

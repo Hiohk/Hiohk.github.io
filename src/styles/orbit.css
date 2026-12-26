@@ -706,3 +706,18 @@ dialog img {
     top: 26.9%;
   }
 }
+.files a strong {
+  font-size: clamp(15px, 1.45vw, 23px);
+  letter-spacing: -0.02em;
+}
+.files a {
+  padding-block: clamp(10px, 1.8vh, 20px);
+}
+@media (max-width: 700px) {
+  .files span {
+    display: none;
+  }
+  .files a strong {
+    margin-right: auto;
+  }
+}

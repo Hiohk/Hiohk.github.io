@@ -252,9 +252,6 @@
     border-radius: 10px;
     padding: 0.7em;
   }
-  .postal .writing-desk :is(input:not([type]), textarea):focus {
-    outline: 2px solid var(--blue);
-  }
   .postal .send-row button {
     border-radius: 30px;
   }

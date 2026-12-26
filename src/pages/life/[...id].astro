@@ -97,7 +97,7 @@ const months = [...new Set(moments.map((m) => m.date.slice(0, 7)))];
           aria-current={i === index ? "true" : undefined}
         >
           {m.src ? (
-            <img src={m.src} data-focus={m.focus} alt="" />
+            <img src={m.preview} alt="" />
           ) : (
             <span class="memo">{m.title}</span>
           )}

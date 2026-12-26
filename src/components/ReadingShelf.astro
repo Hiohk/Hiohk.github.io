@@ -1,0 +1,267 @@
+---
+import { books } from "../data/books";
+import BookCover from "./BookCover.astro";
+---
+
+<section id="books" aria-label="我的书架">
+  <div class="shelf-scene">
+    <div class="section-title">
+      <h2>我的书架</h2>
+      <a href="/books/">全部 {books.length} 本 ↗</a>
+    </div>
+    <div class="shelf" aria-label="选择一本书">
+      {books.map((book, i) => (
+        <a
+          class="volume"
+          href={"/books/#" + book.id}
+          aria-label={book.title}
+          aria-current={i === 0 ? "true" : undefined}
+        >
+          <BookCover book={book} />
+        </a>
+      ))}
+    </div>
+    <div class="book-info" hidden>
+      <button aria-label="上一本书">
+        <svg viewBox="0 0 24 24">
+          <path d="M20 12H4m7-7-7 7 7 7" />
+        </svg>
+      </button>
+      <div aria-live="polite">
+        {books.map((book, i) => (
+          <a href={"/books/#" + book.id} hidden={i !== 0}>
+            <small>
+              {book.topic}　/　{book.author}
+            </small>
+            <h3>
+              {book.title} <span>↗</span>
+            </h3>
+            <p>{book.question}</p>
+          </a>
+        ))}
+      </div>
+      <button aria-label="下一本书">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 12h16m-7-7 7 7-7 7" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</section>
+<script>
+  const shelf = document.querySelector<HTMLElement>(".shelf")!;
+  const info = document.querySelector<HTMLElement>(".book-info")!;
+  const covers = [...shelf.querySelectorAll("a")];
+  const captions = [...info.querySelectorAll("a")];
+  const [prev, next] = info.querySelectorAll("button");
+  let active = 0;
+  function display(index: number) {
+    const count = covers.length;
+    active = (index + count) % count;
+    covers.forEach((el, i) => {
+      const distance =
+        ((i - active + count + Math.floor(count / 2)) % count) -
+        Math.floor(count / 2);
+      el.style.setProperty("--depth", String(Math.abs(distance)));
+      // Give the larger central covers more room without widening the whole row.
+      el.style.setProperty(
+        "--position",
+        String(
+          distance + Math.sign(distance) * (3 - Math.abs(distance)) * 0.08,
+        ),
+      );
+      el.style.zIndex = String(count - Math.abs(distance));
+      el.tabIndex = i === active ? 0 : -1;
+      el.setAttribute("aria-current", String(i === active));
+      captions[i].hidden = i !== active;
+    });
+  }
+  covers.forEach((el, i) =>
+    el.addEventListener("click", (e) => {
+      if (i === active || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+        return;
+      e.preventDefault();
+      display(i);
+    }),
+  );
+  prev.onclick = () => display(active - 1);
+  next.onclick = () => display(active + 1);
+  shelf.onkeydown = (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.stopPropagation();
+    e.preventDefault();
+    display(active + (e.key === "ArrowRight" ? 1 : -1));
+    covers[active].focus({ preventScroll: true });
+  };
+  let start: number | undefined;
+  shelf.addEventListener("touchstart", (e) => (start = e.touches[0].clientX), {
+    passive: true,
+  });
+  shelf.addEventListener(
+    "touchend",
+    (e) => {
+      if (start === undefined) return;
+      const delta = e.changedTouches[0].clientX - start;
+      if (Math.abs(delta) > 42) display(active - Math.sign(delta));
+      start = undefined;
+    },
+    { passive: true },
+  );
+  display(0);
+  shelf.classList.add("ready");
+  info.hidden = false;
+</script>
+<style>
+  #books {
+    --fan: 1;
+    position: relative;
+    --cover-height: min(19vw, 31svh, 250px);
+    --space: min(13.7vw, 188px);
+  }
+  .shelf {
+    display: flex;
+    overflow-x: auto;
+    gap: 24px;
+    padding: 30px 0;
+  }
+  .volume {
+    flex: none;
+  }
+  .shelf.ready {
+    position: relative;
+    overflow: clip;
+    display: grid;
+    place-items: center;
+    isolation: isolate;
+    touch-action: pan-y pinch-zoom;
+    height: calc(var(--cover-height) + 116px);
+    margin-inline: calc(50% - 50vw);
+    padding: 0;
+  }
+  .ready .volume {
+    position: absolute;
+    transform: translateX(calc(var(--space) * var(--position) * var(--fan)))
+      translateY(calc((var(--depth) * 9px - 8px) * var(--fan)))
+      scale(calc(1 - var(--depth) * 0.073 - (1 - var(--fan)) * 0.13));
+    filter: brightness(calc(1 - var(--depth) * 0.034));
+  }
+  .volume :global(.cover) {
+    box-shadow:
+      1px 1px 0 #a8a293,
+      3px 2px 0 #ede9de,
+      4px 3px 0 #ada999,
+      0 12px 18px -7px #171a294d,
+      0 24px 38px -20px #14182766;
+  }
+  .volume[aria-current="true"] :global(.cover) {
+    transform: translateY(-8px);
+  }
+  .book-info:not([hidden]) {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 44px 1fr 44px;
+    gap: 16px;
+    width: min(100%, 620px);
+    margin: 0 auto;
+    text-align: center;
+  }
+  .book-info a:not([hidden]) {
+    display: block;
+  }
+  .book-info small {
+    font-size: 14px;
+    color: var(--sub);
+  }
+  .book-info h3 {
+    font-size: clamp(21px, 2vw, 28px);
+    margin: 8px auto;
+    letter-spacing: -0.03em;
+  }
+  .book-info h3 span {
+    font-size: 0.72em;
+    color: var(--blue);
+  }
+  .book-info p {
+    min-height: 3.4em;
+    font-size: 16px;
+  }
+  button {
+    border: 1px solid var(--hair);
+    background: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: var(--ink);
+  }
+  button:hover {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  button svg {
+    width: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.kinetic) #books::after {
+      content: "";
+      display: block;
+      height: 55svh;
+    }
+    .shelf-scene {
+      position: sticky;
+      top: max(32px, calc(50svh - var(--cover-height) / 2 - 157px));
+    }
+    .ready .volume {
+      transition:
+        transform 0.48s cubic-bezier(0.2, 0.78, 0.2, 1),
+        filter 0.3s;
+    }
+    .volume :global(.cover) {
+      transition: transform 0.32s;
+    }
+    .volume:hover :global(.cover) {
+      transform: translateY(-14px);
+    }
+    .book-info a:not([hidden]) {
+      animation: appear 0.35s ease-out;
+    }
+    @keyframes appear {
+      from {
+        opacity: 0;
+        translate: 0 7px;
+      }
+    }
+  }
+  @media (max-width: 700px) {
+    #books {
+      --cover-height: clamp(170px, 48vw, 222px);
+      --space: min(35vw, 168px);
+    }
+    .shelf.ready {
+      height: calc(var(--cover-height) + 98px);
+    }
+    .book-info:not([hidden]) {
+      gap: 7px;
+      align-items: start;
+    }
+    button {
+      margin-top: 18px;
+    }
+    .book-info p {
+      font-size: 14px;
+      min-height: 5em;
+    }
+    .book-info small {
+      font-size: 12px;
+    }
+    .book-info h3 {
+      font-size: 19px;
+    }
+  }
+</style>

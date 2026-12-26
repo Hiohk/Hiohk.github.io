@@ -1,7 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
 import { profile, skills } from "../data/profile";
-import { projects } from "../data/site";
 import "../styles/life.css";
 import "../styles/about.css";
 ---
@@ -95,9 +94,6 @@ import "../styles/about.css";
               </summary>
               <div class="contribution">
                 <p>{role.detail}</p>
-                <a href={"/work/" + role.project + "/"}>
-                  查看 {projects.find((p) => p.slug === role.project)?.name} ↗
-                </a>
               </div>
             </details>
           ))}

@@ -1,4 +1,5 @@
 ---
+import ProjectArt from "../../components/ProjectArt.astro";
 import Base from "../../layouts/Base.astro";
 import { works } from "../../data/site";
 import "../../styles/work.css";
@@ -11,7 +12,6 @@ export function getStaticPaths() {
 const { project: p, index } = Astro.props;
 const next = works[(index + 1) % works.length];
 const back = "/work/#" + p.slug;
-const image = "/images/" + p.slug + ".webp";
 ---
 
 <Base title={p.name + " · " + p.description} active="work">
@@ -40,30 +40,26 @@ const image = "/images/" + p.slug + ".webp";
     <div class="case-heading">
       <h1 style={`view-transition-name:title-${p.slug}`}>{p.name}</h1>
       <div>
-        <small>角色</small>
+        <small>方向</small>
         {p.role}
       </div>
-      <a class="inspect" href={image}>
-        查看界面 ↗
+      <a class="inspect" href={p.url} target="_blank" rel="noopener noreferrer">
+        GitHub 源码 ↗
       </a>
     </div>
     <div class="case-body">
       <figure>
-        <a class="screen" href={image} aria-label={"放大 " + p.name + " 界面"}>
-          <img src={image} alt={p.image} fetchpriority="high" />
+        <button class="screen" aria-label={"放大 " + p.image}>
+          <ProjectArt project={p} />
           <span aria-hidden="true">⤢</span>
-        </a>
+        </button>
         <figcaption>
           <strong>{p.description}</strong>
           <span>{p.stack}</span>
         </figcaption>
       </figure>
       <section aria-label="案例解读">
-        {[
-          ["我的职责", p.task],
-          ["关键取舍", p.choice],
-          ["验证方式", p.test],
-        ].map(([heading, body]) => (
+        {p.sections.map(([heading, body]) => (
           <div>
             <h2>{heading}</h2>
             <p>{body}</p>
@@ -78,23 +74,21 @@ const image = "/images/" + p.slug + ".webp";
       </a>
     </div>
   </main>
-  <dialog class="viewer" aria-label={p.description + " 界面大图"}>
+  <dialog class="viewer" aria-label={p.image}>
     <form method="dialog">
       <button aria-label="关闭大图">×</button>
     </form>
-    <img src={image} alt={p.image} />
+    {p.slug === "love-letter" ? (
+      <img src="/images/work/letter.webp" alt={p.image} />
+    ) : (
+      <ProjectArt project={p} />
+    )}
   </dialog>
 </Base>
 <script>
   const viewer = document.querySelector<HTMLDialogElement>(".viewer")!;
-  document.querySelectorAll<HTMLAnchorElement>(".screen,.inspect").forEach(
-    (el) =>
-      (el.onclick = (e) => {
-        if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-        e.preventDefault();
-        viewer.showModal();
-      }),
-  );
+  document.querySelector<HTMLButtonElement>(".screen")!.onclick = () =>
+    viewer.showModal();
   viewer.onclick = (e) => {
     if (e.target === viewer) viewer.close();
   };

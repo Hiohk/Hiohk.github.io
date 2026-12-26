@@ -3,6 +3,7 @@ import Base from "../../layouts/Base.astro";
 import Diagram from "../../components/Diagram.astro";
 import { notes, pageSize } from "../../data/notes";
 import "../../styles/writing.css";
+import "../../styles/reader.css";
 export function getStaticPaths() {
   return notes.map(({ slug }, i) => ({ params: { slug }, props: { i } }));
 }
@@ -12,6 +13,9 @@ const note = notes[i],
 const url = "/writing/" + (page > 1 ? "?page=" + page : "");
 const { Content, getHeadings } = note.md;
 const sections = getHeadings().filter((h) => h.depth === 2);
+const illustrated = ["orbit", "waveform", "spring", "space"].includes(
+  note.slug,
+);
 const next = notes[(i + 1) % notes.length];
 ---
 
@@ -57,40 +61,35 @@ const next = notes[(i + 1) % notes.length];
           ))}
         </ol>
       </details>
-      <dl>
-        <div>
-          <dt>发布日期</dt>
-          <dd>{note.date}</dd>
-        </div>
-        <div>
-          <dt>技术标签</dt>
-          <dd>{note.tags}</dd>
-        </div>
-        <div>
-          <dt>阅读时长</dt>
-          <dd>约 {note.minutes} 分钟</dd>
-        </div>
-      </dl>
     </aside>
     <article>
-      <h1 style={"view-transition-name:note-" + note.slug}>{note.title}</h1>
-      <div class="byline">
-        {note.date}　/　{note.tags}　/　{note.minutes} 分钟
-      </div>
-      <p class="lead">{note.intro}</p>
-      <div class="prose">
-        {["orbit", "waveform", "spring", "space"].includes(note.slug) && (
+      <div class:list={["mast", { illustrated }]}>
+        <div>
+          <div class="byline">
+            <time datetime={note.date}>{note.date.replaceAll("-", ".")}</time>
+            　·　{note.tags}　·　{note.minutes} 分钟
+          </div>
+          <h1 style={"view-transition-name:note-" + note.slug}>{note.title}</h1>
+          <p class="lead">{note.intro}</p>
+        </div>
+        {illustrated && (
           <button class="drawing" aria-label="放大技术插图">
             <Diagram
               kind={["space", "orbit"].includes(note.slug) ? "orbit" : "wave"}
             />
+            <span aria-hidden="true">⤢</span>
           </button>
         )}
+      </div>
+      <div class="prose">
         <Content />
       </div>
       <div class="endnotes">
-        <a href={url}>全部文章</a>
-        <a href={"/writing/" + next.slug + "/"}>下一篇　{next.title} ↗</a>
+        <a href={url}>← 文章目录</a>
+        <a href={"/writing/" + next.slug + "/"}>
+          <small>下一篇</small>
+          {next.title} ↗
+        </a>
       </div>
     </article>
   </main>

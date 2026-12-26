@@ -6,75 +6,102 @@ export const navigation = [
   ["about", "About"],
 ] as const;
 
-// Demo content, replace before publishing. Order follows the gallery controls.
 export const projects = [
   {
-    slug: "waveform",
-    name: "Waveform",
-    description: "在线音频编辑器",
-    stack: "React / TypeScript / Web Audio",
+    slug: "love-letter",
+    repo: "A-Love-Letter",
+    name: "给阿嬤的情书",
+    description: "侨批主题虚拟博物馆",
+    stack: "React / Vite / Framer Motion",
+    role: "交互叙事",
+    image: "虚拟博物馆序厅首页截图",
+    sections: [
+      [
+        "一封越洋家书",
+        "侨批是海外华侨寄回家乡的书信和汇款凭证。这座线上博物馆从一封写给阿嬤的信开始，沿着海上邮路，把读者带进四间展厅。",
+      ],
+      [
+        "纸上的阅读节奏",
+        "横排标题先交代主题，竖排展签随后展开。翻页、滚动和展品入场的节奏跟随阅读顺序。",
+      ],
+      [
+        "带走一张明信片",
+        "读者可以把展品做成明信片，保存为图片，也可以走到邮筒墙，翻阅和收藏其他寄件。",
+      ],
+    ],
   },
   {
-    slug: "kinetic",
-    name: "Kinetic",
-    description: "运动装备商城",
-    stack: "Next.js / TypeScript / Tailwind CSS",
+    slug: "pawtrace",
+    repo: "pawtrace",
+    name: "遇见猫",
+    description: "AI 寻猫与社区目击地图",
+    stack: "Next.js / FastAPI / PostGIS",
+    role: "社区产品",
+    image: "遇见猫项目中的橘猫插画",
+    sections: [
+      [
+        "两种寻猫入口",
+        "主人可以上传照片，建立猫咪档案并发布寻猫启事。路人发现一只猫时，也可以拍照上传，帮助主人寻找线索。",
+      ],
+      [
+        "照片怎样关联",
+        "系统先从照片提取毛色、花纹和耳标等特征，筛选候选档案，再逐对比较照片。匹配结果作为线索，供主人核对。",
+      ],
+      [
+        "在地图上找线索",
+        "每只猫都有独立的 Cat ID。社区目击记录按时间汇入档案，在地图上还可以按城市、范围和寻猫状态查看附近的猫。",
+      ],
+    ],
   },
   {
-    slug: "citymap",
-    name: "CityMap",
-    description: "城市探索地图",
-    stack: "React / TypeScript / Mapbox GL",
+    slug: "yan-dining-ops",
+    repo: "yan-dining-ops",
+    name: "小燕知",
+    description: "企业餐务运营助理",
+    stack: "React / TypeScript / Node.js",
+    role: "对话式交互",
+    image: "小燕知项目吉祥物与餐厅图片组合",
+    sections: [
+      [
+        "从一句邀约开始",
+        "安排一次商务宴请，往往要在聊天记录里反复核对人数、时间和地点。小燕知把这些信息整理成一份可以逐步确认的用餐计划。",
+      ],
+      [
+        "可以操作的回答",
+        "模型返回结构化数据，前端根据卡片类型展示时间选项和餐厅推荐。用户可以直接点选，再把选择带回下一轮对话。",
+      ],
+      [
+        "分享确定的方案",
+        "时间和餐厅确认后，生成一份可分享的用餐计划。参与人可以直接查看安排，无需翻找整段对话。",
+      ],
+    ],
   },
   {
-    slug: "forma",
-    name: "Forma",
-    description: "建筑影像档案",
-    stack: "React / TypeScript / Three.js",
+    slug: "confluence-mcp-server",
+    repo: "confluence-mcp-server",
+    name: "Confluence MCP",
+    description: "知识库检索与页面读取",
+    stack: "Java / Spring Boot / Spring AI",
+    role: "开发者工具",
+    image: "从关键词搜索到按页面 ID 读取文档的 MCP 工具调用示意图",
+    sections: [
+      [
+        "让助手查阅知识库",
+        "通过 MCP 协议，客户端可以调用两个工具，从 Confluence 中查找内容、读取指定页面。",
+      ],
+      [
+        "先缩小范围",
+        "searchConfluence 接收搜索关键词。指定空间、内容类型和结果数量，可以缩小检索范围，区分知识库页面和博客文章。",
+      ],
+      [
+        "再读取原文",
+        "选定结果后，把页面 ID 交给 getConfluencePage，读取对应内容。已经知道 ID 时，可以直接跳过搜索。",
+      ],
+    ],
   },
 ] as const;
-
-// Example case studies. Replace these briefs and screenshots with verified project content.
-export const briefs = {
-  waveform: {
-    role: "前端开发 / 音频可视化",
-    object: "透明钴蓝磁带",
-    image: "音频编辑器的波形、时间标尺与混音推子",
-    task: "设计多轨音频的剪辑界面，让创作者能沿时间轴定位片段，在试听时调整各轨音量。",
-    choice:
-      "缩小时按像素分组保留波形峰值，放大后再读取更精细的采样。播放指针独立更新，避免每帧重绘整条波形。",
-    test: "用含有短促鼓点和长静音段的素材反复缩放，检查瞬态峰值、播放指针和实际听到的节拍是否对齐。",
-  },
-  kinetic: {
-    role: "前端开发 / 商品交互",
-    object: "银色鞋面与荧光绿鞋底的跑鞋",
-    image: "Kinetic 跑鞋的商品主视觉与价格信息",
-    task: "把选款、配色和尺码选择放进同一条浏览路径，让移动端用户看清鞋面细节，也能随时核对当前款式。",
-    choice:
-      "首屏只加载默认配色。切换时先解码下一张图，再同步更新主图与价格，避免快速连点时显示错误款式。",
-    test: "在慢速网络下连续切换配色和尺码，再用浏览器返回。逐一核对主图、价格和可选库存。",
-  },
-  citymap: {
-    role: "前端开发 / 地图交互",
-    object: "带有蓝色定位标记的折叠地图",
-    image: "CityMap 的路线规划地图与起终点输入区",
-    task: "设计一条从搜索地点到查看步行路线的操作路径，让地图标记与地点列表始终指向同一个位置。",
-    choice:
-      "拖动地图时先在本地更新视口，停下后再请求范围内的地点。只接收最新一次查询，防止旧结果把地图拉回原处。",
-    test: "连续缩放并跨区拖动，模拟请求乱序返回。检查选中地点、地图中心和路线终点是否仍然一致。",
-  },
-  forma: {
-    role: "前端开发 / 影像浏览",
-    object: "光影下的清水混凝土建筑模型",
-    image: "Forma 建筑摄影档案的首页与建筑照片",
-    task: "为横幅、竖幅和细节照片设计连续的浏览体验，让读者放大查看建筑细节后，仍能回到原来的阅读位置。",
-    choice:
-      "列表先根据照片比例预留空间，再加载缩略图。打开大图时只预取前后一张原图，减少长图集的内存占用。",
-    test: "用横竖幅交错的长图集，在手机上切换方向、进入大图并返回，确认图片比例和原来的滚动位置。",
-  },
-} as const;
 export const works = projects.map((p, i) => ({
   ...p,
-  ...briefs[p.slug],
   number: String(i + 1).padStart(2, "0"),
+  url: "https://github.com/Hiohk/" + p.repo,
 }));

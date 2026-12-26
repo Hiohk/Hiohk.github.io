@@ -1,0 +1,304 @@
+---
+import { moments } from "../data/life";
+const order = [
+  "ginkgo",
+  "lawn",
+  "square",
+  "bench",
+  "reading",
+  "hall",
+  "curtain",
+  "winter",
+  "lights",
+  "meetup",
+  "toy",
+];
+const shots = [...moments].sort(
+  (a, b) => order.indexOf(a.id) - order.indexOf(b.id),
+);
+---
+
+<section class="roll" aria-label="生活相册">
+  <div class="film">
+    <div class="section-title">
+      <h2>生活碎片</h2>
+      <a href="/life/">
+        全部 {shots.length} 张 <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+    <div class="frames" tabindex="0" aria-label="横向浏览照片">
+      {shots.map((shot, i) => (
+        <a
+          class:list={["frame", { vertical: shot.portrait }]}
+          href={shot.href}
+          style={{
+            "--offset": (i === 0 ? 85 : i === 1 ? 0 : -75) + "%",
+            "--tilt": (i % 2 ? 5 : -9) + "deg",
+          }}
+        >
+          <img
+            loading="lazy"
+            src={shot.preview}
+            width={shot.portrait ? 720 : 960}
+            height={shot.portrait ? 960 : 720}
+            alt={shot.alt}
+          />
+          <div>
+            <strong>{shot.title}</strong>
+            <time datetime={shot.date}>{shot.date.replaceAll("-", ".")}</time>
+          </div>
+        </a>
+      ))}
+    </div>
+    <div class="paging" hidden>
+      <output aria-label="照片序号">01 / {shots.length}</output>
+      {[-1, 1].map((d) => (
+        <button aria-label={d < 0 ? "上一张照片" : "下一张照片"}>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <path
+              d={d < 0 ? "M21 12H3m7-7-7 7 7 7" : "M3 12h18m-7-7 7 7-7 7"}
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+      ))}
+    </div>
+  </div>
+</section>
+<script>
+  const frames = document.querySelector<HTMLElement>(".frames")!;
+  const photos = [...frames.querySelectorAll("a")];
+  const paging = document.querySelector<HTMLElement>(".paging")!;
+  const [prev, next] = paging.querySelectorAll("button");
+  const output = paging.querySelector("output")!;
+  const number = (n: number) => String(n).padStart(2, "0");
+  const offset = (photo: HTMLElement) =>
+    Math.min(
+      photo.offsetLeft - photos[0].offsetLeft,
+      frames.scrollWidth - frames.clientWidth,
+    );
+  function current() {
+    return photos.reduce(
+      (chosen, photo, i) =>
+        Math.abs(offset(photo) - frames.scrollLeft) <
+        Math.abs(offset(photos[chosen]) - frames.scrollLeft)
+          ? i
+          : chosen,
+      0,
+    );
+  }
+  function sync() {
+    const i = current();
+    paging.style.setProperty(
+      "--portion",
+      ((i + 1) / photos.length) * 100 + "%",
+    );
+    prev.disabled = i === 0;
+    next.disabled = i === photos.length - 1;
+    const label = number(i + 1) + " / " + number(photos.length);
+    if (output.value !== label) output.value = label;
+  }
+  function step(dir: number) {
+    frames.dataset.manual = "true";
+    const target = photos[current() + dir];
+    if (target) frames.scrollTo({ left: offset(target) });
+  }
+  frames.addEventListener("focusin", (e) => {
+    if (e.target instanceof Element && e.target.matches(":focus-visible"))
+      frames.dataset.manual = "true";
+  });
+  let origin: Touch | undefined;
+  frames.addEventListener(
+    "touchstart",
+    (e) => {
+      origin = e.touches[0];
+    },
+    { passive: true },
+  );
+  frames.addEventListener(
+    "touchmove",
+    (e) => {
+      if (!origin) return;
+      const dx = Math.abs(e.touches[0].clientX - origin.clientX);
+      const dy = Math.abs(e.touches[0].clientY - origin.clientY);
+      if (Math.max(dx, dy) < 8) return;
+      if (dx > dy) frames.dataset.manual = "true";
+      origin = undefined;
+    },
+    { passive: true },
+  );
+  frames.addEventListener(
+    "wheel",
+    (e) => {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY))
+        frames.dataset.manual = "true";
+    },
+    { passive: true },
+  );
+  prev.onclick = () => step(-1);
+  next.onclick = () => step(1);
+  frames.addEventListener("scroll", sync, { passive: true });
+  frames.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.stopPropagation();
+    e.preventDefault();
+    frames.focus({ preventScroll: true });
+    step(e.key === "ArrowLeft" ? -1 : 1);
+  });
+  new ResizeObserver(sync).observe(frames);
+  paging.hidden = false;
+  sync();
+</script>
+<style>
+  .roll {
+    --gap: clamp(16px, 2vw, 32px);
+    --photo-h: min(33vw, 460px, 55svh);
+    --edge: max(7.5vw, (100vw - 1060px)/2);
+    position: relative;
+  }
+  .frames {
+    position: relative;
+    display: flex;
+    gap: var(--gap);
+    margin-inline: calc(-1 * var(--edge));
+    padding: 32px var(--edge) 18px;
+    overflow-x: auto;
+    scroll-padding-left: var(--edge);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .frame {
+    flex: none;
+    width: calc(var(--photo-h) * 4 / 3);
+    scroll-snap-align: start;
+    display: block;
+  }
+  .frame.vertical {
+    width: calc(var(--photo-h) * 0.75);
+  }
+  .frames::after {
+    content: "";
+    flex: none;
+    width: max(0px, 50% - var(--photo-h) * 0.375 - var(--gap));
+  }
+  .frame img {
+    height: var(--photo-h);
+    border-radius: 5px;
+    object-fit: cover;
+  }
+  .frame div {
+    display: flex;
+    align-items: baseline;
+    gap: 4px 12px;
+    justify-content: space-between;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  .frame strong {
+    font-size: 16px;
+    font-weight: 550;
+  }
+  .frame time,
+  output {
+    font:
+      13px ui-monospace,
+      monospace;
+    color: var(--sub);
+  }
+  .paging:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  output {
+    margin-right: auto;
+  }
+  button {
+    display: grid;
+    place-items: center;
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--hair);
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    padding: 0;
+  }
+  button:disabled {
+    opacity: 0.32;
+    cursor: default;
+  }
+  button:enabled:hover {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  @media (max-width: 700px) {
+    .roll {
+      --edge: 5.5vw;
+      --photo-h: 59vw;
+    }
+    .frame strong {
+      font-size: 14px;
+    }
+    .frame time {
+      font-size: 12px;
+    }
+    .frame div {
+      flex-direction: column;
+    }
+    .frames {
+      padding-top: 14px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .frames {
+      scroll-behavior: smooth;
+    }
+    .frame img {
+      transition: transform 0.42s ease;
+    }
+    @media (hover: hover) {
+      .frame:hover img {
+        transform: translateY(-7px);
+      }
+    }
+  }
+  .paging:before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -6px;
+    height: 2px;
+    background: linear-gradient(
+      to right,
+      var(--blue) var(--portion, 0%),
+      var(--hair) 0
+    );
+  }
+  .paging {
+    position: relative;
+    padding-top: 10px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.kinetic) .roll::after {
+      content: "";
+      display: block;
+      height: 235svh;
+    }
+    :global(.kinetic) .film {
+      position: sticky;
+      top: max(24px, calc((100svh - var(--photo-h) - 244px) / 2));
+    }
+    :global(.kinetic) .frames:not([data-manual]) {
+      scroll-snap-type: none;
+      scroll-behavior: auto;
+    }
+  }
+</style>

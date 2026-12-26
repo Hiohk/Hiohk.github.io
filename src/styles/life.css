@@ -104,7 +104,7 @@
 }
 .legend,
 .viewer-caption,
-.tools,
+.viewer .tools,
 .switcher,
 .calendar {
   display: flex;
@@ -245,7 +245,7 @@ html:has(.viewer[open]) {
 .light.enlarged:active {
   cursor: grabbing;
 }
-.tools,
+.viewer .tools,
 .viewer-caption {
   position: absolute;
   right: 0;
@@ -253,7 +253,7 @@ html:has(.viewer[open]) {
   gap: 12px;
   padding: clamp(16px, 2vw, 36px) 3vw;
 }
-.tools {
+.viewer .tools {
   top: 0;
   justify-content: flex-end;
   background: linear-gradient(#0005, transparent);
@@ -296,10 +296,6 @@ html:has(.viewer[open]) {
   }
   .exposure {
     position: relative;
-  }
-  .exposure[data-wide] img {
-    object-fit: cover;
-    object-position: 72% center;
   }
   .exposure:has(img)::after {
     content: "⤢";
@@ -539,4 +535,33 @@ body:has(.in-space) {
 }
 .gallery button canvas {
   object-fit: cover;
+}
+.life-site:has(.album) header .tools {
+  order: 2;
+  margin-left: 0;
+}
+@media (max-width: 370px) {
+  .life-site:has(.album) header .tools {
+    display: none;
+  }
+}
+@media (min-width: 900px) and (aspect-ratio>1/1) {
+  body.life-site .album:not(.in-space) {
+    width: min(86%, 1160px);
+    margin: 3svh auto 80px;
+    font-size: 15px;
+  }
+  .album:not(.in-space) .exposure {
+    height: min(55svh, 590px);
+  }
+  .album:not(.in-space) .legend {
+    min-height: 74px;
+  }
+  .album:not(.in-space) .strip {
+    gap: 10px;
+  }
+  .album:not(.in-space) .strip a {
+    flex-basis: calc((100% - 100px) / 11);
+    aspect-ratio: 1.18;
+  }
 }

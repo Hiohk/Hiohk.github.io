@@ -508,49 +508,11 @@ body header .tools a[aria-label],
   padding: 0;
   text-align: center;
 }
-#project-grid,
 #results {
   width: min(90%, 1120px);
   margin: 4vh auto 100px;
   display: grid;
   gap: 24px;
-}
-#project-grid {
-  grid-template-columns: repeat(2, 1fr);
-}
-#project-grid a {
-  border-radius: 24px;
-  overflow: hidden;
-  position: relative;
-  color: #15171d;
-}
-#project-grid img {
-  width: 100%;
-  aspect-ratio: 1.38;
-  display: block;
-  object-fit: cover;
-  transition: scale 0.5s;
-}
-#project-grid a:hover img {
-  scale: 1.04;
-}
-#project-grid strong,
-#project-grid span {
-  position: absolute;
-  left: 6%;
-  top: 8%;
-  font:
-    700 clamp(24px, 3vw, 44px) -apple-system,
-    sans-serif;
-  letter-spacing: -0.045em;
-}
-#project-grid span {
-  top: auto;
-  bottom: 8%;
-  font: 500 16px sans-serif;
-  background: #ffffffdf;
-  border-radius: 24px;
-  padding: 8px 16px;
 }
 #results {
   max-width: 800px;
@@ -575,9 +537,6 @@ body .case .case-top,
 @media (max-width: 800px) {
   header .tools b {
     display: none;
-  }
-  #project-grid {
-    grid-template-columns: 1fr;
   }
   body header .tools a[aria-label],
   #expand-photo {

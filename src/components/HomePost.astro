@@ -1,0 +1,184 @@
+<section class="post">
+  <a class="invitation" href="/guestbook/#write">
+    <div>
+      <h2>见字如面。</h2>
+      <p>
+        最近读了什么书，去了哪里？
+        <br />
+        留几句话，让我也看看你的日常。
+      </p>
+      <strong>写张明信片　↗</strong>
+    </div>
+    <div class="mail" aria-hidden="true">
+      <div class="paper">
+        <img src="/stamps/2.svg" alt="" />
+        <span>To Hakliu,</span>
+        <i></i>
+        <i></i>
+        <i></i>
+      </div>
+      <div class="folds"></div>
+      <svg viewBox="0 0 80 40" fill="currentColor">
+        <path d="M0 39 21 1h14L27 15h15L50 1h14L43 39H29l8-14H22l-8 14ZM49 39l13-23h14l-7 12h11l-6 11Z" />
+      </svg>
+    </div>
+  </a>
+</section>
+<footer>
+  <a href="/">© Hakliu</a>
+  <a href="/about/">关于我</a>
+  <a href="https://github.com/Hiohk">GitHub ↗</a>
+  <a href="#top">回到顶部 ↑</a>
+</footer>
+<style>
+  .post {
+    --turn: 1;
+    isolation: isolate;
+    overflow: clip;
+    position: relative;
+    padding: clamp(80px, 10vw, 150px) 0 clamp(62px, 7vw, 108px);
+    background: linear-gradient(transparent, #d4e7ff);
+  }
+  :global([data-theme="night"]) .post {
+    background: linear-gradient(transparent, #102147);
+  }
+  .invitation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: min(85%, 960px);
+    margin: auto;
+    gap: 5%;
+    color: var(--ink);
+  }
+  .invitation h2 {
+    font-size: clamp(34px, 3.8vw, 54px);
+    letter-spacing: -0.06em;
+  }
+  .invitation p {
+    color: var(--sub);
+    font-size: 16px;
+    line-height: 1.8;
+    margin: 20px 0 26px;
+  }
+  .invitation strong {
+    display: inline-block;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 15px;
+    border-radius: 40px;
+    padding: 12px 22px;
+  }
+  .invitation:hover strong {
+    background: #125bea;
+    color: white;
+  }
+  .mail {
+    width: 41%;
+    aspect-ratio: 1.57;
+    background: #132fa9;
+    border-radius: 7px;
+    position: relative;
+    box-shadow: 0 22px 38px -15px #06165977;
+    isolation: isolate;
+    rotate: 8deg;
+    container-type: inline-size;
+    margin: 6% 4% 0 0;
+  }
+  .mail:before {
+    content: "";
+    position: absolute;
+    inset: -52% 0 91%;
+    background: linear-gradient(#4079f5, #173bb6);
+    clip-path: polygon(0 85%, 50% 0, 100% 85%, 100% 100%, 0 100%);
+    z-index: -1;
+  }
+  .paper {
+    position: absolute;
+    inset: 0 5% 6%;
+    background: #fffdf6;
+    box-shadow: 0 -2px 10px #0002;
+    border-radius: 4px;
+    padding: 8%;
+    color: #253356;
+    font:
+      italic 7cqw/1.3 Georgia,
+      serif;
+    rotate: -5deg;
+    translate: 0 -38%;
+  }
+  .paper:before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1.5cqw;
+    background: repeating-linear-gradient(
+      115deg,
+      #224fe1 0 3%,
+      transparent 3% 6%,
+      #e55748 6% 9%,
+      transparent 9% 12%
+    );
+  }
+  .paper img {
+    float: right;
+    width: 21%;
+  }
+  .paper i {
+    display: block;
+    margin-top: 9%;
+    width: 72%;
+    border-top: 1px solid #bac4d2;
+  }
+  .folds,
+  .folds::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .folds {
+    background: linear-gradient(112deg, #306fff, #143cc7);
+    clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+  }
+  .folds::after {
+    content: "";
+    background: linear-gradient(#4387ff, #143ace);
+    clip-path: polygon(0 96%, 50% 45%, 100% 96%, 100% 100%, 0 100%);
+  }
+  .mail svg {
+    position: absolute;
+    width: 12%;
+    bottom: 13%;
+    left: 44%;
+    color: #fff;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .mail {
+      rotate: calc(-10deg + 18deg * var(--turn));
+      translate: 0 calc(35% * (1 - var(--turn)));
+    }
+    .paper {
+      translate: 0 calc(-40% * var(--turn));
+      transition: transform 0.45s ease;
+    }
+    .invitation:hover .paper,
+    .invitation:focus-visible .paper {
+      transform: translateY(-12%) rotate(-4deg);
+    }
+  }
+  @media (max-width: 690px) {
+    .invitation {
+      flex-direction: column-reverse;
+      text-align: center;
+      gap: 46px;
+    }
+    .mail {
+      width: min(66%, 280px);
+      margin: 22% 0 0;
+    }
+    .invitation p {
+      font-size: 15px;
+      margin: 14px 0 20px;
+    }
+  }
+</style>

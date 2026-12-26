@@ -54,7 +54,7 @@ test("daily counters use server dates, atomic increments and a closed metric lis
   assert.deepEqual((await read("all")).rows, []);
   await send(["page"], {}, now - 7 * 86400000);
   await send(["resume"], {}, now - 1);
-  await send(["visit", "page", "project:waveform"]);
+  await send(["visit", "page", "project:love-letter"]);
   await Promise.all(Array.from({ length: 5 }, () => send(["github"])));
   const week = await read("7");
   assert.equal(week.today, "2026-05-01");

@@ -1,5 +1,10 @@
 ---
-import Diagram from "../components/Diagram.astro";
+import HomeMusic from "../components/HomeMusic.astro";
+import FieldNotes from "../components/FieldNotes.astro";
+import ReadingShelf from "../components/ReadingShelf.astro";
+import HomePost from "../components/HomePost.astro";
+import PhotoRoll from "../components/PhotoRoll.astro";
+
 import "../styles/home.css";
 import Footprints from "../components/Footprints.astro";
 import { prints } from "../data/life";
@@ -27,7 +32,8 @@ const cta = ["全部作品", "文章目录", "进入相册", "前往留言簿", 
 ---
 
 <Base title="前端开发工程师">
-  <div class="opening">
+  <HomeMusic slot="tools" />
+  <div class="opening" id="top">
     <section class="orbit hero">
       <div class="sky" aria-hidden="true">
         <i></i>
@@ -86,16 +92,16 @@ const cta = ["全部作品", "文章目录", "进入相册", "前往留言簿", 
       </div>
       <div class="hello">
         <h1>
-          有些瞬间，
+          不止于，
           <br />
           <em>
-            值得慢放<span>。</span>
+            屏幕之内<span>。</span>
           </em>
         </h1>
         <p>
-          比如松手后，按钮轻轻弹回的那一下。
+          我是 Hakliu。
           <br />
-          还有海边，电车驶过的那几秒。
+          用代码构建世界，也用心感受世界。
         </p>
         <div class="actions">
           <a class="primary" href="/work/">
@@ -104,8 +110,8 @@ const cta = ["全部作品", "文章目录", "进入相册", "前往留言簿", 
           <a href="/about/#resume">查看履历 ›</a>
         </div>
       </div>
-      <a href="#works" class="scroll">
-        ↓　向下探索
+      <a href="#notes" class="scroll">
+        ↓　阅读手记
       </a>
       <div class="switches">
         {[-1, 1].map((d) => (
@@ -132,7 +138,7 @@ const cta = ["全部作品", "文章目录", "进入相册", "前往留言簿", 
           <article hidden data-number={i}>
             {i === 0 && (
               <div class="files">
-                {projects.slice(0, 3).map((project, j) => (
+                {projects.map((project, j) => (
                   <a href={"/work/" + project.slug + "/"}>
                     <small>0{j + 1}</small>
                     <strong
@@ -160,16 +166,18 @@ const cta = ["全部作品", "文章目录", "进入相册", "前往留言簿", 
             )}
             {i === 2 && (
               <div class="prints">
-                {prints.map(({ title: caption, src, date, href, alt }, n) => (
-                  <button
-                    data-href={href}
-                    data-date={date}
-                    aria-label={caption}
-                    aria-pressed={n === 0 ? "true" : "false"}
-                  >
-                    <img src={src} alt={alt} />
-                  </button>
-                ))}
+                {prints.map(
+                  ({ title: caption, preview: src, date, href, alt }, n) => (
+                    <button
+                      data-href={href}
+                      data-date={date}
+                      aria-label={caption}
+                      aria-pressed={n === 0 ? "true" : "false"}
+                    >
+                      <img src={src} alt={alt} />
+                    </button>
+                  ),
+                )}
               </div>
             )}
             {i === 3 && (
@@ -208,77 +216,11 @@ const cta = ["全部作品", "文章目录", "进入相册", "前往留言簿", 
     </section>
   </div>
   <main>
-    <section id="works">
-      <div class="head">
-        <h2>
-          精选作品<span>。</span>
-        </h2>
-        <a href="/work/">全部作品 ›</a>
-      </div>
-      <div class="products">
-        {projects.slice(0, 3).map((project, i) => (
-          <a class={"product p" + i} href={"/work/" + project.slug + "/"}>
-            <img
-              loading="lazy"
-              src={"/images/" + project.slug + "-object.webp"}
-              alt=""
-            />
-            <div>
-              <h3>{project.name}</h3>
-              <p>{project.description}</p>
-              <span>查看项目 ›</span>
-            </div>
-          </a>
-        ))}
-      </div>
-    </section>
-    <section class="journal">
-      <div class="mini">
-        <div class="sheet">
-          <Diagram kind={notes[0].slug} />
-        </div>
-        <img src="/images/orbit-1.webp" loading="lazy" alt="" />
-      </div>
-      <div>
-        <div class="head">
-          <h2>技术手记</h2>
-          <a href="/writing/">全部文章 ›</a>
-        </div>
-        {notes.slice(0, 3).map((n) => (
-          <a class="row" href={"/writing/" + n.slug + "/"}>
-            <small>{n.tags}</small>
-            <h3>{n.title}</h3>
-            <time>{n.date}</time>
-            <span>↗</span>
-          </a>
-        ))}
-      </div>
-    </section>
+    <FieldNotes />
+    <ReadingShelf />
+    <PhotoRoll />
   </main>
-  <a class="photohero" href="/life/?mode=gallery">
-    <img src="/images/life-coast.webp" loading="lazy" alt="" />
-    <div>
-      <h2>生活碎片</h2>
-      <p>去空间画廊看看 ›</p>
-    </div>
-  </a>
-  <section class="end">
-    <h2>
-      很高兴认识你<span>。</span>
-    </h2>
-    <p>我是 Hakliu，喜欢交互设计与摄影的前端开发工程师。</p>
-    <div class="actions">
-      <a class="primary" href="/about/#resume">
-        我的履历
-      </a>
-      <a href="https://github.com/Hiohk">GitHub ↗</a>
-    </div>
-  </section>
-  <footer>
-    <a href="/">© Hakliu</a>
-    <a href="/guestbook/">写张明信片 ↗</a>
-    <a href="/about/">关于我</a>
-  </footer>
+  <HomePost />
 </Base>
 <script src="../scene/home.ts"></script>
 <script src="../scene/scroll.js"></script>

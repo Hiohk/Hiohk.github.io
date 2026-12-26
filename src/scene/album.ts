@@ -95,10 +95,6 @@ function show(next: number, dir = 0) {
       render(light, dir);
     }
   }
-  stage.toggleAttribute(
-    "data-wide",
-    ["coast", "coffee", "dusk"].includes(m.id),
-  );
   stage.ariaLabel = "放大查看：" + m.title;
   get(".calendar time").textContent = m.date.replaceAll("-", ".");
   month.value = m.date.slice(0, 7);

@@ -12,7 +12,6 @@ export const profile = {
       summary: "独立产品 / 交互实现 / 性能优化",
       detail:
         "用 Three.js 搭建可拖动的作品空间，为触屏、键盘和减少动态效果的访客分别设计浏览方式。",
-      project: "forma",
     },
     {
       period: "2021.09 — 2023.06",
@@ -20,22 +19,21 @@ export const profile = {
       summary: "Web 应用开发 / 组件与工程化 / 团队协作",
       detail:
         "把音轨、时间标尺和选区拆成独立组件，让播放与缩放共用同一套时间坐标。",
-      project: "waveform",
     },
   ],
 };
 export const skills = [
   [
     "React",
-    "用组件管理多轨编辑器的播放、选区和缩放状态。",
-    "Waveform",
-    "/work/waveform/",
+    "用组件组织展厅、展签和明信片收藏交互。",
+    "给阿嬤的情书",
+    "/work/love-letter/",
   ],
   [
     "TypeScript",
-    "用类型约束地图标记、搜索结果和路线数据。",
-    "CityMap",
-    "/work/citymap/",
+    "用类型描述对话中的餐厅推荐和用餐计划卡片。",
+    "小燕知",
+    "/work/yan-dining-ops/",
   ],
   [
     "WebGL",

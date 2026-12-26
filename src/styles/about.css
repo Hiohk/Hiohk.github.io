@@ -388,3 +388,69 @@ body:has(.about) {
     display: none;
   }
 }
+@media screen {
+  .about .bio {
+    font:
+      400 16px/1.78 -apple-system,
+      "PingFang SC",
+      sans-serif;
+  }
+  .about .bio h1 {
+    font-size: clamp(28px, 2.55vw, 37px);
+    margin-bottom: 16px;
+  }
+  .about .bio .intro {
+    font-size: 16px;
+  }
+  .about .bio #contact {
+    font-size: 14px;
+  }
+  .about .bio .print-row {
+    font-size: 15px;
+  }
+  .about .cv-row h2 {
+    font-size: 16px;
+  }
+}
+@media screen and (min-width: 1051px) and (aspect-ratio>1/1) {
+  body.life-site main.about {
+    width: min(86%, 1080px);
+    margin: clamp(36px, 5vw, 78px) auto 100px;
+    display: grid;
+    grid-template-columns: 37% minmax(0, 1fr);
+    gap: 8%;
+    align-items: start;
+    overflow: visible;
+    flex: none;
+  }
+  body.life-site .about .portrait-space {
+    position: sticky;
+    inset: 38px auto auto;
+    aspect-ratio: 4/5;
+    z-index: 0;
+  }
+  .about .portrait-space img.closeup {
+    left: 50%;
+    top: 5%;
+    width: 150%;
+    transform: translateX(-66%);
+  }
+  .about .bio {
+    padding: 12px 0 0;
+  }
+}
+@media screen and (max-width: 1050px), screen and (max-aspect-ratio: 1/1) {
+  body.life-site .about .portrait-space {
+    width: min(89%, 640px);
+    height: min(56vw, 310px);
+    margin: 18px auto 0;
+  }
+  .about .portrait-space img.closeup {
+    width: min(112vw, 640px);
+    transform: translateX(-67%);
+  }
+  .about .bio {
+    width: min(89%, 640px);
+    padding: 30px 0 80px;
+  }
+}

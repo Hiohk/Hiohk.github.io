@@ -1,0 +1,362 @@
+---
+import Diagram from "./Diagram.astro";
+import { notes } from "../data/notes";
+const [lead, ...others] = notes;
+---
+
+<section class="notebook" aria-label="技术手记">
+  <div class="binding">
+    <div class="spread">
+      <div class="leaf">
+        <a class="jacket" href="#notes" tabindex="-1" aria-label="翻开技术手记">
+          <div class="label">
+            <b>技术手记</b>
+            <span>Hakliu　 /　Frontend</span>
+          </div>
+          <Diagram kind={lead.slug} />
+          <span class="open-book">翻开手记　↗</span>
+          <i></i>
+        </a>
+        <a class="verso" href={"/writing/" + lead.slug + "/"}>
+          <small>
+            {lead.tags}　·　{lead.minutes} 分钟阅读
+          </small>
+          <Diagram kind={lead.slug} />
+          <strong>{lead.title} ↗</strong>
+          <p>{lead.intro}</p>
+        </a>
+      </div>
+      <div class="recto">
+        <div class="heading">
+          <h2>技术手记</h2>
+          <a href="/writing/">全部 {notes.length} 篇 ↗</a>
+        </div>
+        <div class="index">
+          {[lead, ...others.slice(0, 5)].map((n, i) => (
+            <a href={"/writing/" + n.slug + "/"} class:list={[{ first: !i }]}>
+              <span>{n.title}</span>
+              <small>{n.minutes} 分钟</small>
+            </a>
+          ))}
+        </div>
+        <div class="thread" aria-hidden="true">
+          {Array.from({ length: 14 }, () => (
+            <i />
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+  <span id="notes" aria-hidden="true"></span>
+</section>
+<style>
+  .notebook {
+    --page: #fffef9;
+    --pen: #171b25;
+    --pencil: #646a76;
+    --rule: #30395124;
+    --flip: 1;
+    --page-height: clamp(450px, 43vw, 520px);
+    position: relative;
+  }
+  :global([data-theme="night"]) .notebook {
+    --page: #202533;
+    --pen: #f6f7fa;
+    --pencil: #b6bdcc;
+    --rule: #ffffff26;
+  }
+  .binding {
+    position: relative;
+  }
+  .spread {
+    position: relative;
+    height: var(--page-height);
+    perspective: 2300px;
+    color: var(--pen);
+  }
+  .leaf,
+  .recto,
+  .verso,
+  .jacket {
+    position: absolute;
+    inset: 0 0 0 50%;
+    border-radius: 4px 19px 19px 4px;
+  }
+  .recto,
+  .verso {
+    background: linear-gradient(90deg, #0001, transparent 8%), var(--page);
+    box-shadow:
+      0 2px 0 #b2b1a9,
+      0 5px 0 var(--page),
+      0 7px 0 #a0a29e,
+      0 10px 0 #224cba,
+      0 24px 46px -17px #10183755;
+  }
+  .recto {
+    display: flex;
+    flex-direction: column;
+    padding: 5% 4.5% 4% 6%;
+  }
+  .leaf {
+    z-index: 2;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    transform: rotateY(calc(-180deg * var(--flip)));
+  }
+  .jacket,
+  .verso {
+    inset: 0;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .jacket {
+    overflow: hidden;
+    color: white;
+    background: linear-gradient(110deg, #285bf7, #1237bd);
+    box-shadow:
+      inset 3px 1px 3px #ffffff66,
+      inset -1px -2px 3px #0d2379,
+      0 14px 30px #060b2833;
+  }
+  .jacket::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      #fff1 0 1px,
+      transparent 1px 3px
+    );
+    opacity: 0.42;
+  }
+  .jacket:hover {
+    color: white;
+  }
+  .open-book {
+    position: absolute;
+    bottom: 6%;
+    left: 11%;
+    font-size: 14px;
+  }
+  .jacket i {
+    position: absolute;
+    inset: 0 8% 0 auto;
+    width: 3.3%;
+    background: repeating-linear-gradient(0deg, #15215a 0 1px, #283a89 1px 3px);
+    box-shadow: 2px 0 4px #10113166;
+  }
+  .label {
+    position: absolute;
+    top: 10%;
+    left: 11%;
+    display: grid;
+    gap: 6px;
+  }
+  .label b {
+    font-size: clamp(28px, 3vw, 42px);
+    letter-spacing: -0.04em;
+  }
+  .label span,
+  .verso small,
+  .index small {
+    font:
+      500 13px ui-monospace,
+      monospace;
+  }
+  .jacket :global(svg) {
+    width: 80%;
+    align-self: center;
+    margin-top: 20%;
+    --cube-face: #2347d5;
+  }
+  .verso {
+    transform: rotateY(180deg);
+    border-radius: 19px 4px 4px 19px;
+    padding: 8% 12% 8% 9%;
+    background:
+      linear-gradient(270deg, #0001, transparent 10%),
+      linear-gradient(var(--rule) 1px, transparent 1px) 0 0/24px 24px,
+      linear-gradient(90deg, var(--rule) 1px, transparent 1px) 0 0/24px 24px,
+      var(--page);
+  }
+  .verso :global(svg) {
+    width: 100%;
+    min-height: 0;
+    color: var(--blue);
+    --cube-face: var(--page);
+    margin: auto 0;
+  }
+  .verso strong {
+    font-size: clamp(19px, 1.65vw, 25px);
+    line-height: 1.35;
+    letter-spacing: -0.035em;
+  }
+  .notebook .verso p {
+    font-size: 15px;
+    line-height: 1.68;
+    margin-top: 10px;
+    color: var(--pencil);
+  }
+  .heading,
+  .index a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .notebook .heading h2 {
+    font-size: clamp(24px, 2vw, 30px);
+  }
+  .heading a {
+    color: var(--blue);
+    font-size: 14px;
+  }
+  .index {
+    display: grid;
+    grid-auto-rows: 1fr;
+    flex: 1;
+    margin-top: 6%;
+  }
+  .index a {
+    font-size: clamp(15px, 1.26vw, 19px);
+    font-weight: 550;
+    border-top: 1px solid var(--rule);
+  }
+  .index a:hover span,
+  .verso:hover strong {
+    color: var(--blue);
+  }
+  .index a.first {
+    display: none;
+  }
+  .index small,
+  .verso small {
+    color: var(--pencil);
+    white-space: nowrap;
+  }
+  .thread {
+    position: absolute;
+    left: 0;
+    top: 5%;
+    bottom: 5%;
+    width: 8%;
+    translate: -50% 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    z-index: 4;
+    pointer-events: none;
+  }
+  .thread i {
+    position: relative;
+    display: block;
+    height: 7px;
+    border-radius: 10px;
+    background: linear-gradient(
+      #787b83,
+      #fefefe 27%,
+      #c6c7cc 54%,
+      #787c85 85%,
+      #555b68
+    );
+    box-shadow: 0 3px 3px #0003;
+  }
+  .thread i::before,
+  .thread i::after {
+    content: "";
+    position: absolute;
+    top: -2px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #292b32;
+    z-index: -1;
+  }
+  .thread i::before {
+    left: -2px;
+  }
+  .thread i::after {
+    right: -2px;
+  }
+  #notes {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: var(--page-height);
+    pointer-events: none;
+    scroll-margin-top: max(60px, calc((100svh - var(--page-height)) / 2));
+  }
+  @media (max-width: 780px) {
+    .notebook {
+      --page-height: clamp(408px, 111vw, 510px);
+      max-width: 460px;
+      margin-inline: auto;
+    }
+    .spread {
+      perspective: 1600px;
+    }
+    .leaf,
+    .recto {
+      left: 0;
+    }
+    .recto {
+      padding: 10% 6% 6% 10%;
+    }
+    .index a.first {
+      display: flex;
+    }
+    .index a {
+      font-size: clamp(14px, 3.8vw, 17px);
+      gap: 4px;
+    }
+    .index small {
+      font-size: 11px;
+    }
+    .thread {
+      width: 7%;
+      left: 2%;
+    }
+    .verso {
+      display: none;
+    }
+    .jacket :global(svg) {
+      margin-top: 30%;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.kinetic) .notebook::after {
+      content: "";
+      display: block;
+      height: 72svh;
+    }
+    .binding {
+      position: sticky;
+      top: max(26px, calc((100svh - var(--page-height)) / 2));
+    }
+    .spread {
+      transform: translateX(calc(-25% * (1 - var(--flip))))
+        rotate(calc(-7deg * (1 - var(--flip))))
+        scale(calc(0.76 + 0.24 * var(--flip)));
+    }
+    .notebook:has(.recto a:focus-visible, .verso:focus-visible) {
+      --flip: 1 !important;
+    }
+    .jacket {
+      pointer-events: auto;
+    }
+    @media (max-width: 780px) {
+      :global(.kinetic) .notebook::after {
+        height: 56svh;
+      }
+      .spread {
+        transform: rotate(calc(-7deg * (1 - var(--flip))))
+          scale(calc(0.8 + 0.2 * var(--flip)));
+      }
+      .leaf {
+        transform: rotateY(calc(-120deg * var(--flip)));
+      }
+    }
+  }
+</style>

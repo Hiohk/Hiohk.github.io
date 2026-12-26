@@ -1,0 +1,171 @@
+---
+import type { works } from "../data/site";
+interface Props {
+  project: (typeof works)[number];
+}
+const { project } = Astro.props;
+---
+
+<span
+  class="poster"
+  data-art={project.slug}
+  role="img"
+  aria-label={project.image}
+>
+  {project.slug === "love-letter" && (
+    <img class="letter" src="/images/work/letter.webp" alt="" />
+  )}
+  {project.slug === "pawtrace" && (
+    <>
+      <img class="cat" src="/images/work/publish-owner.webp" alt="" />
+      <b class="cat-title">
+        遇见猫<small>CatLink</small>
+      </b>
+    </>
+  )}
+  {project.slug === "yan-dining-ops" && (
+    <>
+      <img class="place-photo" src="/images/work/rest-2.webp" alt="" />
+      <img class="bird" src="/images/work/mascot-home.webp" alt="" />
+      <b class="dining-title">
+        小燕知<small>企业餐务运营助理</small>
+      </b>
+    </>
+  )}
+  {project.slug === "confluence-mcp-server" && (
+    <>
+      <svg viewBox="0 0 600 360" fill="none" aria-hidden="true">
+        <path
+          d="M85 179v88q0 22 22 22h45"
+          stroke="#97baff"
+          stroke-width="2"
+          stroke-dasharray="4 5"
+        />
+        <path d="M145 282l8 7-8 7" stroke="#97baff" stroke-width="2" />
+        <g fill="#172b50" stroke="#5074b0">
+          <rect x="58" y="125" width="371" height="64" rx="12" />
+          <rect x="167" y="256" width="375" height="64" rx="12" />
+        </g>
+        <g
+          stroke="#a6d6ff"
+          stroke-width="3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="89" cy="154" r="10" />
+          <path d="m97 162 9 9M191 273h15l8 8v22h-23zM205 274v9h8m-16 6h11m-11 7h9" />
+        </g>
+        <g fill="#ebf4ff" font-family="Menlo,monospace" font-size="24">
+          <text x="123" y="165">
+            searchConfluence
+          </text>
+          <text x="232" y="297">
+            getConfluencePage
+          </text>
+          <text x="112" y="230" font-size="18" fill="#9ecafa">
+            pageId
+          </text>
+        </g>
+        <text x="58" y="84" fill="white" font-size="36" font-weight="600">
+          Confluence MCP
+        </text>
+      </svg>
+    </>
+  )}
+</span>
+<style>
+  .poster {
+    display: block;
+    position: relative;
+    container-type: inline-size;
+    aspect-ratio: 1.65;
+    overflow: hidden;
+    isolation: isolate;
+    width: 100%;
+    text-align: left;
+    line-height: 1.2;
+  }
+  .poster img {
+    position: absolute;
+    display: block;
+  }
+  .poster[data-art="love-letter"] {
+    background: #ebcbb6;
+    display: grid;
+    place-items: center;
+  }
+  .poster .letter {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 45% center;
+  }
+  .poster[data-art="pawtrace"] {
+    background: #ffebd4;
+  }
+  .poster .cat {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 65%;
+  }
+  .poster b {
+    position: absolute;
+    left: 9%;
+    top: 29%;
+    font-size: 8cqw;
+    letter-spacing: -0.045em;
+  }
+  .cat-title {
+    color: #80401c;
+  }
+  .poster b small {
+    color: inherit;
+    display: block;
+    font-size: 3.8cqw;
+    letter-spacing: 0;
+    margin-top: 1cqw;
+    font-weight: 500;
+  }
+  .poster[data-art="yan-dining-ops"] {
+    background: linear-gradient(115deg, #edf6de, #c5e5ce);
+  }
+  .poster .place-photo {
+    right: 6%;
+    top: 10%;
+    width: 43%;
+    height: 80%;
+    border-radius: 30cqw 30cqw 3cqw 3cqw;
+    object-fit: cover;
+  }
+  .poster .bird {
+    width: 32%;
+    left: 12%;
+    bottom: 4%;
+    mix-blend-mode: multiply;
+    mask-image: radial-gradient(
+      ellipse closest-side,
+      black 82%,
+      transparent 104%
+    );
+  }
+  .poster .dining-title {
+    top: 13%;
+    color: #18543e;
+  }
+  .dining-title small {
+    font-size: 2.9cqw;
+  }
+  .poster[data-art="confluence-mcp-server"] {
+    background-color: #0b1a32;
+    background-image: radial-gradient(#375079 1px, transparent 1px);
+    background-size: 18px 18px;
+    display: grid;
+    place-items: center;
+  }
+  .poster svg {
+    width: 100%;
+    height: 100%;
+    max-height: 60cqw;
+  }
+</style>

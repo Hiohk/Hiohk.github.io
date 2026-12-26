@@ -138,8 +138,7 @@
   background: #e3e6ff;
   touch-action: pan-y pinch-zoom;
 }
-.art,
-.art img {
+.art {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -149,16 +148,14 @@
   overflow: hidden;
   color: #080910;
 }
-.art img {
-  object-fit: cover;
-  object-position: 39% center;
+.art .poster {
   transition: transform 0.85s cubic-bezier(0.2, 0.8, 0.24, 1);
 }
 .art[aria-hidden="true"] {
   opacity: 0;
   pointer-events: none;
 }
-.art[aria-hidden="true"] img {
+.art[aria-hidden="true"] .poster {
   transform: scale(1.07) translateX(0.8%);
 }
 .art[aria-hidden="false"] {
@@ -185,7 +182,7 @@
   letter-spacing: -0.045em;
   margin: 0 0 0.75em;
 }
-.art span,
+.art div span,
 .inspect {
   display: inline-block;
   line-height: 1.6;
@@ -195,7 +192,7 @@
 .art:hover {
   color: #090a0e;
 }
-.art:hover span,
+.art:hover div span,
 .inspect {
   color: var(--blue);
 }
@@ -285,16 +282,7 @@ figcaption span {
   border-radius: 8px;
   background: #ececec;
 }
-.screen img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 789/492;
-  transition: transform 0.6s;
-}
-.screen:hover img {
-  transform: scale(1.025);
-}
-.screen span {
+.screen > span[aria-hidden] {
   position: absolute;
   bottom: 1em;
   right: 1em;
@@ -391,7 +379,7 @@ body:has(.viewer[open]) {
     font-size: clamp(18px, 4vw, 27px);
     margin-bottom: 0.22em;
   }
-  .art span {
+  .art div span {
     font-size: 14px;
   }
   .index-rail {
@@ -460,5 +448,258 @@ body:has(.viewer[open]) {
 @media (prefers-reduced-motion: reduce) {
   .work-site * {
     transition: none !important;
+  }
+}
+
+/* Keep the index and the selected case on the same reading grid. */
+body.work-site {
+  display: flow-root;
+  font:
+    400 16px/1.65 -apple-system,
+    "PingFang SC",
+    sans-serif;
+}
+.work-site main.case,
+.work-site main.archive,
+.work-site #selection {
+  width: min(86%, 1120px);
+  margin: clamp(34px, 5vw, 76px) auto 95px;
+  min-height: 0;
+  padding: 0;
+}
+.work-site .archive .index-rail {
+  padding: 0;
+}
+.work-site .archive .index-rail h1 {
+  font-size: 32px;
+  letter-spacing: -0.04em;
+  line-height: 1.3;
+}
+.work-site .archive .project-link {
+  font-size: clamp(20px, 1.7vw, 25px);
+  padding-block: 20px;
+}
+.work-site .project-link .num {
+  font-size: 13px;
+  margin-right: 1.2em;
+  color: var(--sub);
+}
+.work-site .archive .specs {
+  margin-top: 36px;
+  font-size: 13px;
+}
+.work-site .archive .art div {
+  font-size: 14px;
+  padding: 14px 18px;
+  border-radius: 12px;
+}
+.work-site .archive .art h2 {
+  font-size: 18px;
+}
+
+.work-site .case-heading {
+  padding: 0 0 34px;
+}
+.work-site .case-heading h1 {
+  font-size: clamp(36px, 3.7vw, 54px);
+}
+.work-site .case-heading div {
+  font-size: 15px;
+  margin-left: 1.5vw;
+  padding-left: 2vw;
+}
+.work-site .case-body h2 {
+  font-size: 18px;
+}
+.work-site .case-body p {
+  font-size: 16px;
+  line-height: 1.8;
+}
+.work-site .case figcaption,
+.work-site .case-bottom {
+  font-size: 14px;
+}
+.work-site .case-bottom {
+  margin-top: 40px;
+  padding-top: 22px;
+}
+@media (min-width: 961px) and (aspect-ratio>1/1) {
+  .work-site main.archive {
+    grid-template-columns: 30% 1fr;
+    gap: 6%;
+  }
+  .work-site .archive .showcase {
+    min-height: clamp(460px, 60svh, 650px);
+  }
+  .case .case-body {
+    grid-template-columns: 56% 1fr;
+    gap: 6%;
+  }
+  .case .case-body figure,
+  .case .case-body section {
+    padding: 0;
+  }
+}
+@media (max-width: 960px), (max-aspect-ratio: 1/1) {
+  .work-site main.case,
+  .work-site main.archive,
+  .work-site #selection {
+    width: min(90%, 680px);
+    margin-top: 22px;
+  }
+  .work-site .archive .project-link {
+    padding-block: 16px;
+  }
+  .work-site .case-heading div {
+    margin: 0;
+    padding: 0;
+  }
+  .work-site .case-heading {
+    gap: 12px;
+    font-size: 14px;
+    padding-bottom: 24px;
+  }
+  .work-site .archive .art div {
+    padding: 0;
+  }
+  .work-site .case-bottom {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 600px) {
+  .work-site #selection {
+    grid-template-columns: 1fr;
+  }
+}
+#selection:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 44px 3.4%;
+}
+#selection h1 {
+  grid-column: 1/-1;
+  font-size: clamp(26px, 2.6vw, 34px);
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+#selection article a {
+  display: block;
+}
+#selection .poster {
+  border-radius: 15px;
+  transition:
+    translate 0.4s,
+    box-shadow 0.4s;
+}
+#selection article div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 17px;
+}
+#selection article small {
+  font:
+    13px Menlo,
+    monospace;
+  color: var(--secondary);
+}
+#selection h2 {
+  font-size: clamp(20px, 1.65vw, 24px);
+  line-height: 1.4;
+  letter-spacing: -0.025em;
+}
+#selection p {
+  font-size: 14px;
+  margin: 4px 0 0 30px;
+  color: var(--secondary);
+}
+#selection article div span {
+  margin-left: auto;
+  font-size: 21px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #selection a:is(:hover, :focus-visible) .poster {
+    translate: 0 -5px;
+    box-shadow: 0 14px 30px -16px #17234150;
+  }
+  @supports (animation-timeline: view()) {
+    #selection article {
+      animation: work-rise 0.6s ease-out both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 50%;
+    }
+  }
+  @keyframes work-rise {
+    from {
+      opacity: 0.4;
+      transform: translateY(38px);
+    }
+  }
+}
+.work-site .archive .art div {
+  position: static;
+  background: none;
+  backdrop-filter: none;
+  padding: 16px 0 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.archive .art,
+.archive .art:hover {
+  color: inherit;
+}
+.work-site .archive .showcase {
+  background: none;
+  border-radius: 0;
+  min-height: 0;
+  aspect-ratio: auto;
+  height: auto;
+  align-self: start;
+  width: 100%;
+  padding-bottom: calc(60.61% + 116px);
+}
+.archive .art .poster {
+  border-radius: 16px;
+}
+.archive .cycle {
+  right: 0;
+  bottom: 0;
+}
+.archive .project-link strong {
+  overflow-wrap: anywhere;
+}
+.case-body button.screen {
+  border: 0;
+  width: 100%;
+  padding: 0;
+}
+.work-site .viewer {
+  width: min(90vw, 132svh, 1350px);
+}
+.work-site .viewer img {
+  width: 100%;
+}
+.case-body section p {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 660px) {
+  #selection:not([hidden]) {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  #selection article div {
+    margin-top: 12px;
+  }
+  .work-site .case-heading h1 {
+    font-size: clamp(27px, 8.2vw, 36px);
+  }
+  .work-site .archive .art h2 {
+    font-size: 15px;
+  }
+  .work-site .archive .art div span {
+    font-size: 13px;
+    white-space: nowrap;
   }
 }
