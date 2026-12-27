@@ -1,5 +1,5 @@
 <button
-  id="home-music"
+  id="site-music"
   type="button"
   aria-label="背景音乐"
   aria-pressed="false"
@@ -32,12 +32,12 @@
     ))}
   </svg>
 </button>
-<audio id="home-track" preload="none" loop src="/audio/glimmer.mp3"></audio>
-<span role="status"></span>
+<audio id="site-track" preload="none" loop src="/audio/glimmer.mp3"></audio>
+<span class="music-status" role="status"></span>
 
 <script>
-  const button = document.querySelector<HTMLButtonElement>("#home-music")!;
-  const track = document.querySelector<HTMLAudioElement>("#home-track")!;
+  const button = document.querySelector<HTMLButtonElement>("#site-music")!;
+  const track = document.querySelector<HTMLAudioElement>("#site-track")!;
   const message = track.nextElementSibling!;
   track.volume = 0.16;
   button.hidden = false;
@@ -48,7 +48,6 @@
 
   track.addEventListener("play", sync);
   track.addEventListener("pause", sync);
-  window.addEventListener("pagehide", () => track.pause());
   button.addEventListener("click", async () => {
     if (!track.paused) {
       track.pause();
@@ -69,7 +68,7 @@
 </script>
 
 <style>
-  #home-music:not([hidden]) {
+  #site-music:not([hidden]) {
     position: relative;
     display: grid;
     place-items: center;
@@ -82,26 +81,26 @@
       background-color 180ms,
       color 180ms;
   }
-  #home-music::after {
+  #site-music::after {
     content: "";
     position: absolute;
     inset: -3px;
   }
-  #home-music[aria-pressed="true"] {
+  #site-music[aria-pressed="true"] {
     background: var(--ink);
     color: var(--bg);
   }
   @media (hover: hover) {
-    #home-music[aria-pressed="false"]:hover {
+    #site-music[aria-pressed="false"]:hover {
       color: var(--blue);
     }
   }
   @media (max-width: 800px) {
-    #home-music:not([hidden]) {
+    #site-music:not([hidden]) {
       width: 32px;
       height: 32px;
     }
-    #home-music svg {
+    #site-music svg {
       width: 18px;
     }
   }
@@ -130,10 +129,10 @@
   }
   [aria-pressed="false"] .wave,
   [aria-pressed="true"] .note,
-  [role="status"]:empty {
+  .music-status:empty {
     display: none;
   }
-  [role="status"] {
+  .music-status {
     position: absolute;
     top: 100%;
     right: 4vw;

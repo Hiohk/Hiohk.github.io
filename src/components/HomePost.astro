@@ -2,126 +2,254 @@
 import Footprints from "./Footprints.astro";
 ---
 
-<section class="post">
-  <a class="invitation" href="/guestbook/#write">
-    <div>
-      <h2>见字如面。</h2>
-      <p>
-        最近读了什么书，去了哪里？
-        <br />
-        留几句话，让我也看看你的日常。
-      </p>
-      <strong>写张明信片　↗</strong>
-    </div>
-    <div class="mail" aria-hidden="true">
-      <div class="paper">
-        <img src="/stamps/2.svg" alt="" />
-        <span>To Hakliu,</span>
-        <i></i>
-        <i></i>
-        <i></i>
+<div class="last-page">
+  <section class="post">
+    <svg
+      class="hills"
+      viewBox="0 0 1440 340"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path
+        fill="#94b6ff"
+        d="M0 184Q160 132 305 182T659 159Q830 88 963 130T1212 110Q1340 42 1440 44V340H0Z"
+      />
+      <path
+        fill="#578bfa"
+        d="M0 144C257 124 382 312 807 188S1188 235 1440 104V340H0Z"
+      />
+      <path
+        fill="#2458dd"
+        d="M0 235C269 133 508 222 715 233S1169 117 1440 190V340H0Z"
+      />
+      <path
+        fill="#143bb6"
+        d="M0 235Q226 197 476 254T1016 250Q1268 168 1440 218V340H0Z"
+      />
+      <path
+        fill="#092579"
+        d="M0 244C420 258 463 358 935 285Q1233 235 1440 270V340H0Z"
+      />
+    </svg>
+    <svg class="route" viewBox="0 0 760 190" aria-hidden="true">
+      <path
+        d="M1 151C206 177 265 25 203 27S211 214 427 120S606 15 746 49"
+        stroke="currentColor"
+        stroke-dasharray="6 8"
+        stroke-width="1.6"
+        fill="none"
+      />
+      <g class="plane">
+        <path fill="currentColor" d="M-24 -14L24 0 -24 14 -14 0Z" />
+        <path fill="#7da1f8" d="M-14 0H24L-10 4 -16 12Z" />
+      </g>
+    </svg>
+    <a class="invitation" href="/guestbook/#write">
+      <div>
+        <h2>见字如面。</h2>
+        <strong>写张明信片　↗</strong>
       </div>
-      <div class="folds"></div>
-      <svg viewBox="0 0 80 40" fill="currentColor">
+      <div class="mail" aria-hidden="true">
+        <div class="paper">
+          <img src="/stamps/2.svg" alt="" />
+          <span>To Hakliu,</span>
+          <i></i>
+          <i></i>
+          <i></i>
+        </div>
+        <div class="folds"></div>
+        <svg viewBox="0 0 80 40" fill="currentColor">
+          <path d="M0 39 21 1h14L27 15h15L50 1h14L43 39H29l8-14H22l-8 14ZM49 39l13-23h14l-7 12h11l-6 11Z" />
+        </svg>
+      </div>
+    </a>
+  </section>
+  <footer class="site-footer">
+    <a class="footer-copyright" href="/" aria-label="Hakliu 首页">
+      <svg
+        viewBox="0 0 80 40"
+        width="34"
+        fill="currentColor"
+        aria-hidden="true"
+      >
         <path d="M0 39 21 1h14L27 15h15L50 1h14L43 39H29l8-14H22l-8 14ZM49 39l13-23h14l-7 12h11l-6 11Z" />
       </svg>
-    </div>
-  </a>
-</section>
-<footer class="site-footer">
-  <a class="footer-copyright" href="/">© Hakliu</a>
-  <div class="footer-actions">
-    <nav class="footer-links" aria-label="页脚导航">
-      <a href="/about/">关于我</a>
-      <a href="https://github.com/Hiohk">GitHub ↗</a>
-      <a href="#top">回到顶部 ↑</a>
-    </nav>
-    {
-      import.meta.env.PUBLIC_DISABLE_STATS !== "true" &&
+      © {new Date().getFullYear()} Hakliu
+    </a>
+    <div class="footer-actions">
+      <nav class="footer-links" aria-label="页脚导航">
+        <a
+          class="footer-top"
+          href="#top"
+          aria-label="回到顶部"
+          title="回到顶部"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 19V5m-6 6 6-6 6 6M5 3h14" />
+          </svg>
+        </a>
+      </nav>
+      {import.meta.env.PUBLIC_DISABLE_STATS !== "true" &&
         (import.meta.env.PUBLIC_STATIC_GUESTBOOK !== "true" ||
-          import.meta.env.PUBLIC_POSTCARD_WORKER) && <Footprints />
-    }
-  </div>
-</footer>
+          import.meta.env.PUBLIC_POSTCARD_WORKER) && <Footprints />}
+    </div>
+  </footer>
+</div>
 <style>
-  .site-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-    width: min(85%, 1060px);
-    margin-inline: auto;
-    padding: 20px 0 24px;
-    color: var(--sub);
-    font-size: 12px;
-    border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
-  }
-  :global(.home) .site-footer {
-    display: flex;
-    align-items: center;
-    font-size: 12px;
-  }
-  .footer-actions {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-  }
-  .footer-links {
-    display: flex;
-    align-items: center;
-    gap: clamp(12px, 2vw, 24px);
-    font-size: 12px;
-    letter-spacing: 0;
-  }
-  :global(body:has(.orbit)) .footer-links {
-    width: auto;
-    font-size: 12px;
-    justify-content: flex-start;
-  }
-  .footer-links a:first-child {
-    margin-right: 0;
-  }
-  .site-footer a:hover {
-    color: var(--blue);
-  }
-  @media (max-width: 700px) {
-    :global(.home) .site-footer {
-      width: 89%;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 0 16px;
-    }
-    .footer-actions {
-      width: auto;
-      flex-wrap: nowrap;
-      gap: 12px;
-    }
-    .footer-links {
-      flex-wrap: nowrap;
-      gap: 12px;
-    }
-  }
-  @media (max-width: 420px) {
-    :global(.home) .site-footer {
-      align-items: flex-start;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .footer-actions {
-      width: 100%;
-      flex-wrap: wrap;
-    }
+  .last-page {
+    margin-top: clamp(70px, 10vw, 145px);
+    background: linear-gradient(transparent 45%, #092579 46%);
   }
   .post {
     --turn: 1;
     isolation: isolate;
     overflow: clip;
     position: relative;
-    padding: clamp(80px, 10vw, 150px) 0 clamp(62px, 7vw, 108px);
-    background: linear-gradient(transparent, #d4e7ff);
+    padding: clamp(118px, 13vw, 195px) 0 clamp(160px, 17vw, 248px);
+    background: linear-gradient(var(--mist, #f4f5f8), #daeaff 45%, #fbe4d2 82%);
   }
   :global([data-theme="night"]) .post {
-    background: linear-gradient(transparent, #102147);
+    background: linear-gradient(var(--ground), #192f64 52%, #707cc7);
+  }
+  .hills {
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: clamp(220px, 23vw, 360px);
+    cursor: grab;
+    touch-action: pan-y;
+    z-index: 0;
+  }
+  .post.dragging .hills {
+    cursor: grabbing;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hills {
+      cursor: default;
+    }
+  }
+  :global([data-theme="night"]) .hills {
+    filter: brightness(0.75);
+  }
+  :global([data-theme="night"]) .last-page {
+    background: linear-gradient(transparent 45%, #071c5b 46%);
+  }
+  .route {
+    position: absolute;
+    width: min(56%, 760px);
+    top: 4%;
+    left: 30%;
+    color: #5681d9;
+    z-index: -1;
+  }
+  .plane {
+    offset-path: path(
+      "M1 151C206 177 265 25 203 27S211 214 427 120S606 15 746 49"
+    );
+    offset-distance: calc(var(--turn) * 96%);
+    color: #2055d6;
+  }
+  :global([data-theme="night"]) .route,
+  :global([data-theme="night"]) .plane {
+    color: #bfd5ff;
+  }
+  :global(.home) .last-page .site-footer {
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 22px 0 calc(42px + env(safe-area-inset-bottom));
+    font-size: 13px;
+    border-top: 1px solid #ffffff38;
+  }
+  .footer-copyright,
+  .footer-actions,
+  .last-page .footer-links {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+  }
+  .footer-actions {
+    gap: 32px;
+  }
+  :global(body:has(.orbit)) .last-page .footer-links {
+    font-size: 13px;
+    width: auto;
+    letter-spacing: 0;
+    gap: 20px;
+  }
+  .footer-top {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid #fff7;
+    border-radius: 50%;
+  }
+  .site-footer :global(.foot-trigger),
+  .site-footer a {
+    color: white;
+  }
+  .site-footer a:hover,
+  .site-footer :global(.foot-trigger:hover) {
+    color: #c1daff;
+  }
+  .footer-links {
+    order: 1;
+  }
+  .site-footer :global(.foot-trigger) {
+    min-height: 38px;
+  }
+  @media (max-width: 540px) {
+    :global(.home) .last-page .site-footer {
+      gap: 8px;
+      font-size: 12px;
+      padding: 15px 0 calc(44px + env(safe-area-inset-bottom));
+    }
+    .footer-actions,
+    .footer-copyright {
+      gap: 10px;
+    }
+    .footer-copyright svg {
+      width: 25px;
+    }
+  }
+  .invitation {
+    position: relative;
+    pointer-events: none;
+  }
+  .invitation strong,
+  .invitation .mail {
+    pointer-events: auto;
+  }
+  @media (max-width: 690px) {
+    .route {
+      left: -5%;
+      width: 105%;
+      top: 1%;
+    }
+    .post {
+      padding-top: 80px;
+      padding-bottom: 144px;
+    }
+    .hills {
+      height: 150px;
+    }
+    .footer-top {
+      width: 31px;
+      height: 31px;
+    }
   }
   .invitation {
     display: flex;
@@ -136,14 +264,9 @@ import Footprints from "./Footprints.astro";
     font-size: clamp(34px, 3.8vw, 54px);
     letter-spacing: -0.06em;
   }
-  .invitation p {
-    color: var(--sub);
-    font-size: 16px;
-    line-height: 1.8;
-    margin: 20px 0 26px;
-  }
   .invitation strong {
     display: inline-block;
+    margin-top: 22px;
     background: var(--ink);
     color: var(--bg);
     font-size: 15px;
@@ -155,7 +278,7 @@ import Footprints from "./Footprints.astro";
     color: white;
   }
   .mail {
-    width: 41%;
+    width: 36%;
     aspect-ratio: 1.57;
     background: #132fa9;
     border-radius: 7px;
@@ -164,7 +287,7 @@ import Footprints from "./Footprints.astro";
     isolation: isolate;
     rotate: 8deg;
     container-type: inline-size;
-    margin: 6% 4% 0 0;
+    margin: 8% 5% 0 0;
   }
   .mail:before {
     content: "";
@@ -256,10 +379,6 @@ import Footprints from "./Footprints.astro";
     .mail {
       width: min(66%, 280px);
       margin: 22% 0 0;
-    }
-    .invitation p {
-      font-size: 15px;
-      margin: 14px 0 20px;
     }
   }
 </style>

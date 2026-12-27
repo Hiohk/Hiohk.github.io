@@ -15,16 +15,6 @@
 .foot-trigger:hover {
   color: var(--blue);
 }
-.foot-count {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 4px;
-}
-.foot-count b {
-  color: inherit;
-  font: inherit;
-  font-variant-numeric: tabular-nums;
-}
 .foot-open {
   white-space: nowrap;
 }
@@ -271,19 +261,6 @@
   text-align: right;
   color: inherit;
   font-size: 14px;
-}
-.method {
-  font-size: 13px;
-  color: var(--sub);
-  margin-top: 14px;
-}
-.method summary {
-  cursor: pointer;
-  width: fit-content;
-}
-.method p {
-  margin-top: 9px;
-  line-height: 1.75;
 }
 .foot-message {
   padding: 44px 0;

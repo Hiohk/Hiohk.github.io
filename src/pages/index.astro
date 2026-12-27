@@ -1,5 +1,4 @@
 ---
-import HomeMusic from "../components/HomeMusic.astro";
 import FieldNotes from "../components/FieldNotes.astro";
 import ReadingShelf from "../components/ReadingShelf.astro";
 import HomePost from "../components/HomePost.astro";
@@ -31,7 +30,6 @@ const cta = ["全部作品", "文章目录", "进入相册", "前往留言簿", 
 ---
 
 <Base title="全栈开发与 AI">
-  <HomeMusic slot="tools" />
   <div class="opening" id="top">
     <section class="orbit hero">
       <div class="sky" aria-hidden="true">
@@ -221,3 +219,5 @@ const cta = ["全部作品", "文章目录", "进入相册", "前往留言簿", 
 </Base>
 <script src="../scene/home.ts"></script>
 <script src="../scene/scroll.js"></script>
+
+<script src="../scene/hills.ts"></script>

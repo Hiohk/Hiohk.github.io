@@ -92,28 +92,6 @@ if (!disabled) {
   document.addEventListener("visibilitychange", start);
   start();
 }
-const pageviews = document.querySelector<HTMLElement>("[data-pageviews]");
-if (pageviews) {
-  void (async () => {
-    await firstRequest;
-    const res = await fetch(statsEndpoint + "?range=all", {
-      signal: AbortSignal.timeout(6500),
-      referrerPolicy: "no-referrer",
-    });
-    if (!res.ok) throw Error();
-    const data = (await res.json()) as {
-      rows: { metric: string; total: number }[];
-    };
-    const total = data.rows.reduce(
-      (sum, row) => sum + (row.metric === "page" ? row.total : 0),
-      0,
-    );
-    pageviews.textContent = new Intl.NumberFormat("zh-CN").format(total);
-  })().catch(() => {
-    pageviews.textContent = "—";
-    pageviews.setAttribute("aria-label", "累计页面浏览暂不可用");
-  });
-}
 export function initialPageView() {
   return firstRequest;
 }

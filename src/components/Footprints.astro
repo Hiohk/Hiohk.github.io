@@ -5,15 +5,11 @@ import "../styles/footprints.css";
 
 <button
   class="foot-trigger"
-  aria-label="累计页面浏览，打开网站足迹"
+  aria-label="打开网站足迹"
   title="网站足迹"
   aria-haspopup="dialog"
   aria-controls="footprints"
 >
-  <span class="foot-count">
-    <b data-pageviews aria-live="polite">—</b>
-    <span>次浏览</span>
-  </span>
   <span class="foot-open">网站足迹 ↗</span>
 </button>
 <dialog id="footprints" aria-labelledby="foot-title">
@@ -118,21 +114,6 @@ import "../styles/footprints.css";
           ))}
         </ol>
       </section>
-      <details class="method">
-        <summary>统计说明</summary>
-        <p>
-          按北京时间汇总。访问以当前标签页为单位，打开新会话或间隔 30
-          分钟后再次浏览算一次访问。每次加载并显示页面记一次浏览，包含刷新。
-        </p>
-        <p>
-          作品浏览按打开详情计，履历需至少一半进入视野并停留 0.8
-          秒。同一标签页重复查看同一作品或履历，30 秒内去重。GitHub
-          统计点击主页链接的次数，连续点击间隔不足 1.5 秒不重复计算。
-        </p>
-        <p>
-          这些是行为次数，不代表独立访客人数。足迹只存每日汇总，拦截统计脚本或开启不跟踪会影响结果。
-        </p>
-      </details>
     </div>
   </div>
 </dialog>
