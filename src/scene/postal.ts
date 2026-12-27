@@ -203,7 +203,31 @@ const form = get<HTMLFormElement>("form"),
   receipt = get(".receipt");
 const feedback = get(".feedback"),
   count = get("#length");
+let verificationToken: string | undefined,
+  verificationExpiresAt = 0,
+  verificationPending: Promise<string> | undefined;
 const key = "postcard-draft";
+function requestVerification() {
+  if (!turnstileKey) throw Error("Turnstile is not configured");
+  if (verificationToken && Date.now() < verificationExpiresAt)
+    return Promise.resolve(verificationToken);
+  verificationToken = undefined;
+  if (!verificationPending) {
+    const pending = import("./verify")
+      .then(({ verifyPostcard }) => verifyPostcard(turnstileKey))
+      .then((token) => {
+        verificationToken = token;
+        verificationExpiresAt = Date.now() + 4 * 60 * 1000;
+        return token;
+      });
+    verificationPending = pending;
+    const clear = () => {
+      if (verificationPending === pending) verificationPending = undefined;
+    };
+    pending.then(clear, clear);
+  }
+  return verificationPending;
+}
 function draft() {
   return {
     name: name.value,
@@ -244,6 +268,20 @@ message.addEventListener("invalid", (event) => {
   message.focus();
 });
 update();
+if (turnstileKey) {
+  form.addEventListener("change", () => {
+    if (!form.checkValidity()) return;
+    requestVerification().then(
+      () => {
+        if (!submit.disabled) feedback.textContent = "安全验证已完成，可以寄出。";
+      },
+      () => {
+        if (!submit.disabled)
+          feedback.textContent = "安全验证未完成，点击寄出可重试。";
+      },
+    );
+  });
+}
 form.oninput = () => {
   update();
   feedback.textContent = "";
@@ -285,12 +323,13 @@ form.onsubmit = async (e) => {
     let token: string | undefined;
     if (turnstileKey) {
       try {
-        const { verifyPostcard } = await import("./verify");
-        token = await verifyPostcard(turnstileKey);
+        token = await requestVerification();
       } catch {
         feedback.textContent = "安全验证未完成，草稿已保留。请重新寄出。";
         return;
       }
+      verificationToken = undefined;
+      verificationExpiresAt = 0;
       submit.textContent = "寄送中…";
     }
     const res = await fetch(endpoint, {
