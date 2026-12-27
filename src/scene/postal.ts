@@ -19,7 +19,7 @@ let entries: Card[] = samples,
   more = false,
   cursor: string | number = 0,
   loading = false;
-const verification = window as Window & { turnstile?: { reset: () => void } };
+
 function draw() {
   cards.forEach((el, i) => {
     el.hidden = i >= entries.length;
@@ -203,15 +203,6 @@ const form = get<HTMLFormElement>("form"),
   receipt = get(".receipt");
 const feedback = get(".feedback"),
   count = get("#length");
-if (turnstileKey) {
-  const script = document.createElement("script");
-  script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js";
-  script.async = true;
-  script.onerror = () => {
-    feedback.textContent = "安全验证加载失败，请检查网络后刷新页面。";
-  };
-  document.head.append(script);
-}
 const key = "postcard-draft";
 function draft() {
   return {
@@ -286,16 +277,22 @@ form.onsubmit = async (e) => {
     ]);
     return;
   }
-  const token = new FormData(form).get("cf-turnstile-response");
-  if (turnstileKey && !token) {
-    feedback.textContent = "请先完成安全验证，再寄出明信片。";
-    return;
-  }
-  submit.textContent = "寄送中…";
+  submit.textContent = turnstileKey ? "验证中…" : "寄送中…";
   feedback.textContent = "";
   for (const input of form.querySelectorAll("button,input,textarea"))
     input.setAttribute("disabled", "");
   try {
+    let token: string | undefined;
+    if (turnstileKey) {
+      try {
+        const { verifyPostcard } = await import("./verify");
+        token = await verifyPostcard(turnstileKey);
+      } catch {
+        feedback.textContent = "安全验证未完成，草稿已保留。请重新寄出。";
+        return;
+      }
+      submit.textContent = "寄送中…";
+    }
     const res = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -361,7 +358,6 @@ form.onsubmit = async (e) => {
     submit.textContent = "寄出 ↗";
     for (const input of form.querySelectorAll("button,input,textarea"))
       input.removeAttribute("disabled");
-    if (turnstileKey) verification.turnstile?.reset();
   }
 };
 get(".receipt button").onclick = () => {

@@ -65,17 +65,7 @@ import "../styles/guestbook.css";
             </label>
           ))}
         </fieldset>
-        {turnstileKey && (
-          <div class="verification">
-            <div
-              class="cf-turnstile"
-              data-sitekey={turnstileKey}
-              data-action="postcard"
-              data-size="flexible"
-              data-language="zh-cn"
-            ></div>
-          </div>
-        )}
+        {turnstileKey && <div class="verification"></div>}
         <div class="send-row">
           <button type="submit" disabled={staticGuestbook}>
             {staticGuestbook ? "预览 ↗" : "寄出 ↗"}
@@ -139,7 +129,7 @@ import "../styles/guestbook.css";
 <script src="../scene/postal.ts"></script>
 <style>
   .verification {
-    margin: 0 0 16px;
-    min-height: 65px;
+    line-height: 0;
+    text-align: center;
   }
 </style>
