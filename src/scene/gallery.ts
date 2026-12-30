@@ -245,12 +245,12 @@ export async function gallery(
     // Map the orbit into the hero artwork, returning to the full viewport for previews.
     const fly = reduced ? 0 : Number(stage.dataset.fly || 0);
     position += fly * 1.35;
-    const cx = compact ? 0.5 : 0.704 - 0.012 * fly;
-    const cy = compact ? Math.max(0.67, 0.5 + 135 / height) : 0.52;
+    const cx = compact ? 0.5 : 0.69 - 0.012 * fly;
+    const cy = compact ? Math.max(0.645, 0.5 + 122 / height) : 0.51;
     const sx =
-      (compact ? Math.min(1, (height / width) * 0.48) : 0.635) *
+      (compact ? Math.min(0.96, (height / width) * 0.48) : 0.61) *
       (1 + fly * 0.38);
-    const sy = (compact ? 0.46 : 0.94) * (1 + fly * 0.4);
+    const sy = (compact ? 0.43 : 0.88) * (1 + fly * 0.4);
     const size = Math.min(
         width * (compact ? 0.748 : 0.488),
         height * (compact ? 0.54 : 0.805),
@@ -259,7 +259,7 @@ export async function gallery(
     stage.classList.toggle("handoff", active === 4 && focus === 1);
     const bodySize =
       size *
-      lerp((compact ? 0.65 : 0.74) * (1 - 0.78 * fly * fly), 1, focus) *
+      lerp((compact ? 0.69 : 0.77) * (1 - 0.78 * fly * fly), 1, focus) *
       (isPortrait ? 1 + focus * (compact ? -0.32 : 0.09) : 1 - 0.32 * focus);
     body.scale.set(bodySize, bodySize * 0.98, 1);
     body.material.opacity = isPortrait ? 1 : 1 - focus;

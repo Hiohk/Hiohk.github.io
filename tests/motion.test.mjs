@@ -43,6 +43,10 @@ test("the grab tracks without overshoot while the release rebounds and settles",
         false,
       );
       peak = Math.max(peak, Math.abs(position));
+      if (i === 35) {
+        assert(Math.abs(position - target) < 0.005);
+        assert(Math.abs(velocity) < 0.1);
+      }
     }
     assert(peak > 2.02 && peak < 2.06);
     assert(Math.abs(position - target) < 0.0001);

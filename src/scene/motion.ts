@@ -17,8 +17,8 @@ export function orbitStep(
       (velocity - rate * slope * dt) * decay,
     ];
   }
-  const friction = 7.8,
-    frequency = 7.6;
+  const friction = 9.2,
+    frequency = 8.5;
   const decay = Math.exp(-friction * dt),
     s = Math.sin(frequency * dt),
     c = Math.cos(frequency * dt);

@@ -56,7 +56,7 @@ function flip(dir: number) {
         { transform: "rotateY(" + -dir * 180 + "deg)" },
       ],
       {
-        duration: mobile.matches ? 480 : 760,
+        duration: mobile.matches ? 400 : 580,
         easing: "cubic-bezier(.36,.04,.17,1)",
         fill: "both",
       },

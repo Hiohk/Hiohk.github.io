@@ -20,6 +20,13 @@
   ::view-transition-new(root) {
     animation: arrive 0.42s 0.17s cubic-bezier(0.18, 0.79, 0.22, 1) both;
   }
+  html:not([data-reveal]):has(body:not(.work-site))::view-transition-old(root) {
+    animation-duration: 160ms;
+  }
+  html:not([data-reveal]):has(body:not(.work-site))::view-transition-new(root) {
+    animation-duration: 300ms;
+    animation-delay: 80ms;
+  }
   ::view-transition-old(project-media),
   ::view-transition-new(project-media) {
     height: 100%;
@@ -74,7 +81,7 @@
     animation: close-book 0.35s ease-in both;
   }
   ::view-transition-new(journal) {
-    animation: open-book 0.62s 0.09s cubic-bezier(0.19, 0.72, 0.19, 1) both;
+    animation: open-book 0.48s 0.06s cubic-bezier(0.19, 0.72, 0.19, 1) both;
   }
   @keyframes open-book {
     from {
@@ -100,7 +107,7 @@
     view-transition-class: note-title;
   }
   ::view-transition-new(.note-title):only-child {
-    animation: arrive 0.32s 0.3s both;
+    animation: arrive 0.28s 0.14s both;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

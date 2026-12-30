@@ -4,6 +4,7 @@ const nav = $("#dock"),
   handle = $(".handle"),
   menu = $("#menu");
 const entries = Array.from(nav.querySelectorAll("a"));
+const work = document.body.classList.contains("work-site");
 const at = Math.max(
   0,
   entries.findIndex((a) => a.hasAttribute("aria-current")),
@@ -29,7 +30,19 @@ function set(open, keyboard = false) {
   if (open && modal()) return;
   clearTimeout(timer);
   if (open === opened()) return;
-  if (open) restore = document.activeElement === handle ? handle : menu;
+  if (open) {
+    const origin = document.activeElement;
+    restore =
+      origin === handle ||
+      (!work &&
+        keyboard &&
+        origin instanceof HTMLElement &&
+        origin !== document.body)
+        ? origin
+        : menu;
+  } else if (!work) {
+    clearTimeout(press);
+  }
   nav.inert = !open;
   document.body.classList.toggle("open", open);
   for (const b of [menu, handle]) b.setAttribute("aria-expanded", String(open));
@@ -56,7 +69,7 @@ function amplify(x) {
   entries.forEach((a, i) => {
     const d = (center + i * width - x) / width;
     const weight = Math.exp(-d * d * 1.35);
-    a.style.setProperty("--s", 1 + 0.64 * weight);
+    a.style.setProperty("--s", 1 + (work ? 0.64 : 0.48) * weight);
     a.style.setProperty(
       "--x",
       Math.sign(d) *
@@ -70,7 +83,7 @@ function amplify(x) {
 }
 entries.forEach((a, i) => {
   a.style.setProperty("--distance", i - 2.5);
-  a.style.setProperty("--delay", Math.abs(i - 2.5) * 32 + "ms");
+  a.style.setProperty("--delay", Math.abs(i - 2.5) * (work ? 32 : 18) + "ms");
   a.onclick = (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
@@ -83,11 +96,11 @@ entries.forEach((a, i) => {
           { translate: "0 -13px" },
           { translate: "0 0" },
         ],
-        { duration: 265, easing: "ease-out" },
+        { duration: work ? 265 : 170, easing: "ease-out" },
       );
     press = setTimeout(
       () => {
-        set(false);
+        set(false, !work && !e.detail && location.href === a.href);
         if (location.href === a.href)
           scrollTo({
             top: 0,
@@ -95,17 +108,17 @@ entries.forEach((a, i) => {
           });
         else location.assign(a.href);
       },
-      reduced.matches ? 0 : 225,
+      reduced.matches ? 0 : work ? 225 : 145,
     );
   };
 });
 menu.onclick = (e) => {
   set(!opened(), !e.detail);
-  if (opened()) later(5000);
+  if (opened() && work) later(5000);
 };
 handle.onclick = (e) => {
   set(true, !e.detail);
-  later(5000);
+  if (work) later(5000);
 };
 nav.querySelector("button").onclick = (e) => {
   armed = false;
@@ -116,7 +129,7 @@ nav.onpointermove = (e) => {
 };
 nav.onpointerleave = () => {
   reset();
-  later(470);
+  if (work || hover.matches) later(470);
 };
 nav.onfocusout = () => later(470);
 nav.onpointerenter = () => clearTimeout(timer);
@@ -148,13 +161,27 @@ on(window, "keydown", (e) => {
     return;
   }
   if (!opened()) return;
-  if (["Escape", "ArrowLeft", "ArrowRight"].includes(e.key))
-    e.stopImmediatePropagation();
   if (e.key === "Escape") {
+    e.stopImmediatePropagation();
     armed = false;
     set(false, true);
+    return;
+  }
+  if (
+    !work &&
+    e.target instanceof Element &&
+    e.target.closest("input, textarea, select, [contenteditable]")
+  )
+    return;
+  if (!work && (e.key === "Home" || e.key === "End")) {
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    entries[e.key === "Home" ? 0 : entries.length - 1].focus({
+      preventScroll: true,
+    });
   }
   if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
+    e.stopImmediatePropagation();
     e.preventDefault();
     const i = entries.indexOf(document.activeElement);
     entries[

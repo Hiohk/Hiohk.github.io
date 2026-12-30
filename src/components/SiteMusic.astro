@@ -41,17 +41,25 @@
   const message = track.nextElementSibling!;
   track.volume = 0.16;
   button.hidden = false;
+  let notice: number;
+  const work = document.body.classList.contains("work-site");
+  if (!work) button.title = "播放背景音乐";
 
   function sync() {
     button.setAttribute("aria-pressed", String(!track.paused));
+    if (work) return;
+    button.title = track.paused ? "播放背景音乐" : "暂停背景音乐";
+    if (track.error) return;
+    clearTimeout(notice);
+    message.textContent = track.paused ? "音乐已暂停" : "正在播放背景音乐";
+    notice = window.setTimeout(() => (message.textContent = ""), 1500);
   }
 
-  track.addEventListener("play", sync);
+  track.addEventListener(work ? "play" : "playing", sync);
   track.addEventListener("pause", sync);
   button.addEventListener("click", async () => {
     if (!track.paused) {
       track.pause();
-      sync();
       return;
     }
     message.textContent = "";
@@ -61,7 +69,9 @@
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
       track.pause();
-      sync();
+      clearTimeout(notice);
+      button.setAttribute("aria-pressed", "false");
+      if (!work) button.title = "重试播放背景音乐";
       message.textContent = "音乐播放失败，请点击重试";
     }
   });

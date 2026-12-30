@@ -9,9 +9,7 @@
     #eeedf1
   );
   font:
-    500 clamp(14px, 1.2vw, 22px)/1.5 Arial,
-    "PingFang SC",
-    sans-serif;
+    500 clamp(14px, 1.2vw, 22px)/1.5 var(--ui-font);
 }
 .life-site header {
   gap: 3vw;

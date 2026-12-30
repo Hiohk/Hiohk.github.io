@@ -94,6 +94,13 @@ html[data-reveal]::view-transition-new(root) {
 html[data-reveal]::view-transition-new(root) {
   animation: light-wave 0.8s cubic-bezier(0.45, 0.02, 0.16, 1) both;
 }
+html[data-reveal]:has(body:not(.work-site))::view-transition-new(root) {
+  animation-duration: 480ms;
+}
+body:not(.work-site) #theme-toggle[aria-pressed="true"] {
+  color: var(--ui-accent);
+  background: var(--paper);
+}
 @keyframes light-wave {
   from {
     clip-path: circle(0px at var(--reveal-origin));

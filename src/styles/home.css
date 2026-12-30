@@ -28,17 +28,6 @@ footer a:first-child {
   align-items: center;
   min-height: 44px;
 }
-.home .launcher .handle,
-.home header .brand {
-  min-height: 44px;
-}
-.home header :is(#menu, #site-music, #theme-toggle) {
-  min-width: 44px;
-  min-height: 44px;
-}
-.home header :is(#site-music, #theme-toggle)::after {
-  inset: 0;
-}
 .primary {
   display: inline-block;
   color: white;
@@ -106,6 +95,7 @@ footer a:first-child {
   padding: 0 0.09em 0.08em 0;
 }
 .home {
+  --hero-edge: clamp(6vw, 50vw - 640px, 12vw);
   --mist: #f5f6f8;
   --ink: #10131b;
   --blue: #005cd5;
@@ -122,7 +112,21 @@ html[data-theme="night"] body.home {
   font-weight: 500;
 }
 .hello .primary {
-  background: #06e;
+  background: #1553d7;
+}
+.hello .primary:is(:hover, :focus-visible) {
+  background: #103fa9;
+  color: white;
+}
+.hello .actions a:not(.primary):is(:hover, :focus-visible),
+.home :is(.section-title, .heading) a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+.home :is(.section-title, .heading) > a {
+  gap: 0.35em;
+  font-weight: 600;
+  white-space: nowrap;
 }
 .sky {
   position: absolute;
@@ -253,17 +257,17 @@ html[data-theme="night"] body.home {
 }
 
 .hello {
-  margin-left: 7.5%;
-  margin-bottom: 3%;
+  margin-left: var(--hero-edge);
+  margin-bottom: 1.5%;
 }
 .hello h1,
 .hello h1 em {
   font:
-    650 clamp(42px, 4.55vw, 68px)/1.22 -apple-system,
+    650 clamp(42px, min(4.8vw, 9vh), 82px)/1.26 -apple-system,
     BlinkMacSystemFont,
     "PingFang SC",
     sans-serif;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.035em;
 }
 .hello h1 em {
   padding: 0;
@@ -274,8 +278,8 @@ html[data-theme="night"] body.home {
 }
 .hello p {
   font-size: clamp(16px, 1.25vw, 18px);
-  line-height: 1.85;
-  margin: 1.45em 0 1.85em;
+  line-height: 1.75;
+  margin: 1.45em 0 1.6em;
 }
 .hello h1 em:after {
   content: "";
@@ -305,8 +309,8 @@ html[data-theme="night"] body.home {
   }
   .hello h1,
   .hello h1 em {
-    font-size: clamp(34px, 9vw, 44px);
-    line-height: 1.18;
+    font-size: clamp(32px, min(9.8vw, 5svh), 46px);
+    line-height: 1.24;
   }
   .hello p {
     font-size: 15px;
@@ -352,14 +356,19 @@ body.home .opening {
 .home .hero .scroll {
   z-index: 2;
 }
+@media (min-width: 801px) {
+  .home .hero .scroll {
+    left: var(--hero-edge);
+  }
+}
 .home :is(.actions, footer) {
   display: flex;
   align-items: center;
   gap: 24px;
 }
 .home :is(h2, h3) {
-  line-height: 1.13;
-  letter-spacing: -0.045em;
+  line-height: 1.24;
+  letter-spacing: -0.03em;
   margin: 0;
   font-weight: 700;
 }
@@ -392,7 +401,7 @@ body.home .opening {
 @media (max-width: 800px) {
   .home .hello {
     position: absolute;
-    top: max(72px, 11svh);
+    top: clamp(70px, 10svh, 112px);
     left: 0;
     width: 100%;
   }
@@ -423,28 +432,25 @@ body.home .opening {
   margin-inline: auto;
 }
 .home main {
-  padding: clamp(68px, 9vw, 146px) 0 0;
+  --chapter-gap: clamp(56px, min(8vw, 12svh), 116px);
+  padding: var(--chapter-gap) 0 0;
 }
 .home main > section ~ section {
-  margin-top: clamp(76px, 8.4vw, 120px);
+  margin-top: var(--chapter-gap);
 }
 #books {
   scroll-margin-top: 8vh;
 }
 .section-title {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: clamp(22px, 2.3vw, 32px);
+  margin-bottom: clamp(14px, 1.6vw, 24px);
 }
 .section-title a {
   color: var(--blue);
   font-size: 16px;
-}
-.section-title a:hover {
-  text-decoration: underline;
-  text-underline-offset: 5px;
 }
 .home footer {
   padding: 26px 0 70px;
