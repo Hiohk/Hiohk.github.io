@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import { prints } from "../data/life";
-import { profile, skills } from "../data/profile";
+import { profile, skills, techStack } from "../data/profile";
 import "../styles/life.css";
 import "../styles/about.css";
 ---
@@ -96,7 +96,6 @@ import "../styles/about.css";
       <section class="cv-row" id="resume">
         <div class="row-title">
           <h2>工作经历</h2>
-          {profile.demo && <small>示例履历</small>}
           <div class="print-row">
             {profile.resume ? (
               <a href={profile.resume} download>
@@ -109,7 +108,7 @@ import "../styles/about.css";
         </div>
         <div class="timeline">
           {profile.roles.map((role) => (
-            <details>
+            <details open>
               <summary>
                 <span>{role.period}</span>
                 <b>{role.title}</b>
@@ -122,6 +121,17 @@ import "../styles/about.css";
             </details>
           ))}
         </div>
+      </section>
+      <section class="cv-row" id="tech-stack">
+        <h2>技术栈</h2>
+        <dl class="tech-stack">
+          {techStack.map(([category, tools]) => (
+            <div>
+              <dt>{category}</dt>
+              <dd>{tools}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
       <section class="cv-row skills">
         <h2>技术实践</h2>
@@ -142,6 +152,22 @@ import "../styles/about.css";
               <a href={url}>{title} ↗</a>
             </div>
           ))}
+        </div>
+      </section>
+      <section class="cv-row personal-project">
+        <h2>个人项目</h2>
+        <div>
+          <h3>中文对话意图识别模型微调与服务化实践</h3>
+          <p>基于开源决策模型 Laya 微调中文多类别意图识别模型。独立测试集准确率 <strong>96.6%</strong>，宏平均 F1 <strong>95.5%</strong>。</p>
+          <details>
+            <summary>训练、服务与部署细节</summary>
+            <ul>
+              <li><b>数据与微调：</b>用 Python 清洗原始对话，统一类别标签并分层切分数据，用官方训练工具微调，在独立测试集上评估。</li>
+              <li><b>推理服务：</b>用 laya-serve 封装 HTTP 接口，支持 Bearer Token 鉴权、单条与批量推理、健康检查和模型路由配置。客户端可直接提交 JSON。</li>
+              <li><b>离线部署：</b>用 Docker 与 Docker Compose 实现离线部署，编写一键脚本完成镜像构建与导入、断网自检、启停、日志查看和健康检查。解决跨平台镜像架构、NVIDIA 驱动与 CUDA 版本不匹配及离线镜像分片传输校验问题。</li>
+              <li><b>自动化评估：</b>编写脚本读取 JSONL 或 CSV 测试集，批量调用接口，输出准确率、各类别指标、混淆矩阵和错例明细，核对线上接口结果与训练报告的一致性。</li>
+            </ul>
+          </details>
         </div>
       </section>
       {profile.education.length > 0 && (

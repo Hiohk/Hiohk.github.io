@@ -38,7 +38,7 @@ const schema = article
       inLanguage: "zh-CN",
       keywords: article.tags.split(" / "),
     }
-  : path === "/" || (path === "/about/" && !profile.demo)
+  : path === "/" || (path === "/about/" && profile.reviewed)
     ? person
     : null;
 ---

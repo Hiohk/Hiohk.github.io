@@ -15,13 +15,14 @@ if (mode === "rehearsal" && process.env.GITHUB_ACTIONS) {
 }
 if (
   released &&
-  (profile.demo ||
+  (!profile.reviewed ||
+    !profile.roles.length ||
     profile.roles.some((role) =>
       Object.values(role).some((value) => !value.trim()),
     ))
 ) {
   throw new Error(
-    "正式发布已阻止：请先在 profile.ts 填写本人确认的 verifiedRoles。",
+    "正式发布已阻止：请先补全工作经历并由本人确认公开资料，再将 profile.reviewed 设为 true。",
   );
 }
 export const indexing = released || mode === "rehearsal";
@@ -40,9 +41,7 @@ export const summaries = new Map([
   ["/guestbook/", "在留言簿翻阅公开明信片，或写一张明信片给 Hakliu。"],
   [
     "/about/",
-    profile.demo
-      ? "了解 Hakliu 的技术实践。此页工作经历仅为排版示例。"
-      : "了解 Hakliu 的工作经历、技术实践和联系方式。",
+    "了解 Hakliu 的前端开发经历、Java 后端实践和中文对话意图识别个人项目。",
   ],
   ...projects.map(
     (p) => [`/work/${p.slug}/`, `${p.name}：${p.sections[0][1]}`] as const,
@@ -53,7 +52,7 @@ export const summaries = new Map([
 ]);
 
 export function canIndex(path: string) {
-  return indexing && !(path === "/about/" && profile.demo);
+  return indexing && (path !== "/about/" || profile.reviewed);
 }
 
 export async function sitemapEntries() {
