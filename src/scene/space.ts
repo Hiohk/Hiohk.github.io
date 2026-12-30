@@ -13,7 +13,10 @@ export function createGallery(
   open: () => void,
 ) {
   const cards = Array.from(root.querySelectorAll("button"));
-  const count = cards.length;
+  const size = document.querySelector<HTMLInputElement>(".gallery-size input")!;
+  size.oninput = paint;
+  let order = cards.map((_, i) => i);
+  let count = cards.length;
   let surface: Surface, loading: Promise<void> | undefined;
   function prepare() {
     return (loading ??= import("./photo-surface")
@@ -30,7 +33,7 @@ export function createGallery(
   });
   const copies = cards.map((card) => card.querySelector("canvas"));
   function snapshot() {
-    if (!root.hidden) surface?.snapshot(current, cards[current]);
+    if (!root.hidden) surface?.snapshot(order[current], cards[order[current]]);
   }
   const matchWide = matchMedia("(min-width:761px) and (aspect-ratio > 1/1)");
   const reduced = matchMedia("(prefers-reduced-motion:reduce)");
@@ -61,16 +64,18 @@ export function createGallery(
     if (current !== nearest) {
       const dir = Math.sign(distance(nearest - current));
       current = nearest;
-      select(current, dir);
+      select(order[current], dir);
     }
     surface?.begin(
       Math.ceil(Math.min(w * (matchWide.matches ? 0.53 : 1), h * 1.06)),
       h,
     );
     const bend = reduced.matches ? 0 : Math.tanh(velocity * 0.21);
-    cards.forEach((card, i) => {
-      const center = distance(i - position) * stride;
-      const active = i === current;
+    const zoom = size.valueAsNumber / 100;
+    order.forEach((i, slot) => {
+      const card = cards[i];
+      const center = distance(slot - position) * stride;
+      const active = slot === current;
       card.tabIndex = active ? 0 : -1;
       if (active) card.setAttribute("aria-current", "true");
       else card.removeAttribute("aria-current");
@@ -84,11 +89,11 @@ export function createGallery(
         ? image.naturalWidth / image.naturalHeight
         : 1.16;
       const width = Math.min(
-        w * (matchWide.matches ? 0.425 : 0.86),
-        h * 0.57 * Math.min(aspect, 1.52),
+        w * (matchWide.matches ? 0.425 : 0.86) * zoom,
+        h * 0.57 * zoom * Math.min(aspect, 1.52),
       );
       const height = Math.min(
-        0.57,
+        0.57 * zoom,
         width / h / Math.min(aspect, matchWide.matches ? 1.34 : 1.12),
       );
       const start = center - height / 2,
@@ -162,18 +167,27 @@ export function createGallery(
       raf = requestAnimationFrame(tick);
     }
   }
-  function reset(i: number) {
+  function reset(i: number, subset = order) {
     clearWheel();
     cancelAnimationFrame(raf);
     raf = 0;
     drag = null;
     velocity = 0;
-    current = target = position = i;
+    if (subset !== order) {
+      order = subset;
+      count = order.length;
+      cards.forEach((card) => {
+        card.hidden = true;
+        card.tabIndex = -1;
+        card.removeAttribute("aria-current");
+      });
+    }
+    current = target = position = order.indexOf(i);
     resize();
   }
   function go(i: number) {
     clearWheel();
-    glide(position + distance(i - position));
+    glide(position + distance(order.indexOf(i) - position));
   }
   function step(dir: number) {
     clearWheel();
@@ -188,7 +202,14 @@ export function createGallery(
         e.defaultPrevented
       )
         return;
-      if (e.ctrlKey || !e.deltaY || drag) return;
+      if (
+        e.ctrlKey ||
+        !e.deltaY ||
+        drag ||
+        count < 2 ||
+        e.target instanceof HTMLSelectElement
+      )
+        return;
       e.preventDefault();
       const delta =
         e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? h : 1);
@@ -231,7 +252,7 @@ export function createGallery(
   }
   root.onpointermove = (e) => {
     if (drag?.pointerId !== e.pointerId) return;
-    if (!moved && Math.abs(e.clientY - origin) < 6) return;
+    if (count < 2 || (!moved && Math.abs(e.clientY - origin) < 6)) return;
     moved = true;
     const change = (drag.clientY - e.clientY) / (h * 0.49);
     speed =
@@ -254,7 +275,7 @@ export function createGallery(
     (card, i) =>
       (card.onclick = (e) => {
         if (moved && e.detail) return;
-        if (current !== i) return go(i);
+        if (order[current] !== i) return go(i);
         reset(i);
         open();
       }),

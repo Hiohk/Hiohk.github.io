@@ -1,6 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
-import { moments } from "../../data/life";
+import { moments, photoGroups } from "../../data/life";
 import "../../styles/life.css";
 export function getStaticPaths() {
   return moments.map((m, index) => ({
@@ -58,7 +58,7 @@ const months = [...new Set(moments.map((m) => m.date.slice(0, 7)))];
     </section>
     <button class="exposure" aria-label="放大查看">
       {item.src ? (
-        <img src={item.src} alt={item.alt} fetchpriority="high" />
+        <img src={item.preview} alt={item.alt} fetchpriority="high" />
       ) : (
         <span class="memo">{item.alt}</span>
       )}
@@ -76,6 +76,32 @@ const months = [...new Set(moments.map((m) => m.date.slice(0, 7)))];
       </label>
       <span class="place">{item.place}</span>
       <strong>{item.title}</strong>
+      <div class="photo-tools">
+        <select id="album-filter" aria-label="按年份、地点或主题浏览">
+          <option value="">全部照片</option>
+          {photoGroups.map(({ key, label, values }) => (
+            <optgroup label={label}>
+              {[...new Set(values)].map((value) => (
+                <option value={`${key}:${value}`}>{value}</option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+        <button id="photo-info" aria-haspopup="dialog">
+          照片信息
+        </button>
+        <label class="gallery-size">
+          缩放
+          <input
+            type="range"
+            min="75"
+            max="115"
+            step="5"
+            value="100"
+            aria-label="空间照片大小"
+          />
+        </label>
+      </div>
       <div class="switcher">
         <output aria-live="polite"></output>
         {[-1, 1].map((dir) => (
@@ -105,6 +131,15 @@ const months = [...new Set(moments.map((m) => m.date.slice(0, 7)))];
       ))}
     </div>
   </main>
+  <dialog class="photo-info" aria-labelledby="photo-title">
+    <form method="dialog">
+      <button autofocus>关闭</button>
+    </form>
+    <h2 id="photo-title"></h2>
+    <p class="photo-meta"></p>
+    <p class="photo-story"></p>
+    <p class="photo-camera"></p>
+  </dialog>
   <dialog class="viewer" aria-label="放大查看">
     <div class="light"></div>
     <div class="tools">

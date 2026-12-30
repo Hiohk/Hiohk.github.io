@@ -1,4 +1,18 @@
-export const books = [
+interface Book {
+  id: string;
+  coverSource: string;
+  title: string;
+  author: string;
+  topic: string;
+  question: string;
+  note: string;
+  prompt: string;
+  status?: "在读" | "已读" | "想读";
+  progress?: number;
+  review?: string;
+  articles?: string[];
+}
+export const books: Book[] = [
   {
     id: "vue",
     coverSource:
@@ -6,6 +20,7 @@ export const books = [
     title: "Vue.js设计与实现",
     author: "霍春阳",
     topic: "前端开发",
+    articles: ["static"],
     question: "改了一个值，页面是怎么跟着变的？",
     note: "写过 Vue 的人都熟悉这件事。把响应系统、渲染器和编译器拆开看，才知道框架怎样找到需要更新的部分，又怎样避免多做一次工作。适合边读边敲代码。",
     prompt: "从一个计数器开始，只写出追踪依赖和触发更新的最小实现。",

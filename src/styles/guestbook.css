@@ -116,18 +116,29 @@
   border: 0;
   display: flex;
   align-items: center;
-  gap: 1em;
+  gap: clamp(6px, 1vw, 14px);
+  flex-wrap: wrap;
 }
 .writing-desk legend {
   float: left;
   line-height: 3em;
-  margin-right: 1.5em;
+  margin-right: 0.4em;
   font-weight: 600;
 }
 .writing-desk fieldset label {
   position: relative;
   cursor: pointer;
-  padding: 4px;
+  display: grid;
+  justify-items: center;
+  min-width: 44px;
+  gap: 3px;
+  padding: 5px;
+}
+.writing-desk fieldset label small {
+  margin: 0;
+}
+.writing-desk fieldset label:has(:checked) small {
+  color: var(--ui-accent);
 }
 .writing-desk fieldset img {
   width: 2.15em;
@@ -152,8 +163,29 @@
 }
 .send-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 1em;
+}
+.send-row #preview-card,
+.offline #retry-mail {
+  min-height: 44px;
+  min-width: 44px;
+  background: none;
+  color: var(--ui-accent);
+  padding: 0;
+  font: 500 14px var(--ui-font);
+  cursor: pointer;
+}
+.send-row #preview-card:hover,
+#retry-mail:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  transform: none;
+}
+.send-row button,
+.receipt button {
+  min-height: 44px;
 }
 .send-row button,
 .receipt button {
@@ -322,13 +354,15 @@
 .browse a {
   display: none;
 }
-.offline {
+.mail-state {
   position: absolute;
   right: 5vw;
-  top: calc(100% + 8px);
+  top: 100%;
+  color: var(--sub);
+  font-size: 14px;
 }
-.inbox:has(.offline:not([hidden])) {
-  margin-bottom: 44px;
+.inbox:has(.offline:not([hidden]), .inbox-status:not(:empty)) {
+  margin-bottom: 56px;
 }
 .offline a {
   color: var(--blue);
@@ -454,7 +488,7 @@ html:has(.read-mail[open]) {
     font-weight: bold;
     margin-left: auto;
   }
-  .offline {
+  .mail-state {
     right: 0;
     top: 100%;
   }
@@ -502,6 +536,34 @@ html:has(.read-mail[open]) {
 
 .read-mail.previewing .browse {
   display: none;
+}
+.preview-note {
+  display: none;
+  margin-top: 14px;
+  text-align: center;
+  color: white;
+  font: 14px/1.6 var(--ui-font);
+}
+.previewing .preview-note {
+  display: block;
+}
+.life-site:has(.postal) .mail-card[data-stamp="1"] {
+  background: linear-gradient(128deg, #f1d8d5, #fff5ee 55%, #efd5cd);
+}
+.life-site:has(.postal) .mail-card[data-stamp="2"] {
+  background: linear-gradient(128deg, #d1e4e7, #f4f8f2 55%, #d2e0df);
+}
+.postal .mail-card[data-stamp="1"] .postmark,
+.read-mail .mail-card[data-stamp="1"] .postmark {
+  color: #88384ac9;
+}
+.postal .mail-card[data-stamp="2"] .postmark,
+.read-mail .mail-card[data-stamp="2"] .postmark {
+  color: #184f64cc;
+}
+.life-site:has(.postal) .stamp {
+  outline: 0.5cqw dotted #ac9d8b;
+  outline-offset: -0.5cqw;
 }
 
 body .postal {

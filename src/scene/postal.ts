@@ -25,8 +25,10 @@ function draw() {
     el.hidden = i >= entries.length;
     if (!el.hidden) fill(el, entries[(index + i) % entries.length]);
   });
-  fill(full, entries[index]);
-  full.scrollTop = 0;
+  if (!reader.classList.contains("previewing")) {
+    fill(full, entries[index]);
+    full.scrollTop = 0;
+  }
   get(".source").textContent = entries === samples ? "示例" : "来信";
   const pad = (n: number) => String(n).padStart(2, "0");
   document
@@ -43,6 +45,9 @@ function draw() {
 async function load() {
   if (loading) return;
   loading = true;
+  const status = get(".inbox-status");
+  get(".offline").hidden = true;
+  status.textContent = "正在加载来信…";
   try {
     let page = await readPage(cursor);
     // Skip pages containing only unrelated or malformed Issues.
@@ -68,14 +73,21 @@ async function load() {
       }
     }
     draw();
-    get(".offline").hidden = true;
+    status.textContent =
+      entries !== samples
+        ? ""
+        : staticGuestbook
+          ? "当前展示示例明信片，仅支持本机预览。"
+          : "暂时没有公开来信，先看看示例明信片。";
   } catch {
+    status.textContent = "";
     get(".offline").hidden = false;
   } finally {
     loading = false;
   }
 }
 draw();
+get("#retry-mail").onclick = load;
 load();
 function effect(
   el: HTMLElement,
@@ -273,7 +285,8 @@ if (turnstileKey) {
     if (!form.checkValidity()) return;
     requestVerification().then(
       () => {
-        if (!submit.disabled) feedback.textContent = "安全验证已完成，可以寄出。";
+        if (!submit.disabled)
+          feedback.textContent = "安全验证已完成，可以寄出。";
       },
       () => {
         if (!submit.disabled)
@@ -289,7 +302,24 @@ form.oninput = () => {
     sessionStorage.setItem(key, JSON.stringify(draft()));
   } catch {}
 };
+function preview() {
+  if (!form.reportValidity()) return;
+  const data = draft();
+  fill(full, {
+    ...data,
+    name: data.name.trim() || "匿名",
+    date: new Date().toISOString().slice(2, 10).replaceAll("-", "."),
+  });
+  reader.classList.add("previewing");
+  reader.showModal();
+  full.scrollTop = 0;
+  effect(full, [
+    { transform: "translateY(15%) rotate(-9deg)", opacity: 0 },
+    { transform: "none", opacity: 1 },
+  ]);
+}
 if (staticGuestbook) submit.disabled = false;
+else get("#preview-card").onclick = preview;
 reader.onclose = () => {
   if (reader.classList.contains("previewing")) {
     reader.classList.remove("previewing");
@@ -299,22 +329,8 @@ reader.onclose = () => {
 form.onsubmit = async (e) => {
   e.preventDefault();
   if (submit.disabled) return;
+  if (staticGuestbook) return preview();
   const data = draft();
-  if (staticGuestbook) {
-    fill(full, {
-      ...data,
-      name: data.name.trim() || "匿名",
-      date: new Date().toISOString().slice(2, 10).replaceAll("-", "."),
-    });
-    reader.classList.add("previewing");
-    reader.showModal();
-    full.scrollTop = 0;
-    effect(full, [
-      { transform: "translateY(15%) rotate(-9deg)", opacity: 0 },
-      { transform: "none", opacity: 1 },
-    ]);
-    return;
-  }
   submit.textContent = turnstileKey ? "验证中…" : "寄送中…";
   feedback.textContent = "";
   for (const input of form.querySelectorAll("button,input,textarea"))
@@ -391,8 +407,8 @@ form.onsubmit = async (e) => {
     receipt.hidden = false;
     receipt.focus();
   } catch {
-    feedback.textContent = "未能确认寄送，草稿已保留。请稍后再试。";
-    get(".offline").hidden = false;
+    feedback.textContent =
+      "暂时无法确认是否寄出。请保留草稿，稍后再查看，避免重复寄送。";
   } finally {
     submit.textContent = "寄出 ↗";
     for (const input of form.querySelectorAll("button,input,textarea"))

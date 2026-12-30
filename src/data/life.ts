@@ -1,7 +1,19 @@
 // Newest first. Keep the overview lightweight and reserve full-size images for the viewer.
-export const moments = [
+interface Photo {
+  id: string;
+  image: number;
+  date: string;
+  place: string;
+  title: string;
+  alt: string;
+  theme: string;
+  story?: string;
+  camera?: string;
+}
+const photos: Photo[] = [
   {
     id: "winter",
+    theme: "建筑",
     image: 5994,
     date: "2026-12-13",
     place: "剧场外",
@@ -10,6 +22,7 @@ export const moments = [
   },
   {
     id: "curtain",
+    theme: "舞台",
     image: 5975,
     date: "2026-12-13",
     place: "剧场内",
@@ -18,6 +31,7 @@ export const moments = [
   },
   {
     id: "meetup",
+    theme: "现场",
     image: 5927,
     date: "2026-12-05",
     place: "技术分享会",
@@ -26,6 +40,7 @@ export const moments = [
   },
   {
     id: "hall",
+    theme: "建筑",
     image: 5889,
     date: "2026-11-28",
     place: "会客厅",
@@ -34,6 +49,7 @@ export const moments = [
   },
   {
     id: "ginkgo",
+    theme: "自然",
     image: 5770,
     date: "2026-11-13",
     place: "树下",
@@ -42,6 +58,7 @@ export const moments = [
   },
   {
     id: "lights",
+    theme: "现场",
     image: 5664,
     date: "2026-11-12",
     place: "大会现场",
@@ -50,6 +67,7 @@ export const moments = [
   },
   {
     id: "bench",
+    theme: "自然",
     image: 5497,
     date: "2026-10-11",
     place: "公园",
@@ -58,6 +76,7 @@ export const moments = [
   },
   {
     id: "reading",
+    theme: "建筑",
     image: 5487,
     date: "2026-10-06",
     place: "窗边",
@@ -66,6 +85,7 @@ export const moments = [
   },
   {
     id: "square",
+    theme: "街景",
     image: 5375,
     date: "2026-10-01",
     place: "广场",
@@ -74,6 +94,7 @@ export const moments = [
   },
   {
     id: "toy",
+    theme: "静物",
     image: 5234,
     date: "2026-09-13",
     place: "桌边",
@@ -82,19 +103,26 @@ export const moments = [
   },
   {
     id: "lawn",
+    theme: "自然",
     image: 4705,
     date: "2026-06-07",
     place: "草坪",
     title: "夏日快落幕时",
     alt: "傍晚的阳光落在户外展览的草坪和树梢上",
   },
-].map((m, i) => ({
+];
+export const moments = photos.map((m, i) => ({
   ...m,
   portrait: [5770, 5497, 5487, 5375, 5234].includes(m.image),
   src: "/images/life/" + m.image + ".webp",
   preview: "/images/life/" + m.image + "-preview.webp",
   href: i ? "/life/" + m.id + "/" : "/life/",
 }));
+export const photoGroups = [
+  { key: "year", label: "年份", values: photos.map((m) => m.date.slice(0, 4)) },
+  { key: "place", label: "地点", values: photos.map((m) => m.place) },
+  { key: "theme", label: "主题", values: photos.map((m) => m.theme) },
+];
 export const prints = moments.filter((m) =>
   ["ginkgo", "bench", "reading"].includes(m.id),
 );

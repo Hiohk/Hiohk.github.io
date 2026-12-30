@@ -1,5 +1,5 @@
 import { createGallery } from "./space";
-import { moments } from "../data/life";
+import { moments, photoGroups } from "../data/life";
 const get = <T extends HTMLElement = HTMLElement>(selector: string) =>
   document.querySelector<T>(selector)!;
 const album = get(".album"),
@@ -16,11 +16,22 @@ const modes = document.querySelectorAll<HTMLButtonElement>(
   ".album-controls button",
 );
 let spatial = false;
-const href = (i: number) => moments[i].href + (spatial ? "?mode=gallery" : "");
+const filter = get<HTMLSelectElement>("#album-filter");
+const info = get<HTMLDialogElement>(".photo-info");
+const params = new URLSearchParams(location.search);
+const all = moments.map((_, i) => i);
+let order = all;
+function href(i: number) {
+  const query = new URLSearchParams();
+  if (spatial) query.set("mode", "gallery");
+  if (filter.value) query.set("filter", filter.value);
+  return moments[i].href + (query.size ? "?" + query : "");
+}
 let scale = 1,
   x = 0,
   y = 0;
-const wrap = (i: number) => (i + moments.length) % moments.length;
+const adjacent = (step: number) =>
+  order[(order.indexOf(index) + step + order.length) % order.length];
 const pad = (n: number) => String(n).padStart(2, "0");
 const hasModifier = (e: MouseEvent) =>
   e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
@@ -59,12 +70,23 @@ function setScale(value: number, cx = 0, cy = 0) {
   scale = next;
   transform();
 }
+function upgrade(node: HTMLImageElement, src: string) {
+  const full = new Image();
+  full.onload = () => {
+    if (!node.isConnected) return;
+    node.src = src;
+    if (node.parentElement === light) transform();
+  };
+  full.onerror = () => console.warn("原图加载失败，保留预览图", src);
+  full.src = src;
+}
 function render(target: HTMLElement, dir: number) {
   const m = moments[index];
   const node = m.src ? new Image() : document.createElement("span");
   if (node instanceof HTMLImageElement) {
-    node.src = m.src;
+    node.src = m.preview;
     node.alt = m.alt;
+    if (target === light || (!spatial && !viewer.open)) upgrade(node, m.src);
     if (target === light) node.onload = transform;
   } else {
     node.className = "memo";
@@ -82,7 +104,7 @@ function render(target: HTMLElement, dir: number) {
     );
 }
 function show(next: number, dir = 0) {
-  index = wrap(next);
+  index = next;
   const m = moments[index];
   if (dir) {
     if (document.activeElement === month) month.blur();
@@ -100,12 +122,17 @@ function show(next: number, dir = 0) {
   month.value = m.date.slice(0, 7);
   get(".place").textContent = m.place;
   get(".legend strong").textContent = m.title;
+  get("#photo-title").textContent = m.title;
+  get(".photo-meta").textContent = [m.date, m.place, m.theme].join(" · ");
+  get(".photo-story").textContent = m.story || m.alt;
+  get(".photo-camera").hidden = !m.camera;
+  get(".photo-camera").textContent = m.camera ?? "";
   get(".viewer-caption span").textContent = m.title + "　" + m.place;
   zoom.hidden = !m.src;
-  for (const el of document.querySelectorAll("output"))
-    el.textContent = pad(index + 1) + " / " + pad(moments.length);
+  for (const el of document.querySelectorAll(".switcher output"))
+    el.textContent = pad(order.indexOf(index) + 1) + " / " + pad(order.length);
   for (const a of document.querySelectorAll<HTMLAnchorElement>("a[data-step]"))
-    a.href = href(wrap(index + Number(a.dataset.step)));
+    a.href = href(adjacent(Number(a.dataset.step)));
   thumbs.forEach((a, i) =>
     i === index
       ? a.setAttribute("aria-current", "true")
@@ -139,8 +166,42 @@ function mode(value: boolean) {
   );
   gallery.reset(index);
   show(index);
+  if (
+    !value &&
+    stage.querySelector("img")?.getAttribute("src") === moments[index].preview
+  )
+    upgrade(get<HTMLImageElement>(".exposure img"), moments[index].src);
 }
-mode(new URLSearchParams(location.search).get("mode") === "gallery");
+function applyFilter() {
+  const group = photoGroups.find(({ key }) =>
+    filter.value.startsWith(key + ":"),
+  );
+  order = group
+    ? all.filter((i) => `${group.key}:${group.values[i]}` === filter.value)
+    : all;
+  thumbs.forEach((a, i) => {
+    a.hidden = !order.includes(i);
+    a.href = href(i);
+  });
+  for (const option of month.options)
+    option.disabled = !order.some((i) =>
+      moments[i].date.startsWith(option.value),
+    );
+  for (const control of document.querySelectorAll<HTMLElement>("[data-step]"))
+    control.hidden = order.length === 1;
+  const next = order.includes(index) ? index : order[0];
+  gallery.reset(next, order);
+  show(next, Math.sign(next - index));
+  if (filter.value || new URLSearchParams(location.search).has("filter"))
+    history.replaceState(history.state, "", href(index));
+}
+filter.value = params.get("filter") ?? "";
+if (filter.selectedIndex < 0) filter.selectedIndex = 0;
+spatial = params.get("mode") === "gallery";
+applyFilter();
+mode(spatial);
+filter.onchange = applyFilter;
+get("#photo-info").onclick = () => info.showModal();
 if (spatial) void gallery.prepare();
 modes.forEach(
   (b) =>
@@ -164,8 +225,9 @@ modes.forEach(
     }),
 );
 function advance(dir: number) {
+  if (order.length < 2) return;
   if (spatial && !viewer.open) gallery.step(dir);
-  else show(index + dir, dir);
+  else show(adjacent(dir), dir);
 }
 thumbs.forEach(
   (a, i) =>
@@ -176,7 +238,8 @@ thumbs.forEach(
     }),
 );
 month.onchange = () => {
-  const i = moments.findIndex((m) => m.date.startsWith(month.value));
+  const i = order.find((n) => moments[n].date.startsWith(month.value));
+  if (i === undefined) return;
   if (spatial) {
     month.blur();
     gallery.go(i);
@@ -190,7 +253,15 @@ for (const el of document.querySelectorAll<HTMLElement>("[data-step]"))
     advance(dir);
   };
 document.addEventListener("keydown", (e) => {
-  if (e.altKey || e.ctrlKey || e.metaKey || e.target === month) return;
+  if (
+    e.altKey ||
+    e.ctrlKey ||
+    e.metaKey ||
+    info.open ||
+    e.target instanceof HTMLSelectElement ||
+    e.target instanceof HTMLInputElement
+  )
+    return;
   const dir =
     e.key === "ArrowLeft" || (spatial && e.key === "ArrowUp")
       ? -1
@@ -234,6 +305,13 @@ function close() {
   );
   const done = () => {
     viewer.close();
+    if (
+      !spatial &&
+      stage.querySelector("img")?.getAttribute("src") === moments[index].preview
+    )
+      upgrade(get<HTMLImageElement>(".exposure img"), moments[index].src);
+    scale = 1;
+    x = y = 0;
     if (spatial) gallery.cards[index].focus({ preventScroll: true });
     closing = false;
     light.replaceChildren();
@@ -364,7 +442,7 @@ for (const surface of [stage, light]) {
       dy = e.clientY - startY;
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
       swallowed = true;
-      show(index - Math.sign(dx), -Math.sign(dx));
+      advance(-Math.sign(dx));
     } else if (surface === light && dy > 80 && dy > Math.abs(dx)) {
       swallowed = true;
       close();

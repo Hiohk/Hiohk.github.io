@@ -2,6 +2,21 @@
 import Base from "../layouts/Base.astro";
 import BookCover from "../components/BookCover.astro";
 import { books } from "../data/books";
+import { getNotes } from "../data/notes";
+const notes = await getNotes();
+const topics = [...new Set(books.map((book) => book.topic))];
+const statuses = [
+  ...new Set(books.flatMap((book) => (book.status ? [book.status] : []))),
+];
+for (const book of books) {
+  if (
+    book.progress !== undefined &&
+    (!Number.isFinite(book.progress) ||
+      book.progress < 0 ||
+      book.progress > 100)
+  )
+    throw new Error(`${book.title} 的阅读进度应在 0–100 之间`);
+}
 ---
 
 <Base active="books" title="我的书架">
@@ -12,6 +27,24 @@ import { books } from "../data/books";
     <div class="library-title">
       <h1>我的书架</h1>
       <p>从写代码到理解身边的世界，{books.length} 本想推荐给你的书。</p>
+      <div class="shelf-filters" hidden>
+        <select id="book-topic" aria-label="书籍分类">
+          <option value="">全部分类</option>
+          {topics.map((topic) => (
+            <option>{topic}</option>
+          ))}
+        </select>
+        {statuses.length > 0 && (
+          <select id="book-status" aria-label="阅读状态">
+            <option value="">全部状态</option>
+            {statuses.map((status) => (
+              <option>{status}</option>
+            ))}
+          </select>
+        )}
+        <output aria-live="polite"></output>
+        <button hidden>清空筛选</button>
+      </div>
     </div>
     <div class="contents" role="navigation" aria-label="书目">
       {books.map((book, i) => (
@@ -23,15 +56,38 @@ import { books } from "../data/books";
     </div>
     <div class="entries">
       {books.map((book) => (
-        <article id={book.id}>
+        <article id={book.id} data-topic={book.topic} data-status={book.status}>
           <BookCover book={book} />
           <div class="copy">
             <h2>{book.title}</h2>
             <small>
               {book.author}　·　{book.topic}
             </small>
+            {(book.status || book.progress !== undefined) && (
+              <div class="reading-state">
+                {book.status}
+                {book.progress !== undefined && (
+                  <>
+                    <progress
+                      aria-label="阅读进度"
+                      max="100"
+                      value={book.progress}
+                    ></progress>
+                    {book.progress}%
+                  </>
+                )}
+              </div>
+            )}
             <h3>{book.question}</h3>
             <p>{book.note}</p>
+            {book.review && <p class="review">{book.review}</p>}
+            {notes
+              .filter((note) => book.articles?.includes(note.slug))
+              .map((note) => (
+                <a class="book-article" href={`/writing/${note.slug}/`}>
+                  相关文章 · {note.title} ↗
+                </a>
+              ))}
             <details>
               <summary>读完想一想</summary>
               <p>{book.prompt}</p>
@@ -48,28 +104,69 @@ import { books } from "../data/books";
 <script>
   const contents = document.querySelector<HTMLElement>(".contents")!;
   const links = [...contents.querySelectorAll("a")];
-  const entries = [...document.querySelectorAll(".entries article")];
+  const entries = [
+    ...document.querySelectorAll<HTMLElement>(".entries article"),
+  ];
+  const filters = document.querySelector<HTMLElement>(".shelf-filters")!;
+  const topic = filters.querySelector<HTMLSelectElement>("#book-topic")!;
+  const status = filters.querySelector<HTMLSelectElement>("#book-status");
+  const clear = filters.querySelector("button")!;
+  let visible = entries;
   let current = -1;
   function selectBook() {
     const bottom =
       scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-    const next = bottom
-      ? entries.length - 1
-      : Math.max(
-          0,
-          entries.findLastIndex(
-            (el) => el.getBoundingClientRect().top <= innerHeight * 0.35,
-          ),
-        );
+    const next =
+      bottom && scrollY > 0
+        ? visible.length - 1
+        : Math.max(
+            0,
+            visible.findLastIndex(
+              (el) => el.getBoundingClientRect().top <= innerHeight * 0.35,
+            ),
+          );
     if (next === current) return;
-    links[current]?.removeAttribute("aria-current");
+    contents.querySelector("[aria-current]")?.removeAttribute("aria-current");
     current = next;
-    const link = links[current];
+    const link = links[entries.indexOf(visible[current])];
+    if (!link) return;
     link.setAttribute("aria-current", "location");
     if (contents.scrollWidth > contents.clientWidth)
       contents.scrollLeft = link.offsetLeft - 16;
   }
-  selectBook();
+  function filterBooks() {
+    contents.querySelector("[aria-current]")?.removeAttribute("aria-current");
+    current = -1;
+    visible = entries.filter((entry, i) => {
+      const matches =
+        (!topic.value || entry.dataset.topic === topic.value) &&
+        (!status?.value || entry.dataset.status === status.value);
+      entry.hidden = links[i].hidden = !matches;
+      return matches;
+    });
+    clear.hidden = !topic.value && !status?.value;
+    filters.querySelector("output")!.value = visible.length
+      ? `${visible.length} 本`
+      : "没有符合条件的书";
+    if (
+      entries.some((entry) => entry.hidden && `#${entry.id}` === location.hash)
+    )
+      history.replaceState(
+        history.state,
+        "",
+        location.pathname + location.search,
+      );
+    selectBook();
+  }
+  filters.hidden = false;
+  filters.onchange = filterBooks;
+  clear.onclick = () => {
+    topic.value = "";
+    if (status) status.value = "";
+    filterBooks();
+    topic.focus();
+  };
+  filterBooks();
   window.addEventListener("scroll", selectBook, { passive: true });
   window.addEventListener("resize", selectBook);
 </script>
@@ -92,8 +189,67 @@ import { books } from "../data/books";
   }
   .library-title {
     grid-column: 1/-1;
-    padding-bottom: 40px;
+    padding-bottom: 18px;
     border-bottom: 1px solid var(--hair);
+  }
+  .shelf-filters,
+  .reading-state {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 18px;
+    align-items: center;
+    margin-top: 12px;
+    color: var(--sub);
+    font: 500 14px/1.6 var(--ui-font);
+  }
+  .shelf-filters :is(select, button),
+  .book-article {
+    color: var(--ui-accent);
+    padding: 0;
+    min-height: 44px;
+    font: inherit;
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+  .shelf-filters select:focus-visible {
+    outline: 2px solid var(--ui-accent);
+  }
+  .book-article {
+    display: inline-flex;
+    align-items: center;
+    font-size: 14px;
+  }
+  .book-article:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .reading-state progress {
+    width: 100px;
+    accent-color: var(--ui-accent);
+  }
+  .review {
+    margin-top: 12px;
+    color: var(--ink);
+  }
+  .library :global(.cover) {
+    box-shadow:
+      1px 1px #d9d6cb,
+      2px 2px #f6f2e8,
+      3px 3px #cbc7bf,
+      4px 4px #eeeae1,
+      5px 5px #b4b0aa,
+      7px 12px 16px -6px #10182945;
+    transform: perspective(700px) rotateY(-8deg);
+    transform-origin: left;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .library :global(.cover) {
+      transition: transform 220ms var(--ui-ease);
+    }
+    article:is(:hover, :focus-within) :global(.cover) {
+      transform: perspective(700px) rotateY(-3deg) translateY(-3px);
+    }
   }
   h1 {
     font-size: clamp(30px, 2.7vw, 38px);
@@ -116,6 +272,7 @@ import { books } from "../data/books";
     gap: 14px;
     white-space: nowrap;
     padding: 8px 0;
+    min-height: 44px;
     color: var(--sub);
   }
   .contents span {
@@ -163,6 +320,8 @@ import { books } from "../data/books";
     font-size: 14px;
   }
   summary {
+    min-height: 44px;
+    line-height: 44px;
     cursor: pointer;
     width: fit-content;
   }
@@ -234,7 +393,7 @@ import { books } from "../data/books";
       margin-top: 38px;
       font-size: 13px;
     }
-    .copy :is(h3, p, details) {
+    .copy :is(h3, p, details, .reading-state, .book-article) {
       grid-column: 1/-1;
       margin: 0;
     }

@@ -8,8 +8,7 @@
     #f4f3f6 75%,
     #eeedf1
   );
-  font:
-    500 clamp(14px, 1.2vw, 22px)/1.5 var(--ui-font);
+  font: 500 clamp(14px, 1.2vw, 22px)/1.5 var(--ui-font);
 }
 .life-site header {
   gap: 3vw;
@@ -192,8 +191,89 @@
   rotate: 0;
 }
 .strip a[aria-current] {
-  outline: 2px solid var(--blue);
+  outline: 2px solid var(--ui-accent);
   outline-offset: 2px;
+}
+.strip a:not([aria-current], :hover, :focus-visible) img {
+  filter: saturate(0.78);
+  opacity: 0.84;
+}
+.photo-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  font: 500 14px/1.5 var(--ui-font);
+}
+.gallery-size {
+  display: none;
+  align-items: center;
+  gap: 6px;
+}
+.in-space .gallery-size {
+  display: flex;
+}
+.gallery-size input {
+  width: 80px;
+  min-height: 44px;
+  accent-color: var(--ui-accent);
+}
+@media (min-width: 761px) and (aspect-ratio > 1/1) {
+  .in-space .photo-tools {
+    max-width: 22vw;
+    row-gap: 0;
+  }
+}
+@media (max-width: 385px) {
+  .in-space .photo-tools {
+    gap: 6px;
+    font-size: 13px;
+  }
+  .gallery-size input {
+    width: 60px;
+  }
+}
+.photo-tools :is(select, button),
+.photo-info button {
+  background: transparent;
+  color: var(--ui-accent);
+  font: inherit;
+  min-height: 44px;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+.photo-tools select:focus-visible {
+  outline: 2px solid var(--ui-accent);
+}
+.photo-tools button:hover,
+.photo-info button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.photo-info {
+  margin: auto;
+  width: min(90vw, 26rem);
+  padding: 24px;
+  border: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.75 var(--ui-font);
+  overflow-wrap: anywhere;
+}
+.photo-info::backdrop {
+  background: #10152566;
+}
+.photo-info form {
+  float: right;
+}
+.photo-info p {
+  margin-top: 14px;
+}
+.photo-meta,
+.photo-camera {
+  color: var(--sub);
+  font-size: 14px;
 }
 .strip a:hover img {
   transform: scale(1.08);
@@ -321,6 +401,9 @@ html:has(.viewer[open]) {
     font-size: 18px;
     font-weight: 600;
     color: inherit;
+  }
+  .photo-tools {
+    grid-column: 1/-1;
   }
   .legend .switcher {
     grid-row: 1/3;

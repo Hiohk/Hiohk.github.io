@@ -169,6 +169,12 @@ GitHub Pages 构建沿用 `PUBLIC_POSTCARD_WORKER` Repository variable，将统�
 
 默认推荐 **GitHub Pages + 私有 Issues Worker**。项目也保留 Cloudflare Workers + D1 全站托管方案：配置 `wrangler.jsonc` 中的 D1 `database_id`，应用 migrations 后运行 `npm run cf:deploy`；本地可用 `npm run cf:dev`。D1 模式与私有 Issues 留言箱是不同部署路径，不要混用两套留言存储配置。统计接口使用 D1，默认不记录访客 IP。
 
+## 生活与个人空间维护
+
+- 相册：在 `src/data/life.ts` 按新到旧维护照片。`date`、`place`、`theme` 用于浏览，`alt` 描述画面；可选 `story` 与 `camera` 仅填写本人确认的故事、相机或参数。`public/images/life/` 下放同编号的 `编号-preview.webp` 与 `编号.webp`。没有故事时显示画面描述，不推断拍摄设备。
+- 书架：`src/data/books.ts` 的 `topic` 和 `note` 分别是分类与短评。`status` 可填「在读」「已读」「想读」，`progress` 为 0–100 的数字；`review` 是可选个人笔记，`articles` 填站内文章 slug 数组，仅链接公开文章。没有资料就省略字段。
+- 明信片：雪山、樱花与飞鸟分别配暖白、浅粉、青灰纸张，沿用原有 `stamp` 值，不迁移旧留言。`PUBLIC_STATIC_GUESTBOOK=true` 且未配置 Worker 时只在本机预览；预览不会提交，真实投递仍须审核。
+
 ## 许可证
 
 本项目采用 [MIT License](LICENSE)。作品内容、照片及项目素材的权利归各自作者所有。

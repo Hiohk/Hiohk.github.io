@@ -18,6 +18,8 @@ import "../styles/guestbook.css";
   </button>
   <script>
     document.querySelector<HTMLButtonElement>("#compose")!.onclick = () => {
+      if (!document.querySelector<HTMLElement>(".receipt")!.hidden)
+        document.querySelector<HTMLButtonElement>(".receipt button")!.click();
       const field = document.querySelector("textarea")!;
       field.focus();
       field.scrollIntoView({ block: "center" });
@@ -51,7 +53,7 @@ import "../styles/guestbook.css";
           <output id="length">0 / 200</output>
         </div>
         <fieldset>
-          <legend>邮票</legend>
+          <legend>卡面与邮票</legend>
           {stampNames.map((name, i) => (
             <label>
               <input
@@ -62,6 +64,7 @@ import "../styles/guestbook.css";
                 aria-label={name}
               />
               <img src={"/stamps/" + i + ".svg"} alt="" />
+              <small>{name}</small>
             </label>
           ))}
         </fieldset>
@@ -70,6 +73,11 @@ import "../styles/guestbook.css";
           <button type="submit" disabled={staticGuestbook}>
             {staticGuestbook ? "预览 ↗" : "寄出 ↗"}
           </button>
+          {!staticGuestbook && (
+            <button type="button" id="preview-card">
+              预览
+            </button>
+          )}
           <small>
             {staticGuestbook ? "仅本机可见，不会寄出" : "审核通过后公开"}
           </small>
@@ -77,8 +85,8 @@ import "../styles/guestbook.css";
         <p role="status" class="feedback"></p>
       </form>
       <div class="receipt" hidden tabindex="-1">
-        <h2>已寄出</h2>
-        <p>明信片已收到，审核通过后会出现在留言簿里。</p>
+        <h2>已寄出 · 待审核</h2>
+        <p>明信片已收到。审核通过前不会公开，无需重复寄送。</p>
         <button>再写一张 ↗</button>
       </div>
     </section>
@@ -103,9 +111,13 @@ import "../styles/guestbook.css";
         </button>
         <a href="#write">写一张 ↗</a>
       </div>
-      <p class="offline" hidden>
-        留言服务暂不可用，<a href="/about/#contact">联系我 ↗</a>
-      </p>
+      <div class="mail-state" role="status">
+        <p class="inbox-status"></p>
+        <p class="offline" hidden>
+          暂时无法加载来信。<button id="retry-mail">重新加载</button>
+          <a href="/about/#contact">联系我 ↗</a>
+        </p>
+      </div>
     </section>
   </main>
   <dialog class="read-mail" aria-label="阅读明信片">
@@ -115,6 +127,7 @@ import "../styles/guestbook.css";
     <article>
       <MailCard item={samples[0]} />
     </article>
+    <p class="preview-note">仅预览，尚未寄出。关闭后可继续修改。</p>
     <div class="browse">
       <button data-dir="-1" aria-label="上一张">
         ←
