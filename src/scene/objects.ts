@@ -112,7 +112,7 @@ function batch(g: T.Group, shapes: T.Mesh[]) {
     s.geometry.dispose();
   }
 }
-export function buildObjects() {
+export async function buildObjects() {
   const noise = paperNoise();
   const paper = surface(0xd4cbb9, 0.88),
     ink = surface(0x111318, 0.42, 0.24),
@@ -408,5 +408,11 @@ export function buildObjects() {
       },
     };
   }
-  return [folder(), book(), camera(), mail()];
+  const objects = [];
+  for (const build of [folder, book, camera, mail]) {
+    // Yield between geometry batches so poster links and scrolling stay responsive.
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    objects.push(build());
+  }
+  return objects;
 }

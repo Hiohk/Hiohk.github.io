@@ -11,6 +11,41 @@ const panels = [...dialog.querySelectorAll("article")];
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const mouse = { x: 0, y: 0, active: false };
 let scene: Awaited<ReturnType<typeof import("./gallery").gallery>> | undefined;
+let visible = true;
+let frameId = 0;
+let previous = 0;
+let lastInput = 0;
+function requestFrame() {
+  if (scene && !frameId && visible && !document.hidden)
+    frameId = requestAnimationFrame(frame);
+}
+function invalidate() {
+  lastInput = performance.now();
+  requestFrame();
+}
+function frame(now: number) {
+  frameId = 0;
+  if (!scene || !visible || document.hidden) return;
+  const elapsed = now - previous;
+  // Keep the idle drift, but reserve full-rate rendering for interaction.
+  if (!reduced.matches && now - lastInput > 2000 && elapsed < 32) {
+    requestFrame();
+    return;
+  }
+  const dt = Math.max(0, Math.min(0.05, elapsed / 1000));
+  previous = now;
+  [position, velocity] = orbitStep(position, velocity, target, dt, !!drag);
+  if (reduced.matches || (Math.abs(target - position) < 0.0001 && Math.abs(velocity) < 0.001)) {
+    position = target;
+    velocity = 0;
+  }
+  scene.render(position, velocity * 0.32, dt, !!drag, active, reduced.matches);
+  if (!reduced.matches) requestFrame();
+}
+function pause() {
+  cancelAnimationFrame(frameId);
+  frameId = 0;
+}
 let position = Number(history.state?.orbit ?? 0),
   target = position,
   velocity = 0;
@@ -28,6 +63,7 @@ let drag: {
   speed: number;
 } | null = null;
 function step(delta: number) {
+  invalidate();
   clearTimeout(snapTimer);
   target = Math.round(target) + delta;
   if (!scene || reduced.matches) {
@@ -38,6 +74,7 @@ function step(delta: number) {
 function display(index: number) {
   if (index === active) return;
   active = index;
+  invalidate();
   if (scene) {
     if (index === -1) scene.inspection.release();
     else scene.inspection.reset();
@@ -122,6 +159,7 @@ dialog.onpointermove = (e) => {
     dy = e.clientY - examine.y;
   if (!rotated && Math.hypot(dx, dy) < 5) return;
   rotated = true;
+  invalidate();
   scene.inspection.yaw =
     examine.yaw + (dx * 6.28) / Math.max(250, canvas.clientWidth * 0.48);
   scene.inspection.pitch = Math.max(
@@ -203,6 +241,7 @@ window.addEventListener("keydown", (e) => {
   }
 });
 function point(e: PointerEvent) {
+  invalidate();
   const box = canvas.getBoundingClientRect();
   mouse.active = e.pointerType === "mouse";
   mouse.x = ((e.clientX - box.left) * 2) / box.width - 1;
@@ -280,6 +319,7 @@ canvas.onpointercancel = () => {
   step(0);
 };
 canvas.onpointerleave = () => {
+  invalidate();
   if (!drag) {
     mouse.active = false;
     mouse.x = mouse.y = 0;
@@ -299,6 +339,7 @@ window.addEventListener(
       return;
     const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
     if (!delta) return;
+    invalidate();
     e.preventDefault();
     const first = e.timeStamp - wheelTime > 185;
     if (reduced.matches) {
@@ -325,42 +366,44 @@ async function start() {
   const context = canvas.getContext("webgl2", { alpha: true, antialias: true });
   if (!context) return;
   const { gallery } = await import("./gallery");
-  const view = await gallery(canvas, context, mouse);
+  const view = await gallery(canvas, context, mouse, invalidate);
   scene = view;
-  let previous = performance.now();
-  function frame(now: number) {
-    const dt = Math.max(0, Math.min(0.05, (now - previous) / 1000));
-    previous = now;
-    [position, velocity] = orbitStep(position, velocity, target, dt, !!drag);
-    if (
-      reduced.matches ||
-      (Math.abs(target - position) < 0.0001 && Math.abs(velocity) < 0.001)
-    ) {
-      position = target;
-      velocity = 0;
-    }
-    view.render(position, velocity * 0.32, dt, !!drag, active, reduced.matches);
-  }
+  previous = lastInput = performance.now();
   frame(previous);
   main.classList.add("ready");
-  let visible = true;
-  const loop = () =>
-    view.renderer.setAnimationLoop(document.hidden || !visible ? null : frame);
-  new IntersectionObserver(([entry]) => {
+  const loop = () => {
+    if (document.hidden || !visible) pause();
+    else invalidate();
+  };
+  const viewport = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     loop();
-  }).observe(main);
+  });
+  viewport.observe(main);
+  const theme = new MutationObserver(invalidate);
+  theme.observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  reduced.addEventListener("change", invalidate);
+  window.addEventListener("scroll", invalidate, { passive: true });
   document.addEventListener("visibilitychange", loop);
-  loop();
+  window.addEventListener("pageshow", loop);
   canvas.addEventListener("webglcontextlost", (e) => {
     e.preventDefault();
-    view.renderer.setAnimationLoop(null);
+    pause();
     main.classList.remove("ready");
     scene = undefined;
   });
   canvas.addEventListener("webglcontextrestored", () => location.reload());
   window.addEventListener("pagehide", (e) => {
-    if (!e.persisted) view.dispose();
+    pause();
+    if (e.persisted) return;
+    scene = undefined;
+    viewport.disconnect();
+    theme.disconnect();
+    reduced.removeEventListener("change", invalidate);
+    window.removeEventListener("scroll", invalidate);
+    document.removeEventListener("visibilitychange", loop);
+    window.removeEventListener("pageshow", loop);
+    view.dispose();
   });
 }
 if (history.state?.peek === 2) photos[history.state.print]?.click();

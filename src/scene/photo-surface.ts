@@ -1,4 +1,5 @@
 import * as T from "three";
+import { renderRatio } from "./quality";
 
 // Units are fractions of the gallery height. The projected centre line
 // matches the DOM hit areas, even while the sheet folds away in depth.
@@ -63,16 +64,19 @@ export function createSurface(
   const camera = new T.PerspectiveCamera(48, 1, 0.1, 6);
   camera.position.z = 0.5 / Math.tan(T.MathUtils.degToRad(camera.fov / 2));
   const geometry = new T.PlaneGeometry(1, 1, 24, 80);
-  const meshes = images.map((image) => {
-    if (!image) return null;
+  function texture(image: HTMLImageElement) {
     const photo = new T.Texture(image);
     photo.colorSpace = T.SRGBColorSpace;
     photo.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    return photo;
+  }
+  const meshes = images.map((image) => {
+    if (!image) return null;
     const material = new T.ShaderMaterial({
       vertexShader,
       fragmentShader,
       uniforms: {
-        photo: { value: photo },
+        photo: { value: texture(image) },
         size: { value: new T.Vector2() },
         center: { value: 0 },
         speed: { value: 0 },
@@ -88,6 +92,12 @@ export function createSurface(
     return mesh;
   });
   root.prepend(canvas);
+  function replace(index: number, image: HTMLImageElement) {
+    const uniform = meshes[index]?.material.uniforms.photo;
+    if (!uniform) return;
+    uniform.value.dispose();
+    uniform.value = texture(image);
+  }
   let width = 0,
     height = 0;
   canvas.addEventListener("webglcontextlost", (e) => {
@@ -103,7 +113,7 @@ export function createSurface(
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setPixelRatio(
-        Math.min(devicePixelRatio, 2, 1800 / Math.max(w, h)),
+        renderRatio(w, h, devicePixelRatio, 1800 / Math.max(w, h)),
       );
       renderer.setSize(w, h, false);
     }
@@ -172,5 +182,5 @@ export function createSurface(
     renderer.dispose();
     canvas.remove();
   }
-  return { begin, place, draw, snapshot, dispose };
+  return { begin, place, replace, draw, snapshot, dispose };
 }

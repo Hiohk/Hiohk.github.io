@@ -94,6 +94,7 @@ npm run dev
 npm run check       # Astro / TypeScript 诊断
 npm run build       # 生成静态网站到 dist/
 node --test         # 运行全部 Node.js 测试
+npm run test:pages  # 构建后用本机 Chrome 验证生产页面，截图写入 .astro/previews/
 ```
 
 不连接留言服务时，可构建仅供本机预览的静态留言簿：

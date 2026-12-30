@@ -24,13 +24,11 @@ export function createGallery(
         surface = createSurface(root, images, radius, paint);
         paint();
       })
-      .catch(() => {
+      .catch((error) => {
+        console.warn("空间渲染不可用，使用平面照片", error);
         paint();
       }));
   }
-  window.addEventListener("pagehide", (e) => {
-    if (!e.persisted) surface?.dispose();
-  });
   const copies = cards.map((card) => card.querySelector("canvas"));
   function snapshot() {
     if (!root.hidden) surface?.snapshot(order[current], cards[order[current]]);
@@ -58,7 +56,7 @@ export function createGallery(
     timer = 0;
   }
   function paint() {
-    if (root.hidden || !h || !w) return;
+    if (root.hidden || document.hidden || !h || !w) return;
     const refocus = cards.includes(document.activeElement as HTMLButtonElement);
     const nearest = wrap(Math.round(position));
     if (current !== nearest) {
@@ -85,6 +83,17 @@ export function createGallery(
         card.focus({ preventScroll: true });
       const image = images[i],
         copy = copies[i];
+      if (image?.dataset.preview) {
+        const preview = new Image();
+        preview.onload = () => {
+          images[i] = preview;
+          surface?.replace(i, preview);
+          paint();
+        };
+        preview.onerror = () => console.warn("空间照片加载失败，保留缩略图", preview.src);
+        preview.src = image.dataset.preview;
+        delete image.dataset.preview;
+      }
       const aspect = image?.naturalWidth
         ? image.naturalWidth / image.naturalHeight
         : 1.16;
@@ -129,8 +138,20 @@ export function createGallery(
     h = root.clientHeight;
     paint();
   }
-  new ResizeObserver(resize).observe(root);
+  const observer = new ResizeObserver(resize);
+  observer.observe(root);
   images.forEach((img) => img?.addEventListener("load", paint));
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) reset(order[current]);
+    else resize();
+  });
+  window.addEventListener("pagehide", (event) => {
+    if (event.persisted) return;
+    clearWheel();
+    cancelAnimationFrame(raf);
+    observer.disconnect();
+    surface?.dispose();
+  });
   function tick(now: number) {
     raf = 0;
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));

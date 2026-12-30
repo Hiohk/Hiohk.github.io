@@ -123,7 +123,7 @@ const months = [...new Set(moments.map((m) => m.date.slice(0, 7)))];
           aria-current={i === index ? "true" : undefined}
         >
           {m.src ? (
-            <img src={m.preview} alt="" />
+            <img src={m.thumbnail} data-preview={m.preview} fetchpriority="low" alt="" />
           ) : (
             <span class="memo">{m.title}</span>
           )}

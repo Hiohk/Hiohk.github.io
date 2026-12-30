@@ -13,6 +13,10 @@ import Base from "../layouts/Base.astro";
 import { navigation, projects } from "../data/site";
 import "../styles/orbit.css";
 const notes = await getNotes();
+const portrait = {
+  srcset: "/images/resized/avatar-576.webp 576w, /images/resized/avatar-768.webp 768w, /images/avatar.webp 1254w",
+  sizes: "(max-width: 800px) min(74vw, 44vh), min(48vw, 78vh)",
+};
 const descriptions = [
   "展开作品夹",
   "翻开笔记本",
@@ -31,6 +35,7 @@ const cta = ["全部作品", "文章目录", "进入相册", "前往留言簿", 
 ---
 
 <Base title="全栈开发与 AI">
+  <link slot="preload" rel="preload" as="image" imagesrcset={portrait.srcset} imagesizes={portrait.sizes} fetchpriority="high" />
   <div class="opening" id="top">
     <section class="orbit hero">
       <div class="sky" aria-hidden="true">
@@ -43,6 +48,7 @@ const cta = ["全部作品", "文章目录", "进入相册", "前往留言簿", 
           <img
             class="person"
             src="/images/avatar.webp"
+            {...portrait}
             fetchpriority="high"
             alt=""
           />
@@ -57,7 +63,7 @@ const cta = ["全部作品", "文章目录", "进入相册", "前往留言簿", 
           ))}
         </div>
         <canvas aria-hidden="true"></canvas>
-        <img class="avatar-transfer" src="/images/avatar.webp" alt="" />
+        <img class="avatar-transfer" src="/images/avatar.webp" {...portrait} alt="" />
         <div class="shadow ground"></div>
         {navigation.slice(0, 4).map(([slug, title], i) => (
           <>
@@ -172,7 +178,7 @@ const cta = ["全部作品", "文章目录", "进入相册", "前往留言簿", 
                       aria-label={caption}
                       aria-pressed={n === 0 ? "true" : "false"}
                     >
-                      <img src={src} alt={alt} />
+                      <img loading="lazy" src={src} alt={alt} />
                     </button>
                   ),
                 )}

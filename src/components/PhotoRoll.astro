@@ -38,7 +38,8 @@ const shots = [...moments].sort(
         >
           <img
             loading="lazy"
-            src={shot.preview}
+            src={shot.thumbnail}
+            data-preview={shot.preview}
             width={shot.portrait ? 720 : 960}
             height={shot.portrait ? 960 : 720}
             alt={shot.alt}
@@ -70,6 +71,14 @@ const shots = [...moments].sort(
   </div>
 </section>
 <script>
+  const near = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting || !(target instanceof HTMLImageElement)) continue;
+      target.src = target.dataset.preview!;
+      near.unobserve(target);
+    }
+  }, {rootMargin: "75% 100%"});
+  document.querySelectorAll(".frames img[data-preview]").forEach(image => near.observe(image));
   const frames = document.querySelector<HTMLElement>(".frames")!;
   const photos = [...frames.querySelectorAll("a")];
   const paging = document.querySelector<HTMLElement>(".paging")!;

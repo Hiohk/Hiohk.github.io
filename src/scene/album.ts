@@ -71,13 +71,18 @@ function setScale(value: number, cx = 0, cy = 0) {
   transform();
 }
 function upgrade(node: HTMLImageElement, src: string) {
+  if (node.dataset.loading === src) return;
+  node.dataset.loading = src;
   const full = new Image();
   full.onload = () => {
     if (!node.isConnected) return;
     node.src = src;
     if (node.parentElement === light) transform();
   };
-  full.onerror = () => console.warn("原图加载失败，保留预览图", src);
+  full.onerror = () => {
+    delete node.dataset.loading;
+    console.warn("原图加载失败，保留预览图", src);
+  };
   full.src = src;
 }
 function render(target: HTMLElement, dir: number) {
@@ -86,13 +91,16 @@ function render(target: HTMLElement, dir: number) {
   if (node instanceof HTMLImageElement) {
     node.src = m.preview;
     node.alt = m.alt;
-    if (target === light || (!spatial && !viewer.open)) upgrade(node, m.src);
     if (target === light) node.onload = transform;
   } else {
     node.className = "memo";
     node.textContent = m.alt;
   }
   target.replaceChildren(node);
+  if (node instanceof HTMLImageElement) {
+    if (target === light) upgrade(node, m.src);
+    else if (!spatial && !viewer.open) upgradeStage();
+  }
   if (dir)
     animate(
       node,
@@ -154,6 +162,16 @@ const gallery = createGallery(
   show,
   openViewer,
 );
+function upgradeStage() {
+  const image = stage.querySelector("img");
+  const photo = moments[index];
+  if (!image || image.getAttribute("src") !== photo.preview) return;
+  const width = Math.min(stage.clientWidth, stage.clientHeight * (photo.portrait ? 0.75 : 4 / 3));
+  if (width * devicePixelRatio > (photo.portrait ? 720 : 960)) upgrade(image, photo.src);
+}
+new ResizeObserver(() => {
+  if (!spatial && !viewer.open) upgradeStage();
+}).observe(stage);
 function mode(value: boolean) {
   spatial = value;
   album.classList.toggle("in-space", value);
@@ -166,11 +184,7 @@ function mode(value: boolean) {
   );
   gallery.reset(index);
   show(index);
-  if (
-    !value &&
-    stage.querySelector("img")?.getAttribute("src") === moments[index].preview
-  )
-    upgrade(get<HTMLImageElement>(".exposure img"), moments[index].src);
+  if (!value) upgradeStage();
 }
 function applyFilter() {
   const group = photoGroups.find(({ key }) =>
@@ -305,11 +319,7 @@ function close() {
   );
   const done = () => {
     viewer.close();
-    if (
-      !spatial &&
-      stage.querySelector("img")?.getAttribute("src") === moments[index].preview
-    )
-      upgrade(get<HTMLImageElement>(".exposure img"), moments[index].src);
+    if (!spatial) upgradeStage();
     scale = 1;
     x = y = 0;
     if (spatial) gallery.cards[index].focus({ preventScroll: true });

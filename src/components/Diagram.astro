@@ -1,5 +1,5 @@
 ---
-const { kind = "orbit" } = Astro.props;
+const { kind = "orbit", decorative = false } = Astro.props;
 const orbit = kind === "orbit";
 const cubes = [
   [273, 206, 1],
@@ -32,6 +32,7 @@ const curves = Array.from({ length: 8 }, (_, j) =>
   stroke-linecap="round"
   stroke-linejoin="round"
   role="img"
+  aria-hidden={decorative ? "true" : undefined}
   aria-label={
     orbit ? "标有旋转方向和半径的立方体轨道草图" : "随时间变化的波形草图"
   }

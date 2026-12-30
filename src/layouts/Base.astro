@@ -1,5 +1,4 @@
 ---
-import "@fontsource/anton/latin-400.css";
 import "@fontsource/inter/latin-800.css";
 import "../styles/site.css";
 import "../styles/transitions.css";
@@ -38,6 +37,7 @@ const labels = ["作品", "文章", "生活碎片", "留言簿", "关于我"];
     </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <slot name="preload" />
     <meta name="description" content={description} />
     <link rel="alternate" type="application/rss+xml" title="Hakliu · 技术手记" href="/rss.xml" />
     {article && (
@@ -90,7 +90,7 @@ const labels = ["作品", "文章", "生活碎片", "留言簿", "关于我"];
         <slot name="tools" />
         <SiteMusic />
       </div>
-      <button id="menu" aria-controls="dock" aria-expanded="false">
+      <button id="menu" aria-label="菜单" aria-controls="dock" aria-expanded="false">
         <svg
           width="18"
           height="18"
@@ -161,11 +161,8 @@ const labels = ["作品", "文章", "生活碎片", "留言簿", "关于我"];
           >
             <i>
               <img
-                src={
-                  i === 4
-                    ? "/images/avatar.webp"
-                    : "/images/orbit-" + i + ".webp"
-                }
+                src={!active && i < 4 ? `/images/orbit-${i}.webp` : `/images/resized/${i === 4 ? "avatar" : `orbit-${i}`}-144.webp`}
+                fetchpriority="low"
                 alt=""
               />
             </i>

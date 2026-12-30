@@ -4,8 +4,18 @@ const attachMail = (server) => {
 };
 import { defineConfig } from "astro/config";
 import mdx from "@astrojs/mdx";
+import { fileURLToPath } from "node:url";
+import { imageVariants } from "./scripts/image-variants.mjs";
 export default defineConfig({
-  integrations: [mdx()],
+  integrations: [
+    mdx(),
+    {
+      name: "image-variants",
+      hooks: {
+        "astro:config:setup": ({ config }) => imageVariants(fileURLToPath(config.publicDir)),
+      },
+    },
+  ],
   site: "https://hiohk.github.io",
   markdown: {
     shikiConfig: {
@@ -39,7 +49,7 @@ export default defineConfig({
       },
     ],
     optimizeDeps: {
-      include: ["three", "three/addons/renderers/SVGRenderer.js", "gsap"],
+      include: ["three", "three/addons/renderers/SVGRenderer.js"],
     },
   },
 });

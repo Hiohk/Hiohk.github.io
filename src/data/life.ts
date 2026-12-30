@@ -116,6 +116,7 @@ export const moments = photos.map((m, i) => ({
   portrait: [5770, 5497, 5487, 5375, 5234].includes(m.image),
   src: "/images/life/" + m.image + ".webp",
   preview: "/images/life/" + m.image + "-preview.webp",
+  thumbnail: `/images/resized/${m.image}-preview-256.webp`,
   href: i ? "/life/" + m.id + "/" : "/life/",
 }));
 export const photoGroups = [

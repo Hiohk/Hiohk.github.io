@@ -3,6 +3,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { orbitStep } from "./motion";
 import { studio, portraitMaterial } from "./lighting";
 import { buildObjects } from "./objects";
+import { renderRatio } from "./quality";
 const desktop = [
     [0.218, 0.274, -0.09, 0.209],
     [0.506, 0.173, -0.36, 0.125],
@@ -52,7 +53,11 @@ export async function gallery(
   canvas: HTMLCanvasElement,
   context: WebGL2RenderingContext,
   mouse: { x: number; y: number; active: boolean },
+  invalidate: () => void,
 ) {
+  const avatar = canvas.parentElement!.querySelector<HTMLImageElement>(".person")!;
+  // A srcset image reports density-corrected dimensions, not the GPU upload size.
+  const portrait = await new T.TextureLoader().loadAsync(avatar.currentSrc || avatar.src);
   const renderer = new T.WebGLRenderer({
       canvas,
       context,
@@ -68,7 +73,7 @@ export async function gallery(
   generator.dispose();
   scene.environment = environment.texture;
   const lighting = studio(scene),
-    objects = buildObjects().map((object, index) => {
+    objects = (await buildObjects()).map((object, index) => {
       object.root.userData.index = index;
       scene.add(object.root);
       return {
@@ -79,14 +84,14 @@ export async function gallery(
         inertia: [0.76, 0.58, 1, 0.4][index],
       };
     }),
-    stage = canvas.parentElement!,
-    portrait = await new T.TextureLoader().loadAsync("/images/avatar.webp");
+    stage = canvas.parentElement!;
   portrait.colorSpace = T.SRGBColorSpace;
   const body = new T.Mesh(
     new T.PlaneGeometry(),
     portraitMaterial(portrait, lighting.night, lighting.sway),
   );
   scene.add(body);
+  await renderer.compileAsync(scene, camera);
   const mask = document.createElement("canvas");
   mask.width = mask.height = 192;
   const ctx = mask.getContext("2d")!;
@@ -102,16 +107,18 @@ export async function gallery(
     distance = 1,
     compact = false;
   function resize() {
+    if (!canvas.clientWidth || !canvas.clientHeight) return;
     width = canvas.clientWidth;
     height = canvas.clientHeight;
     compact = width <= 800;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, compact ? 1.6 : 2));
+    renderer.setPixelRatio(renderRatio(width, height, devicePixelRatio, compact ? 1.6 : 2));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     distance = height / (2 * Math.tan(T.MathUtils.degToRad(camera.fov / 2)));
     camera.position.z = distance;
     camera.far = distance * 4;
     camera.updateProjectionMatrix();
+    invalidate();
   }
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
@@ -431,7 +438,6 @@ export async function gallery(
   }
   function dispose() {
     observer.disconnect();
-    renderer.setAnimationLoop(null);
     const materials = new Set<T.Material>();
     scene.traverse((node) => {
       if (node instanceof T.Mesh) {

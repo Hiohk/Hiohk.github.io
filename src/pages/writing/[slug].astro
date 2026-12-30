@@ -51,7 +51,7 @@ const related = notes
       <a href={url} class="back-notes">
         ←　文章目录
       </a>
-      <details open>
+      <details>
         <summary>本篇章节</summary>
         <ol>
           {sections.map((h, k) => (
@@ -87,9 +87,7 @@ const related = notes
         </div>
         {illustrated && (
           <button class="drawing" aria-label="放大技术插图">
-            <Diagram
-              kind={["space", "orbit"].includes(note.slug) ? "orbit" : "wave"}
-            />
+            <Diagram decorative kind={["space", "orbit"].includes(note.slug) ? "orbit" : "wave"} />
             <span aria-hidden="true">⤢</span>
           </button>
         )}
