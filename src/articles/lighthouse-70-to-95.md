@@ -92,4 +92,4 @@ const near = new IntersectionObserver(
 
 如果要复现，建议先固定构建命令、网络与设备预设，再记录三轮原始数据；单次跑出高分不代表稳定。最后要继续强调：这里没有线上真实用户的 INP 或长周期性能数据，上线后仍需要结合真实访问分布观察。
 
-相关阅读：[Three.js 场景的性能优化与资源释放](/writing/threejs-performance/)、[照片加载前，先把位置留好](/writing/gallery/)。
+相关阅读：[Three.js 场景的性能优化与资源释放](/writing/threejs-performance/)、[从零搭建一个具有空间交互的个人网站](/writing/spatial-portfolio/)。

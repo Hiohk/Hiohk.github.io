@@ -19,9 +19,7 @@ const note = notes[i],
 const url = "/writing/" + (page > 1 ? "?page=" + page : "");
 const { Content, headings } = await render(note.entry);
 const sections = headings.filter((h) => h.depth === 2);
-const illustrated = ["orbit", "waveform", "spring", "space"].includes(
-  note.slug,
-);
+const illustrated = note.slug === "orbit";
 const next = notes[(i + 1) % notes.length];
 const tags = note.tags.split(" / ");
 const related = notes
@@ -87,7 +85,7 @@ const related = notes
         </div>
         {illustrated && (
           <button class="drawing" aria-label="放大技术插图">
-            <Diagram decorative kind={["space", "orbit"].includes(note.slug) ? "orbit" : "wave"} />
+            <Diagram decorative kind="orbit" />
             <span aria-hidden="true">⤢</span>
           </button>
         )}

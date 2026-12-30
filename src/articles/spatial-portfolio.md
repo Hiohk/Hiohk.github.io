@@ -67,4 +67,4 @@ return [
 
 这套结构最后落到三条很朴素的检查上：`npm run check` 检查 Astro 和 TypeScript，`npm run build` 验证静态路由与内容，`npm run test:pages` 用真实 Chrome 检查桌面和手机视口下的首页、相册、文章页以及控制台错误。空间交互可以很复杂，但入口最好简单可验证。
 
-相关阅读：[用 Three.js 搭建失重画廊](/writing/orbit/)、[界面中的空间感从哪里来](/writing/space/)、[Three.js 场景的性能优化与资源释放](/writing/threejs-performance/)。
+相关阅读：[用 Three.js 搭建失重画廊](/writing/orbit/)、[Three.js 场景的性能优化与资源释放](/writing/threejs-performance/)、[如何将首页 Lighthouse 性能从 70 优化到 95](/writing/lighthouse-70-to-95/)。

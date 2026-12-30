@@ -1,9 +1,6 @@
 ---
 const demos = {
-  spring: "调节阻尼和初速度，观察回弹",
   orbit: "转动三维轨道，观察前后遮挡",
-  waveform: "在波形上定位一次短脉冲",
-  space: "改变透视距离和纸片角度",
 };
 const { slug } = Astro.props;
 ---
@@ -72,45 +69,13 @@ const { slug } = Astro.props;
     font-variant-numeric: tabular-nums;
   }
   .lab svg,
-  .lab canvas,
-  .lab .perspective {
+  .lab canvas {
     display: block;
     width: 100%;
     height: auto;
     aspect-ratio: 3;
     background: var(--paper);
     margin: 14px 0;
-  }
-  .lab .perspective {
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-  }
-  .perspective span {
-    grid-area: 1 / 1;
-    display: grid;
-    place-items: center;
-    height: 60%;
-    width: 36%;
-    color: white;
-    background: #214bc6;
-    transform-origin: left;
-    box-shadow: 4px 7px 18px #08184236;
-  }
-  .perspective span:first-child {
-    background: #7387b4;
-    translate: 8% -8%;
-  }
-  .lab .signal {
-    position: relative;
-    cursor: crosshair;
-  }
-  .signal i {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 2px;
-    background: var(--ink);
   }
   .lab p {
     color: var(--sub);

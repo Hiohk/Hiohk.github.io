@@ -132,4 +132,4 @@ docker compose down
 
 在补充这些材料之前，本文只保留已确认的部署链路、通用检查顺序和边界判断，不虚构任何版本、日志或性能数字。
 
-相关阅读：[基于 Laya 的中文意图识别模型微调实践](/writing/laya-intent-model/)、[给个人站划一条脚本边界](/writing/static/)。
+相关阅读：[基于 Laya 的中文意图识别模型微调实践](/writing/laya-intent-model/)。
