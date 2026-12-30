@@ -228,7 +228,9 @@ export function createGallery(
         !e.deltaY ||
         drag ||
         count < 2 ||
-        e.target instanceof HTMLSelectElement
+        e.target instanceof HTMLSelectElement ||
+        (e.target instanceof Element &&
+          e.target.closest(".paper-select, .paper-select-panel"))
       )
         return;
       e.preventDefault();

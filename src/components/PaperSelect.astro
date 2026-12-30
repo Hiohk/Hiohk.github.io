@@ -1,0 +1,217 @@
+---
+interface Option {
+  value: string;
+  label: string;
+  count?: number;
+  group?: string;
+}
+interface Props {
+  id: string;
+  label: string;
+  options: Option[];
+  value?: string;
+  class?: string;
+  variant?: "filter" | "calendar";
+  dateText?: string;
+  disabled?: boolean;
+}
+const {
+  id,
+  label,
+  options,
+  value,
+  class: className,
+  variant = "filter",
+  dateText,
+  disabled = false,
+} = Astro.props;
+const selectedValue = value ?? options[0]?.value ?? "";
+const selected =
+  options.find((option) => option.value === selectedValue) ?? options[0];
+const display = (option: Option) =>
+  option.count === undefined ? option.label : `${option.label}（${option.count}）`;
+const initialText =
+  variant === "calendar" && dateText ? dateText : selected ? display(selected) : "";
+const segments: { label?: string; options: Option[] }[] = [];
+for (const option of options) {
+  const last = segments[segments.length - 1];
+  if (last && last.label === option.group) last.options.push(option);
+  else segments.push({ label: option.group, options: [option] });
+}
+let optionIndex = 0;
+---
+
+<div
+  class:list={["paper-select", className]}
+  data-paper-select
+  data-paper-select-id={id}
+  data-paper-select-variant={variant}
+>
+  <button
+    class="paper-select-trigger"
+    type="button"
+    aria-label={`${label}：${initialText}`}
+    aria-haspopup="listbox"
+    aria-expanded="false"
+    aria-controls={`${id}-listbox`}
+    disabled={disabled}
+    data-paper-select-trigger
+  >
+    <span class="paper-select-value" data-paper-select-value>
+      {variant === "calendar" ? <time>{dateText}</time> : initialText}
+    </span>
+    <svg
+      class="paper-select-arrow"
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="m4 6 4 4 4-4"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  </button>
+  <select
+    id={id}
+    class="paper-select-native"
+    aria-label={label}
+    disabled={disabled}
+    data-paper-select-native
+  >
+    {segments.map((segment) =>
+      segment.label ? (
+        <optgroup label={segment.label}>
+          {segment.options.map((option) => (
+            <option
+              value={option.value}
+              selected={option.value === selectedValue}
+              data-display={display(option)}
+            >
+              {display(option)}
+            </option>
+          ))}
+        </optgroup>
+      ) : (
+        <Fragment>
+          {segment.options.map((option) => (
+            <option
+              value={option.value}
+              selected={option.value === selectedValue}
+              data-display={display(option)}
+            >
+              {display(option)}
+            </option>
+          ))}
+        </Fragment>
+      ),
+    )}
+  </select>
+  <div
+    id={`${id}-listbox`}
+    class="paper-select-panel"
+    role="listbox"
+    aria-label={label}
+    data-paper-select-panel
+    hidden
+  >
+    {segments.map((segment) => (
+      <Fragment>
+        {segment.label && (
+          <div class="paper-select-group" role="group" aria-label={segment.label}>
+            <div class="paper-select-group-label" aria-hidden="true">
+              {segment.label}
+            </div>
+            {segment.options.map((option) => {
+              const index = optionIndex++;
+              return (
+                <button
+                  type="button"
+                  role="option"
+                  class="paper-select-option"
+                  id={`${id}-option-${index}`}
+                  aria-selected={option.value === selectedValue}
+                  tabindex="-1"
+                  data-value={option.value}
+                  data-paper-select-option
+                >
+                  <svg
+                    class="paper-select-check"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="m3.5 8 3 3 6-6"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  <span class="paper-select-option-label" title={option.label}>
+                    {option.label}
+                  </span>
+                  {option.count !== undefined && (
+                    <small>
+                      {option.count}
+                      <span class="visually-hidden"> 篇</span>
+                    </small>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
+        {!segment.label &&
+          segment.options.map((option) => {
+            const index = optionIndex++;
+            return (
+              <button
+                type="button"
+                role="option"
+                class="paper-select-option"
+                id={`${id}-option-${index}`}
+                aria-selected={option.value === selectedValue}
+                tabindex="-1"
+                data-value={option.value}
+                data-paper-select-option
+              >
+                <svg
+                  class="paper-select-check"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="m3.5 8 3 3 6-6"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <span class="paper-select-option-label" title={option.label}>
+                  {option.label}
+                </span>
+                {option.count !== undefined && (
+                  <small>
+                    {option.count}
+                    <span class="visually-hidden"> 篇</span>
+                  </small>
+                )}
+              </button>
+            );
+          })}
+      </Fragment>
+    ))}
+  </div>
+</div>
+<script>
+  import "../paper-select";
+</script>

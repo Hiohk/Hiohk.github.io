@@ -74,7 +74,11 @@ function flip(dir: number) {
 prev.onclick = () => flip(-1);
 next.onclick = () => flip(1);
 document.addEventListener("keydown", (e) => {
-  if (e.target instanceof Element && e.target.closest("input, .catalog-bar")) return;
+  if (
+    e.target instanceof Element &&
+    e.target.closest("input, .catalog-bar, .paper-select, .paper-select-panel")
+  )
+    return;
   if (book.closest("[hidden]") || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
     e.preventDefault();

@@ -115,34 +115,8 @@
   gap: 1.55vw;
   padding: 9px 0;
 }
-.calendar {
-  position: relative;
-  gap: 0.45em;
-  min-height: 44px;
-  font: 500 0.95em var(--mono);
-  color: var(--ink);
-}
-.calendar:hover,
-.calendar:focus-within {
-  color: var(--ui-accent);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.calendar select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  opacity: 0;
-  cursor: pointer;
-  border: 0;
-}
-.calendar select:focus-visible {
-  outline: none;
-}
-.calendar:has(select:focus-visible) {
-  outline: 3px solid var(--ui-accent);
-  outline-offset: 3px;
-  border-radius: 3px;
+.calendar .paper-select-trigger {
+  padding-inline: 6px;
 }
 .place {
   border-left: 1px solid #0005;
@@ -243,13 +217,12 @@
 @media (max-width: 385px) {
   .in-space .photo-tools {
     gap: 6px;
-    font-size: 13px;
   }
   .gallery-size input {
     width: 60px;
   }
 }
-.photo-tools :is(select, button) {
+.photo-tools > button {
   background: transparent;
   color: var(--ink);
   font: inherit;
@@ -258,6 +231,9 @@
   border-radius: 6px;
   padding: 0 6px;
   cursor: pointer;
+}
+.photo-tools .paper-select-trigger {
+  padding-inline: 6px;
 }
 .photo-info button {
   background: transparent;
@@ -268,20 +244,15 @@
   padding: 0;
   cursor: pointer;
 }
-.photo-tools :is(select, button):is(:hover, :focus-visible, :active),
-.photo-tools select:focus {
+.photo-tools > button:is(:hover, :focus-visible, :active) {
   color: var(--ui-accent);
   background: var(--paper-tool-hover);
 }
-.photo-tools :is(select, button):is(:hover, :focus-visible) {
+.photo-tools > button:is(:hover, :focus-visible) {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.photo-tools select:focus-visible {
-  outline: 3px solid var(--ui-accent);
-  outline-offset: 2px;
-}
-.photo-tools :is(select, button):disabled,
+.photo-tools > button:disabled,
 .photo-info button:disabled {
   opacity: 0.45;
   cursor: default;
@@ -609,7 +580,6 @@ body:has(.in-space) {
   }
   .in-space .calendar {
     color: var(--ink);
-    font-size: 0.88em;
   }
   .in-space .switcher {
     position: absolute;

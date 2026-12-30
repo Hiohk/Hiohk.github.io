@@ -1,0 +1,269 @@
+/* Shared paper-index select: one trigger, one listbox card, native fallback. */
+body:not(.work-site) {
+  --catalog-surface: #fdfdff;
+  --catalog-shadow:
+    0 1px 2px #101c3f0f,
+    0 8px 20px -8px #101c3f22,
+    0 22px 42px -18px #101c3f26;
+}
+[data-theme="night"] body:not(.work-site) {
+  --catalog-surface: #1b2130;
+  --catalog-shadow:
+    0 1px 2px #0006,
+    0 10px 24px -8px #0008,
+    0 24px 44px -18px #000a;
+}
+.paper-select,
+.paper-select-panel {
+  --paper-tool-font: 500 14px/1.4 var(--ui-font);
+  --paper-tool-tint: color-mix(in srgb, var(--ui-accent) 10%, transparent);
+  --paper-tool-hover: color-mix(in srgb, var(--ink) 5%, transparent);
+  --paper-tool-line: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+.paper-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  color: var(--ink);
+  font: var(--paper-tool-font);
+}
+.paper-select-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.paper-select-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.paper-select-value time {
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.paper-select-arrow {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: currentColor;
+  transition: rotate 160ms var(--ui-ease, cubic-bezier(0.2, 0.78, 0.22, 1));
+}
+.paper-select-native {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  appearance: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.paper-select:focus-within .paper-select-arrow {
+  rotate: 180deg;
+  color: var(--ui-accent);
+}
+@media (hover: hover) {
+  .paper-select:hover .paper-select-trigger:not(:disabled),
+  .paper-select-trigger:is(:hover, :focus-visible, :active):not(:disabled) {
+    color: var(--ui-accent);
+    background: var(--paper-tool-hover);
+  }
+}
+.paper-select-trigger:focus-visible {
+  outline: 3px solid var(--ui-accent);
+  outline-offset: 3px;
+}
+.paper-select:has(.paper-select-native:focus:not(:disabled))
+  .paper-select-trigger {
+  color: var(--ui-accent);
+  background: var(--paper-tool-hover);
+}
+.paper-select:has(.paper-select-native:focus-visible) .paper-select-trigger {
+  outline: 3px solid var(--ui-accent);
+  outline-offset: 3px;
+}
+.paper-select-trigger[aria-expanded="true"]:not(:disabled),
+.paper-select-trigger[data-active]:not(:disabled) {
+  color: var(--ui-accent);
+  background: var(--paper-tool-tint);
+}
+.paper-select-trigger:disabled,
+.paper-select:has(.paper-select-native:disabled) .paper-select-trigger {
+  opacity: 0.45;
+  cursor: default;
+}
+@media (min-width: 681px) and (hover: hover) and (pointer: fine) {
+  .paper-select-trigger {
+    pointer-events: auto;
+  }
+  .paper-select-native {
+    display: none;
+  }
+  .paper-select:focus-within .paper-select-arrow {
+    rotate: none;
+    color: inherit;
+  }
+  .paper-select-trigger:is(:hover, :focus-visible) .paper-select-arrow {
+    color: var(--ui-accent);
+  }
+  .paper-select-trigger[aria-expanded="true"] .paper-select-arrow {
+    rotate: 180deg;
+    color: var(--ui-accent);
+  }
+  .paper-select-panel:not([hidden]) {
+    display: block;
+  }
+}
+.paper-select-panel {
+  position: fixed;
+  inset: auto;
+  z-index: 70;
+  display: none;
+  box-sizing: border-box;
+  inline-size: max-content;
+  min-inline-size: min(220px, calc(100vw - 16px));
+  max-inline-size: min(280px, calc(100vw - 16px));
+  max-block-size: min(340px, 56svh);
+  padding: 6px;
+  border: 1px solid var(--paper-tool-line);
+  border-radius: 10px;
+  background: var(--catalog-surface);
+  color: var(--ink);
+  box-shadow: var(--catalog-shadow);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ink) 26%, transparent) transparent;
+  animation: paper-select-in 170ms
+    var(--ui-ease, cubic-bezier(0.2, 0.78, 0.22, 1)) both;
+}
+[data-theme="night"] .paper-select-panel[data-page="writing"] {
+  --ink: #90b0ff;
+}
+.paper-select-panel[data-placement="above"] {
+  animation-name: paper-select-in-above;
+}
+.paper-select-panel::-webkit-scrollbar {
+  width: 8px;
+}
+.paper-select-panel::-webkit-scrollbar-track {
+  background: transparent;
+}
+.paper-select-panel::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ink) 26%, transparent);
+  background-clip: padding-box;
+}
+@keyframes paper-select-in {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+@keyframes paper-select-in-above {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+.paper-select-group-label {
+  padding: 8px 9px 4px;
+  color: var(--sub);
+  font: 600 12px/1.2 var(--ui-font);
+  letter-spacing: 0.04em;
+}
+.paper-select-group-label:first-child {
+  padding-top: 5px;
+}
+.paper-select-option {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.paper-select-option-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.paper-select-option small {
+  color: var(--sub);
+  font: 500 12px/1 var(--mono, Menlo, monospace);
+  font-variant-numeric: tabular-nums;
+}
+.paper-select-check {
+  width: 16px;
+  height: 16px;
+  visibility: hidden;
+}
+.paper-select-option[aria-selected="true"] {
+  color: var(--ui-accent);
+  background: var(--paper-tool-tint);
+}
+.paper-select-option[aria-selected="true"] .paper-select-check {
+  visibility: visible;
+}
+.paper-select-option[aria-selected="true"] small {
+  color: inherit;
+}
+.paper-select-option:is(:hover, :focus-visible):not([aria-selected="true"]):not(
+    :disabled
+  ) {
+  background: var(--paper-tool-hover);
+}
+.paper-select-option:focus-visible {
+  outline: 3px solid var(--ui-accent);
+  outline-offset: -2px;
+}
+.paper-select-option:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.paper-select-option:disabled:hover {
+  background: transparent;
+}
+.paper-select-panel .visually-hidden {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .paper-select-panel {
+    animation: none;
+  }
+  .paper-select-arrow {
+    transition: none;
+  }
+}

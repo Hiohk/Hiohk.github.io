@@ -1,4 +1,5 @@
 ---
+import PaperSelect from "./PaperSelect.astro";
 interface Props {
   id: string;
   label: string;
@@ -7,78 +8,6 @@ interface Props {
 const { id, label, options } = Astro.props;
 ---
 
-<div class="catalog-filter" data-catalog-filter>
-  <select id={id} class="catalog-control" aria-label={label}>
-    {options.map((option) => (
-      <option value={option.value} data-label={option.label}>
-        {option.label}（{option.count}）
-      </option>
-    ))}
-  </select>
-  <button
-    class="catalog-control filter-trigger"
-    type="button"
-    aria-label={`${label}：${options[0].label}`}
-    aria-haspopup="listbox"
-    aria-expanded="false"
-    aria-controls={`${id}-options`}
-    data-catalog-trigger
-  >
-    <span>{options[0].label}</span>
-  </button>
-  <svg
-    class="filter-chevron"
-    width="16"
-    height="16"
-    viewBox="0 0 16 16"
-    fill="none"
-    aria-hidden="true"
-  >
-    <path
-      d="m4 6 4 4 4-4"
-      stroke="currentColor"
-      stroke-width="1.5"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    />
-  </svg>
-  <div
-    id={`${id}-options`}
-    class="catalog-panel filter-options"
-    role="listbox"
-    aria-label={label}
-    data-catalog-panel
-    hidden
-  >
-    {options.map((option) => (
-      <button
-        type="button"
-        role="option"
-        aria-selected={option.value === ""}
-        tabindex="-1"
-        data-value={option.value}
-      >
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 16 16"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="m3.5 8 3 3 6-6"
-            stroke="currentColor"
-            stroke-width="1.6"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
-        <span>{option.label}</span>
-        <small>
-          {option.count}
-          <span class="visually-hidden"> 篇</span>
-        </small>
-      </button>
-    ))}
-  </div>
+<div class="catalog-filter">
+  <PaperSelect id={id} label={label} options={options} value="" />
 </div>

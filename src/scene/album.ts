@@ -1,4 +1,5 @@
 import { createGallery } from "./space";
+import { syncPaperSelect } from "../paper-select";
 import { moments, photoGroups } from "../data/life";
 const get = <T extends HTMLElement = HTMLElement>(selector: string) =>
   document.querySelector<T>(selector)!;
@@ -141,6 +142,7 @@ function show(next: number, dir = 0) {
   stage.ariaLabel = "放大查看：" + m.title;
   get(".calendar time").textContent = m.date.replaceAll("-", ".");
   month.value = m.date.slice(0, 7);
+  syncPaperSelect(month);
   get(".place").textContent = m.place;
   get(".legend strong").textContent = m.title;
   get("#photo-title").textContent = m.title;
@@ -214,6 +216,8 @@ function applyFilter() {
     option.disabled = !order.some((i) =>
       moments[i].date.startsWith(option.value),
     );
+  syncPaperSelect(month);
+  syncPaperSelect(filter);
   for (const control of document.querySelectorAll<HTMLElement>("[data-step]"))
     control.hidden = order.length === 1;
   const next = order.includes(index) ? index : order[0];
@@ -286,7 +290,9 @@ document.addEventListener("keydown", (e) => {
     e.metaKey ||
     info.open ||
     e.target instanceof HTMLSelectElement ||
-    e.target instanceof HTMLInputElement
+    e.target instanceof HTMLInputElement ||
+    (e.target instanceof Element &&
+      e.target.closest(".paper-select, .paper-select-panel"))
   )
     return;
   const dir =

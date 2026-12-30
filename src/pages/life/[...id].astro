@@ -1,5 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
+import PaperSelect from "../../components/PaperSelect.astro";
 import { moments, photoGroups } from "../../data/life";
 import "../../styles/life.css";
 export function getStaticPaths() {
@@ -74,29 +75,36 @@ const months = [...new Set(moments.map((m) => m.date.slice(0, 7)))];
       )}
     </button>
     <div class="legend">
-      <label class="calendar">
-        <time>{item.date.replaceAll("-", ".")}</time>⌄
-        <select aria-label="按月份回看">
-          {months.map((month) => (
-            <option value={month} selected={item.date.startsWith(month)}>
-              {month.replace("-", " 年 ")} 月
-            </option>
-          ))}
-        </select>
-      </label>
+      <PaperSelect
+        id="month"
+        label="按月份回看"
+        class="calendar"
+        variant="calendar"
+        dateText={item.date.replaceAll("-", ".")}
+        value={item.date.slice(0, 7)}
+        options={months.map((month) => ({
+          value: month,
+          label: month.replace("-", " 年 ") + " 月",
+        }))}
+      />
       <span class="place">{item.place}</span>
       <strong>{item.title}</strong>
       <div class="photo-tools">
-        <select id="album-filter" aria-label="按年份、地点或主题浏览">
-          <option value="">全部照片</option>
-          {photoGroups.map(({ key, label, values }) => (
-            <optgroup label={label}>
-              {[...new Set(values)].map((value) => (
-                <option value={`${key}:${value}`}>{value}</option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
+        <PaperSelect
+          id="album-filter"
+          label="按年份、地点或主题浏览"
+          value=""
+          options={[
+            { value: "", label: "全部照片" },
+            ...photoGroups.flatMap(({ key, label, values }) =>
+              [...new Set(values)].map((value) => ({
+                value: `${key}:${value}`,
+                label: value,
+                group: label,
+              })),
+            ),
+          ]}
+        />
         <button id="photo-info" aria-haspopup="dialog">
           照片信息
         </button>

@@ -1,3 +1,4 @@
+import { syncPaperSelect } from "../paper-select";
 const search = document.querySelector<HTMLInputElement>("#search")!;
 const results = document.querySelector<HTMLElement>("#results")!;
 const desk = document.querySelector<HTMLElement>(".desk")!;
@@ -9,27 +10,11 @@ const notebook = document.querySelector<HTMLButtonElement>("#notebook")!;
 const list = document.querySelector<HTMLButtonElement>("#list")!;
 const bar = document.querySelector<HTMLElement>(".catalog-bar")!;
 const feedback = document.querySelector<HTMLElement>("#feed-feedback")!;
-const nativeFilters = matchMedia("(max-width: 680px), (pointer: coarse)");
-const panels = [
-  ...bar.querySelectorAll<HTMLButtonElement>("[data-catalog-trigger]"),
-].map((trigger) => ({
-  trigger,
-  panel: document.getElementById(trigger.getAttribute("aria-controls")!)!,
-}));
-const filters = panels.flatMap((item) => {
-  const select = item.trigger.parentElement?.querySelector("select");
-  if (!select) return [];
-  return [
-    {
-      ...item,
-      select,
-      options: [
-        ...item.panel.querySelectorAll<HTMLButtonElement>("[role=option]"),
-      ],
-    },
-  ];
-});
-let opened: (typeof panels)[number] | undefined;
+const rssTrigger = bar.querySelector<HTMLButtonElement>("[data-catalog-trigger]")!;
+const rssPanel = document.getElementById(
+  rssTrigger.getAttribute("aria-controls")!,
+)!;
+let rssOpen = false;
 let listMode = false;
 const entries = [...results.querySelectorAll("a")].map((link) => ({
   link,
@@ -64,23 +49,8 @@ function render() {
   reset.hidden = !filtering;
   desk.hidden = showList;
   results.hidden = !showList;
-  for (const { select, trigger, options } of filters) {
-    const selected = select.selectedOptions[0];
-    const label = selected.dataset.label ?? selected.text;
-    trigger.querySelector("span")!.textContent = label;
-    trigger.setAttribute(
-      "aria-label",
-      `${select.getAttribute("aria-label")}：${label}`,
-    );
-    trigger.toggleAttribute("data-active", !!select.value);
-    select.toggleAttribute("data-active", !!select.value);
-    for (const option of options) {
-      option.setAttribute(
-        "aria-selected",
-        String(option.dataset.value === select.value),
-      );
-    }
-  }
+  syncPaperSelect(tag);
+  syncPaperSelect(year);
   if (!showList) return;
   let count = 0;
   for (const { link, title, meta, intro, body } of entries) {
@@ -156,102 +126,57 @@ clear.onclick = () => {
   change();
   search.focus();
 };
-function closePanel(restoreFocus = false) {
-  if (!opened) return;
-  const { trigger, panel } = opened;
-  opened = undefined;
-  trigger.setAttribute("aria-expanded", "false");
-  panel.hidden = true;
-  if (restoreFocus) trigger.focus();
+function closeRss(restoreFocus = false) {
+  if (!rssOpen) return;
+  rssOpen = false;
+  rssTrigger.setAttribute("aria-expanded", "false");
+  rssPanel.hidden = true;
+  if (restoreFocus) rssTrigger.focus();
 }
 
-function openPanel(item: (typeof panels)[number], last = false) {
-  closePanel();
-  if (item.panel.contains(feedback)) feedback.textContent = "";
-  opened = item;
-  item.trigger.setAttribute("aria-expanded", "true");
-  item.panel.hidden = false;
-  const target = last
-    ? item.panel.querySelector<HTMLElement>("[role=option]:last-child")
-    : item.panel.querySelector<HTMLElement>('[aria-selected="true"], h2');
-  target?.focus();
+function openRss() {
+  if (rssPanel.contains(feedback)) feedback.textContent = "";
+  rssOpen = true;
+  rssTrigger.setAttribute("aria-expanded", "true");
+  rssPanel.hidden = false;
+  rssPanel.querySelector<HTMLElement>("h2")?.focus();
 }
 
-for (const item of panels) {
-  item.trigger.onclick = () => {
-    if (opened === item) closePanel(true);
-    else openPanel(item);
-  };
-}
-
-for (const { trigger, panel, select, options } of filters) {
-  const item = panels.find((entry) => entry.trigger === trigger)!;
-  trigger.addEventListener("keydown", (event) => {
-    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-    event.preventDefault();
-    openPanel(item, event.key === "ArrowUp");
-  });
-  panel.addEventListener("keydown", (event) => {
-    if (event.key === "Tab") {
-      closePanel(true);
-      return;
-    }
-    const index = options.findIndex(
-      (option) => option === document.activeElement,
-    );
-    const positions: Record<string, number | undefined> = {
-      Home: 0,
-      End: options.length - 1,
-      ArrowDown: Math.min(index + 1, options.length - 1),
-      ArrowUp: Math.max(index - 1, 0),
-    };
-    const next = positions[event.key];
-    if (next === undefined) return;
-    event.preventDefault();
-    options[next]?.focus();
-  });
-  for (const option of options) {
-    option.onclick = () => {
-      select.value = option.dataset.value ?? "";
-      change();
-      closePanel(true);
-    };
-  }
-}
-
-nativeFilters.addEventListener("change", () => {
-  if (!nativeFilters.matches) return;
-  const filter = filters.find(({ trigger }) => trigger === opened?.trigger);
-  if (!filter) return;
-  const hadFocus =
-    filter.panel.contains(document.activeElement) ||
-    filter.trigger === document.activeElement;
-  closePanel();
-  if (hadFocus) filter.select.focus();
+rssTrigger.onclick = () => {
+  if (rssOpen) closeRss(true);
+  else openRss();
+};
+rssTrigger.addEventListener("keydown", (event) => {
+  if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+  event.preventDefault();
+  if (!rssOpen) openRss();
+});
+rssPanel.addEventListener("keydown", (event) => {
+  if (event.key === "Tab") closeRss(true);
 });
 
-function outsidePanel(event: Event) {
+function outsideRss(event: Event) {
   const target = event.target;
-  if (!opened || !(target instanceof Node)) return;
-  if (![opened.panel, opened.trigger].some((node) => node.contains(target)))
-    closePanel();
+  if (!rssOpen || !(target instanceof Node)) return;
+  if (![rssPanel, rssTrigger].some((node) => node.contains(target)))
+    closeRss();
 }
-document.addEventListener("pointerdown", outsidePanel);
-document.addEventListener("focusin", outsidePanel);
+document.addEventListener("pointerdown", outsideRss);
+document.addEventListener("focusin", outsideRss);
 document.addEventListener(
   "keydown",
   (event) => {
-    if (event.key !== "Escape" || !opened) return;
+    if (event.key !== "Escape" || !rssOpen) return;
     event.preventDefault();
     event.stopPropagation();
-    closePanel(true);
+    closeRss(true);
   },
   { capture: true },
 );
 
 const address = document.querySelector<HTMLInputElement>("#catalog-rss input")!;
 document.querySelector<HTMLButtonElement>("[data-catalog-close]")!.onclick =
-  () => closePanel(true);
+  () => closeRss(true);
 document.querySelector<HTMLButtonElement>("#copy-feed")!.onclick = async () => {
   try {
     await navigator.clipboard.writeText(address.value);
