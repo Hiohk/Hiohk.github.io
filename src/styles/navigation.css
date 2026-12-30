@@ -151,6 +151,7 @@ body:not(.work-site) :is(a, button, summary):focus-visible {
   z-index: 10;
 }
 #dock {
+  --dock-icon: min(10.5vw, 48px);
   display: flex;
   align-items: center;
   bottom: 16px;
@@ -382,7 +383,7 @@ body:not(.open) #dock a {
   transition-delay: 0s;
 }
 #dock i {
-  width: min(10.5vw, 48px);
+  width: var(--dock-icon);
   aspect-ratio: 1;
   display: grid;
   align-items: center;
@@ -436,7 +437,11 @@ body:not(.work-site):not(.open) #dock a {
 body:not(.work-site) #dock .fold {
   width: 44px;
   height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   flex: none;
+  align-self: flex-start;
+  margin-top: calc((var(--dock-icon) - 40px) / 2);
   border-radius: 50%;
   color: var(--ink);
 }
@@ -462,10 +467,20 @@ body:not(.work-site) #dock .fold:is(:hover, :focus-visible) {
   }
 }
 #dock button {
-  font: 22px/32px Arial;
-  border-left: 1px solid var(--hair);
+  display: grid;
+  place-items: center;
   width: 34px;
-  padding-bottom: 7px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+#dock .fold svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
 }
 @media (hover: hover) and (min-width: 801px) {
   #dock a span {

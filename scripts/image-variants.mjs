@@ -20,7 +20,8 @@ export async function imageVariants(publicDir) {
   }
   await resize("avatar", 576);
   await resize("avatar", 768);
-  for (const name of ["avatar", "orbit-0", "orbit-1", "orbit-2", "orbit-3"])
+  await resize("avatar", 384);
+  for (const name of ["orbit-0", "orbit-1", "orbit-2", "orbit-3"])
     await resize(name, 144);
   for (const name of await readdir(join(images, "life"))) {
     if (name.endsWith("-preview.webp"))
