@@ -8,7 +8,9 @@ import "../styles/studio.css";
 import "../styles/navigation.css";
 import SiteMusic from "../components/SiteMusic.astro";
 import { navigation } from "../data/site";
-const { title, active } = Astro.props;
+const { title, active, article } = Astro.props;
+const description =
+  article?.intro ?? "Hakliu · 全栈开发与 AI 探索，记录作品、技术文章与生活片段";
 const labels = ["作品", "文章", "生活碎片", "留言簿", "关于我"];
 ---
 
@@ -36,10 +38,19 @@ const labels = ["作品", "文章", "生活碎片", "留言簿", "关于我"];
     </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta
-      name="description"
-      content="Hakliu · 全栈开发与 AI 探索，记录作品、技术文章与生活片段"
-    />
+    <meta name="description" content={description} />
+    {article && (
+      <>
+        <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+        <meta property="og:type" content="article" />
+        <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).href} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:image" content={new URL("/images/avatar.webp", Astro.site).href} />
+        <meta property="article:published_time" content={article.date} />
+        <meta name="twitter:card" content="summary" />
+      </>
+    )}
     <meta name="robots" content="noindex" />
     <title>{title} · HAKLIU</title>
     <!-- Cloudflare Web Analytics -->

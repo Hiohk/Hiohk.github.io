@@ -192,8 +192,8 @@ import Footprints from "./Footprints.astro";
   .footer-top {
     display: grid;
     place-items: center;
-    width: 36px;
-    height: 36px;
+    min-width: 44px;
+    min-height: 44px;
     border: 1px solid #fff7;
     border-radius: 50%;
   }
@@ -209,7 +209,7 @@ import Footprints from "./Footprints.astro";
     order: 1;
   }
   .site-footer :global(.foot-trigger) {
-    min-height: 38px;
+    min-height: 44px;
   }
   @media (max-width: 540px) {
     :global(.home) .last-page .site-footer {

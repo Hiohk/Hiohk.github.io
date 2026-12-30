@@ -6,16 +6,17 @@ import "../../styles/writing.css";
 ---
 
 <Base title="文章目录" active="writing">
-  <input
-    slot="tools"
-    id="search"
-    type="search"
-    aria-label="搜索文章"
-    placeholder="搜索文章"
-  />
+  <div slot="tools" class="note-search">
+    <input id="search" type="search" aria-label="搜索文章" placeholder="搜索文章" />
+    <button id="clear-search" type="button" aria-label="清空搜索" hidden>
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M3 3l10 10M3 13L13 3" stroke="currentColor" stroke-width="1.6" />
+      </svg>
+    </button>
+  </div>
   <section id="results" hidden aria-label="搜索结果">
     {notes.map((n) => (
-      <a href={"/writing/" + n.slug + "/"}>
+      <a href={"/writing/" + n.slug + "/"} data-content={`${n.intro} ${n.md.rawContent()}`}>
         <strong>{n.title}</strong>
         <small>
           {n.tags} · {n.date}
@@ -29,14 +30,26 @@ import "../../styles/writing.css";
   <script>
     const search = document.querySelector<HTMLInputElement>("#search")!;
     const results = document.querySelector<HTMLElement>("#results")!;
-    search.oninput = () => {
+    const clear = document.querySelector<HTMLButtonElement>("#clear-search")!;
+    const entries = [...results.querySelectorAll("a")].map((link) => ({
+      link,
+      text: `${link.textContent} ${link.dataset.content}`.toLowerCase(),
+    }));
+    function filterNotes() {
       const q = search.value.trim().toLowerCase();
+      clear.hidden = !search.value;
       document.querySelector<HTMLElement>(".desk")!.hidden = !!q;
       results.hidden = !q;
-      for (const a of results.querySelectorAll("a"))
-        a.hidden = !a.textContent?.toLowerCase().includes(q);
+      for (const { link, text } of entries) link.hidden = !text.includes(q);
       results.querySelector("p")!.hidden =
         !!results.querySelector("a:not([hidden])");
+    }
+    search.oninput = filterNotes;
+    window.addEventListener("pageshow", filterNotes);
+    clear.onclick = () => {
+      search.value = "";
+      filterNotes();
+      search.focus();
     };
     search.onkeydown = (e) => e.stopPropagation();
   </script>

@@ -32,8 +32,36 @@ links.forEach(
 );
 window.addEventListener("scroll", update, { passive: true });
 window.addEventListener("resize", update);
-window.addEventListener("pageshow", update);
-update();
+const sizeKey = "hakliu.readerSize";
+const sizes = ["100%", "112%", "124%"];
+const prose = document.querySelector<HTMLElement>(".prose")!;
+const sizeButton = document.querySelector<HTMLButtonElement>("#size")!;
+let size = 0;
+function applySize() {
+  prose.style.fontSize = sizes[size];
+  sizeButton.ariaLabel = `循环切换正文字号，当前 ${sizes[size]}`;
+  update();
+}
+function restoreSize() {
+  try {
+    const saved = localStorage.getItem(sizeKey);
+    size = Math.max(0, sizes.indexOf(saved ?? ""));
+  } catch (error) {
+    console.warn("无法读取正文字号", error);
+  }
+  applySize();
+}
+sizeButton.onclick = () => {
+  size = (size + 1) % sizes.length;
+  applySize();
+  try {
+    localStorage.setItem(sizeKey, sizes[size]);
+  } catch (error) {
+    console.warn("无法保存正文字号", error);
+  }
+};
+window.addEventListener("pageshow", restoreSize);
+restoreSize();
 document.querySelectorAll("pre").forEach((pre) => {
   const button = document.createElement("button");
   const frame = document.createElement("div");

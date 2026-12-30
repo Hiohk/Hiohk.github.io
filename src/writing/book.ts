@@ -74,7 +74,7 @@ function flip(dir: number) {
 prev.onclick = () => flip(-1);
 next.onclick = () => flip(1);
 document.addEventListener("keydown", (e) => {
-  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (book.closest("[hidden]") || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
     e.preventDefault();
     flip(e.key === "ArrowLeft" ? -1 : 1);
