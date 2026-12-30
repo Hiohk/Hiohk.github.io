@@ -11,6 +11,7 @@ import { samples } from "../data/mail";
 import { getNotes } from "../data/notes";
 import Base from "../layouts/Base.astro";
 import { navigation, projects } from "../data/site";
+import { profile, showResume } from "../data/profile";
 import "../styles/orbit.css";
 const notes = await getNotes();
 const portrait = {
@@ -31,10 +32,12 @@ const titles = [
   "见字如面 · 示例",
   "你好，我是 Hakliu。",
 ];
-const cta = ["全部作品", "文章目录", "进入相册", "前往留言簿", "查看履历"];
+const aboutLabel = showResume ? "查看履历" : "关于我";
+const aboutLink = showResume ? "/about/#resume" : "/about/";
+const cta = ["全部作品", "文章目录", "进入相册", "前往留言簿", aboutLabel];
 ---
 
-<Base title="全栈开发与 AI">
+<Base title={profile.focus}>
   <link slot="preload" rel="preload" as="image" imagesrcset={portrait.srcset} imagesizes={portrait.sizes} fetchpriority="high" />
   <div class="opening" id="top">
     <section class="orbit hero">
@@ -105,13 +108,13 @@ const cta = ["全部作品", "文章目录", "进入相册", "前往留言簿", 
         <p>
           我是 Hakliu。
           <br />
-          用代码构建世界，也用心感受世界。
+          {profile.focus}。
         </p>
         <div class="actions">
           <a class="primary" href="/work/">
             查看作品
           </a>
-          <a href="/about/#resume">查看履历 ›</a>
+          <a href={aboutLink}>{aboutLabel} ›</a>
         </div>
       </div>
       <a href="#notes" class="scroll">
@@ -197,7 +200,7 @@ const cta = ["全部作品", "文章目录", "进入相册", "前往留言簿", 
                 <h3>
                   <a href="/about/">Hakliu ↗</a>
                 </h3>
-                <p>前端开发工程师，最近在用 Three.js 探索网页里的空间交互。</p>
+                <p>{profile.focus}。</p>
                 <p>React　/　TypeScript　/　WebGL</p>
               </div>
             )}
@@ -207,7 +210,7 @@ const cta = ["全部作品", "文章目录", "进入相册", "前往留言簿", 
               </span>
               <strong data-title={titles[i]}>{titles[i]}</strong>
               {i === 2 && <time>{prints[0].date}</time>}
-              <a href={"/" + slug + "/" + (i === 4 ? "#resume" : "")}>
+              <a href={i === 4 ? aboutLink : "/" + slug + "/"}>
                 {cta[i]} ↗
               </a>
             </div>

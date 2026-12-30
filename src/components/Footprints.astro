@@ -23,6 +23,11 @@ import "../styles/footprints.css";
         ×
       </button>
     </div>
+    <details class="privacy">
+      <summary>统计与隐私</summary>
+      <p>正式站启用统计时，浏览器用标签页内的时间戳减少重复计数。网站足迹只上报事件类别和作品编号，按日汇总，不记录访客身份。访问次数不等于人数。Cloudflare 可用 IP 限频。</p>
+      <p>若启用 Cloudflare Web Analytics，浏览器还会向 Cloudflare 发送页面地址、来源和性能数据。打开“不跟踪”（DNT）或全局隐私控制（GPC）可停止这两类上报。查看此面板仍会请求公开汇总。</p>
+    </details>
     <div class="period">
       <time>—</time>
       <div role="group" aria-label="时间范围">
@@ -118,3 +123,8 @@ import "../styles/footprints.css";
   </div>
 </dialog>
 <script src="../footprints.ts"></script>
+<style>
+  .privacy { margin: 1em 0; font-size: 14px; line-height: 1.7; color: var(--sub); }
+  .privacy summary { cursor: pointer; }
+  .privacy p { margin-top: .6em; }
+</style>

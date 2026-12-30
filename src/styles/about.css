@@ -171,10 +171,6 @@ main.about {
   letter-spacing: -0.035em;
   line-height: 1.4;
 }
-.row-title small {
-  font-size: 12px;
-  color: var(--sub);
-}
 .print-row {
   color: var(--blue);
   font-size: 14px;
@@ -225,6 +221,51 @@ main.about {
 .contribution {
   margin: 14px 6% 0 30%;
   color: inherit;
+}
+.tech-stack {
+  margin: 0;
+  font-size: 15px;
+}
+.tech-stack > div {
+  display: grid;
+  grid-template-columns: 10em minmax(0, 1fr);
+  gap: 22px;
+  break-inside: avoid;
+}
+.tech-stack > div + div {
+  margin-top: 16px;
+}
+.tech-stack dt {
+  font-weight: 600;
+}
+.tech-stack dd {
+  margin: 0;
+  color: var(--sub);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.personal-project {
+  font-size: 15px;
+}
+.personal-project h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  text-wrap: balance;
+}
+.personal-project strong {
+  white-space: nowrap;
+}
+.personal-project summary {
+  margin-top: 12px;
+  color: var(--blue);
+  cursor: pointer;
+}
+.personal-project ul {
+  margin: 12px 0 0;
+  padding-left: 1.25em;
+}
+.personal-project li + li {
+  margin-top: 8px;
 }
 .skill-list {
   display: flex;
@@ -280,6 +321,10 @@ main.about {
   }
 }
 @media (max-width: 900px) {
+  .tech-stack > div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
   .profile-hero {
     grid-template-columns: 1fr 40%;
   }
@@ -374,6 +419,9 @@ main.about {
   .print-row,
   .copy-contact,
   .profile-end,
+  .identity .greeting,
+  .personal-project summary,
+  .about .skills,
   .timeline i,
   #contact a[href^="/"] {
     display: none !important;
@@ -381,18 +429,76 @@ main.about {
   main.about {
     width: 100%;
     margin: 0;
+    padding: 0;
     color: black;
+  }
+  .about .contribution {
+    animation: none;
+    margin: 4px 0 0;
+    line-height: 1.45;
+  }
+  .about .identity {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 6px;
+  }
+  .about .identity h1 {
+    margin: 0;
+    font-size: 32px;
+  }
+  .about .identity .intro {
+    grid-column: 1 / -1;
+    font-size: 10pt;
+    line-height: 1.4;
+    color: inherit;
+  }
+  .about .identity .intro br {
+    display: none;
+  }
+  .about #contact {
+    grid-area: 1 / 2;
+    margin: 0;
+  }
+  .about .timeline summary {
+    display: flex;
+    gap: 18px;
+    font-size: 10.5pt;
+  }
+  .about .timeline summary :is(span, p) {
+    margin: 0;
+    color: inherit;
+  }
+  .tech-stack {
+    font-size: 10pt;
+    line-height: 1.35;
+  }
+  .tech-stack > div {
+    grid-template-columns: 10em minmax(0, 1fr);
+    gap: 12px;
+  }
+  .tech-stack > div + div {
+    margin-top: 4px;
+  }
+  .tech-stack dd {
+    color: inherit;
+  }
+  .about .personal-project {
+    font-size: 10pt;
+    line-height: 1.45;
+    break-inside: avoid;
+  }
+  .about .personal-project li + li {
+    margin-top: 4px;
   }
   .profile-hero,
   .cv-row {
     display: block;
-    padding: 15px 0;
+    padding: 8px 0;
   }
-  .identity h1 {
-    font-size: 42px;
-  }
-  .cv-row h2 {
-    margin-bottom: 16px;
+  .about .cv-row h2 {
+    margin-bottom: 8px;
+    font-size: 18px;
   }
   .timeline details {
     break-inside: avoid;

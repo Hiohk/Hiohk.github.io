@@ -7,6 +7,8 @@ import mdx from "@astrojs/mdx";
 import { fileURLToPath } from "node:url";
 import { imageVariants } from "./scripts/image-variants.mjs";
 export default defineConfig({
+  outDir:
+    process.env.SITE_RELEASE === "rehearsal" ? "./.astro/rehearsal" : "./dist",
   integrations: [
     mdx(),
     {

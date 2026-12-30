@@ -5,6 +5,8 @@ export const statsEndpoint =
     : "/api/stats";
 const token = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
 const disabled =
+  document.documentElement.dataset.analytics !== "enabled" ||
+  location.origin !== "https://hiohk.github.io" ||
   (import.meta.env.PUBLIC_STATIC_GUESTBOOK === "true" && !worker) ||
   import.meta.env.PUBLIC_DISABLE_STATS === "true" ||
   navigator.doNotTrack === "1" ||
@@ -38,9 +40,7 @@ function start() {
   if (document.visibilityState !== "visible") return;
   document.removeEventListener("visibilitychange", start);
   if (
-    import.meta.env.PROD &&
     token &&
-    !["localhost", "127.0.0.1", "[::1]"].includes(location.hostname) &&
     !document.querySelector("script[data-cf-beacon]")
   ) {
     const script = document.createElement("script");
