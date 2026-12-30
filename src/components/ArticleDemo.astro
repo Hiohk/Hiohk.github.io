@@ -1,0 +1,119 @@
+---
+const demos = {
+  spring: "调节阻尼和初速度，观察回弹",
+  orbit: "转动三维轨道，观察前后遮挡",
+  waveform: "在波形上定位一次短脉冲",
+  space: "改变透视距离和纸片角度",
+};
+const { slug } = Astro.props;
+---
+
+{slug in demos && (
+  <section class="experiment" data-demo={slug} hidden>
+    <strong>{demos[slug as keyof typeof demos]}</strong>
+    <button type="button">打开示例</button>
+    <div class="lab"></div>
+    <span role="status"></span>
+  </section>
+)}
+<script>
+  const demo = document.querySelector<HTMLElement>("[data-demo]");
+  if (demo) {
+    demo.hidden = false;
+    const button = demo.querySelector("button")!;
+    const lab = demo.querySelector<HTMLElement>(".lab")!;
+    const status = demo.querySelector<HTMLElement>("[role=status]")!;
+    button.onclick = async () => {
+      button.disabled = true;
+      status.textContent = "正在加载…";
+      try {
+        const { mount } = await import("../writing/demos");
+        await mount(lab, demo.dataset.demo!);
+        button.hidden = true;
+        status.textContent = "";
+        lab.querySelector("input")?.focus({ preventScroll: true });
+      } catch (error) {
+        console.error(error);
+        lab.replaceChildren();
+        button.disabled = false;
+        status.textContent = "示例加载失败，请重试。";
+      }
+    };
+  }
+</script>
+<style is:global>
+  .experiment {
+    margin: 2.4em 0;
+    border-block: 1px solid var(--line-soft);
+    padding-block: 20px;
+    font-size: 15px;
+  }
+  .experiment strong {
+    display: block;
+  }
+  .experiment button {
+    padding: 0;
+  }
+  .lab label {
+    display: grid;
+    grid-template-columns: 5em 1fr 5em;
+    align-items: center;
+    gap: 10px;
+  }
+  .lab input {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    margin: 0;
+    accent-color: var(--ui-accent);
+  }
+  .lab output {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .lab svg,
+  .lab canvas,
+  .lab .perspective {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3;
+    background: var(--paper);
+    margin: 14px 0;
+  }
+  .lab .perspective {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .perspective span {
+    grid-area: 1 / 1;
+    display: grid;
+    place-items: center;
+    height: 60%;
+    width: 36%;
+    color: white;
+    background: #214bc6;
+    transform-origin: left;
+    box-shadow: 4px 7px 18px #08184236;
+  }
+  .perspective span:first-child {
+    background: #7387b4;
+    translate: 8% -8%;
+  }
+  .lab .signal {
+    position: relative;
+    cursor: crosshair;
+  }
+  .signal i {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--ink);
+  }
+  .lab p {
+    color: var(--sub);
+    font-size: 14px;
+  }
+</style>

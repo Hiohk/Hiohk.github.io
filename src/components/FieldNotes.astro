@@ -1,6 +1,10 @@
 ---
 import Diagram from "./Diagram.astro";
-import { notes } from "../data/notes";
+import type { getNotes } from "../data/notes";
+interface Props {
+  notes: Awaited<ReturnType<typeof getNotes>>;
+}
+const { notes } = Astro.props;
 const [lead, ...others] = notes;
 ---
 

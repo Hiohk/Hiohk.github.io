@@ -1,58 +1,192 @@
 ---
 import Base from "../../layouts/Base.astro";
 import Diagram from "../../components/Diagram.astro";
-import { spreads, notes } from "../../data/notes";
+import CatalogFilter from "../../components/CatalogFilter.astro";
+import { getNotes, pageSize } from "../../data/notes";
 import "../../styles/writing.css";
+const notes = await getNotes();
+const spreads = Array.from(
+  { length: Math.ceil(notes.length / pageSize) },
+  (_, i) => notes.slice(i * pageSize, (i + 1) * pageSize),
+);
+function filterOptions(
+  all: string,
+  values: string[][],
+  format = (value: string) => value,
+) {
+  const counts = new Map<string, number>();
+  for (const group of values) {
+    for (const value of new Set(group))
+      counts.set(value, (counts.get(value) ?? 0) + 1);
+  }
+  return [
+    { value: "", label: all, count: notes.length },
+    ...Array.from(counts, ([value, count]) => ({
+      value,
+      label: format(value),
+      count,
+    })),
+  ];
+}
+const tags = filterOptions(
+  "全部标签",
+  notes.map((note) => note.tags.split(" / ")),
+);
+const years = filterOptions(
+  "全部年份",
+  notes.map((note) => [note.date.slice(0, 4)]),
+  (year) => `${year} 年`,
+);
+if (!Astro.site) throw new Error("显示 RSS 订阅地址需要配置站点地址");
+const feed = new URL("/rss.xml", Astro.site).href;
 ---
 
 <Base title="文章目录" active="writing">
   <div slot="tools" class="note-search">
-    <input id="search" type="search" aria-label="搜索文章" placeholder="搜索文章" />
+    <svg
+      class="search-icon"
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+    >
+      <circle cx="7" cy="7" r="4.25" stroke="currentColor" stroke-width="1.5" />
+      <path
+        d="m10.25 10.25 3 3"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+      />
+    </svg>
+    <input
+      id="search"
+      type="search"
+      aria-label="搜索文章"
+      placeholder="搜索文章"
+      aria-controls="results"
+    />
     <button id="clear-search" type="button" aria-label="清空搜索" hidden>
       <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-        <path d="M3 3l10 10M3 13L13 3" stroke="currentColor" stroke-width="1.6" />
+        <path
+          d="M3 3l10 10M3 13L13 3"
+          stroke="currentColor"
+          stroke-width="1.6"
+        />
       </svg>
     </button>
   </div>
-  <section id="results" hidden aria-label="搜索结果">
+  <div class="catalog-bar" hidden>
+    <div class="catalog-modes" role="group" aria-label="目录视图">
+      <button id="notebook" aria-pressed="true" type="button">
+        笔记本
+      </button>
+      <button id="list" aria-pressed="false" type="button">
+        列表
+      </button>
+    </div>
+    <CatalogFilter id="tag" label="按标签筛选" options={tags} />
+    <CatalogFilter id="year" label="年份归档" options={years} />
+    <div class="catalog-subscription">
+      <button
+        class="catalog-control"
+        type="button"
+        aria-label="订阅 RSS"
+        aria-expanded="false"
+        aria-controls="catalog-rss"
+        aria-haspopup="dialog"
+        data-catalog-trigger
+      >
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          aria-hidden="true"
+        >
+          <circle cx="3.5" cy="12.5" r="1" fill="currentColor" />
+          <path
+            d="M3.5 8a4.5 4.5 0 0 1 4.5 4.5M3.5 3.5a9 9 0 0 1 9 9"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+          />
+        </svg>
+        RSS
+      </button>
+      <section
+        id="catalog-rss"
+        class="catalog-panel"
+        role="dialog"
+        aria-labelledby="catalog-rss-title"
+        data-catalog-panel
+        hidden
+      >
+        <div class="subscription-heading">
+          <h2 id="catalog-rss-title" tabindex="-1">
+            订阅技术手记
+          </h2>
+          <button
+            type="button"
+            class="catalog-close"
+            aria-label="关闭订阅面板"
+            data-catalog-close
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="m4 4 8 8m0-8-8 8"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </div>
+        <p>将订阅地址添加到 RSS 阅读器，即可收到新文章。</p>
+        <div class="subscription-address">
+          <input type="url" aria-label="RSS 订阅地址" value={feed} readonly />
+          <button type="button" class="catalog-control" id="copy-feed">
+            复制地址
+          </button>
+        </div>
+        <div class="subscription-footer">
+          <a href="/rss.xml">查看 RSS 源</a>
+          <span id="feed-feedback" role="status"></span>
+        </div>
+      </section>
+    </div>
+  </div>
+  <section id="results" hidden aria-label="文章列表">
+    <div class="result-summary">
+      <output aria-live="polite" aria-atomic="true"></output>
+      <button id="reset-filters" type="button">
+        清空筛选
+      </button>
+    </div>
     {notes.map((n) => (
-      <a href={"/writing/" + n.slug + "/"} data-content={`${n.intro} ${n.md.rawContent()}`}>
+      <a
+        href={"/writing/" + n.slug + "/"}
+        data-content={n.body}
+        data-tags={n.tags}
+        data-year={n.date.slice(0, 4)}
+      >
         <strong>{n.title}</strong>
         <small>
-          {n.tags} · {n.date}
+          {n.tags} · {n.date} · {n.minutes} 分钟
         </small>
+        <p>{n.intro}</p>
       </a>
     ))}
     <p role="status" hidden>
-      没有匹配的文章
+      没有匹配的文章。试试其他关键词，或清空筛选。
     </p>
   </section>
-  <script>
-    const search = document.querySelector<HTMLInputElement>("#search")!;
-    const results = document.querySelector<HTMLElement>("#results")!;
-    const clear = document.querySelector<HTMLButtonElement>("#clear-search")!;
-    const entries = [...results.querySelectorAll("a")].map((link) => ({
-      link,
-      text: `${link.textContent} ${link.dataset.content}`.toLowerCase(),
-    }));
-    function filterNotes() {
-      const q = search.value.trim().toLowerCase();
-      clear.hidden = !search.value;
-      document.querySelector<HTMLElement>(".desk")!.hidden = !!q;
-      results.hidden = !q;
-      for (const { link, text } of entries) link.hidden = !text.includes(q);
-      results.querySelector("p")!.hidden =
-        !!results.querySelector("a:not([hidden])");
-    }
-    search.oninput = filterNotes;
-    window.addEventListener("pageshow", filterNotes);
-    clear.onclick = () => {
-      search.value = "";
-      filterNotes();
-      search.focus();
-    };
-    search.onkeydown = (e) => e.stopPropagation();
-  </script>
   <main class="desk">
     <h1 class="visually-hidden">文章目录</h1>
     <div class="book" aria-label="技术笔记本">
@@ -112,3 +246,4 @@ import "../../styles/writing.css";
   </main>
 </Base>
 <script src="../../writing/book.ts"></script>
+<script src="../../writing/catalog.ts"></script>

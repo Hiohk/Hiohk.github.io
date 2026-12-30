@@ -1,7 +1,7 @@
 ---
 title: 返回时，回到刚才那一页
 date: "2024-06-12"
-tags: History API / 导航
+tags: History API / 导航 / JavaScript
 intro: 从目录第二页进入一篇文章，再按返回键。读者期待看见的，当然还是刚才那一页。
 ---
 ## 两种动作

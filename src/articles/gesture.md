@@ -1,7 +1,7 @@
 ---
 title: 区分一次点击和一次拖动
 date: "2024-08-22"
-tags: Pointer Events / 交互
+tags: Pointer Events / 交互 / JavaScript
 intro: 手指离开玻璃时总会挪动一点。一个小小的距离阈值，可以让相册少打开许多张意外的照片。
 ---
 ## 按下时先不决定

@@ -1,22 +1,36 @@
 ---
 import Base from "../../layouts/Base.astro";
 import Diagram from "../../components/Diagram.astro";
-import { notes, pageSize } from "../../data/notes";
+import ArticleDemo from "../../components/ArticleDemo.astro";
+import { render } from "astro:content";
+import { getNotes, pageSize } from "../../data/notes";
 import "../../styles/writing.css";
 import "../../styles/reader.css";
-export function getStaticPaths() {
-  return notes.map(({ slug }, i) => ({ params: { slug }, props: { i } }));
+export async function getStaticPaths() {
+  const notes = await getNotes();
+  return notes.map(({ slug }, i) => ({
+    params: { slug },
+    props: { i, notes },
+  }));
 }
-const { i } = Astro.props;
+const { i, notes } = Astro.props;
 const note = notes[i],
   page = Math.floor(i / pageSize) + 1;
 const url = "/writing/" + (page > 1 ? "?page=" + page : "");
-const { Content, getHeadings } = note.md;
-const sections = getHeadings().filter((h) => h.depth === 2);
+const { Content, headings } = await render(note.entry);
+const sections = headings.filter((h) => h.depth === 2);
 const illustrated = ["orbit", "waveform", "spring", "space"].includes(
   note.slug,
 );
 const next = notes[(i + 1) % notes.length];
+const tags = note.tags.split(" / ");
+const related = notes
+  .filter(
+    (other) =>
+      other !== note &&
+      other.tags.split(" / ").some((tag) => tags.includes(tag)),
+  )
+  .slice(0, 2);
 ---
 
 <Base active="writing" title={note.title} article={note}>
@@ -59,9 +73,17 @@ const next = notes[(i + 1) % notes.length];
           <div class="byline">
             <time datetime={note.date}>{note.date.replaceAll("-", ".")}</time>
             　·　{note.tags}　·　{note.minutes} 分钟
+            {note.updated && (
+              <time datetime={note.updated}> · 更新于 {note.updated}</time>
+            )}
           </div>
           <h1 style={"view-transition-name:note-" + note.slug}>{note.title}</h1>
           <p class="lead">{note.intro}</p>
+          <div class="reader-tools">
+            <button id="resume-reading" class="paper-action" hidden></button>
+            <button id="copy-link" class="paper-action">复制文章链接</button>
+            <span role="status"></span>
+          </div>
         </div>
         {illustrated && (
           <button class="drawing" aria-label="放大技术插图">
@@ -75,6 +97,23 @@ const next = notes[(i + 1) % notes.length];
       <div class="prose">
         <Content />
       </div>
+      <ArticleDemo slug={note.slug} />
+      {related.length > 0 && (
+        <section class="related" aria-label="同标签文章">
+          <h2>同标签文章</h2>
+          {related.map((other) => (
+            <a href={`/writing/${other.slug}/`}>
+              {other.title}
+              <small>
+                {other.tags
+                  .split(" / ")
+                  .filter((tag) => tags.includes(tag))
+                  .join(" / ")}
+              </small>
+            </a>
+          ))}
+        </section>
+      )}
       <div class="endnotes">
         <a href={url}>← 文章目录</a>
         <a href={"/writing/" + next.slug + "/"}>

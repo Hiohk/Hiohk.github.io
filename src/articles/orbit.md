@@ -1,7 +1,7 @@
 ---
 title: 用 Three.js 搭建失重画廊
 date: "2025-01-06"
-tags: Three.js / WebGL
+tags: Three.js / WebGL / Motion
 intro: 物件停下之后，还要保留多少晃动？从一条椭圆轨道开始，看看首页的相机、信封和笔记本怎样在人物前后穿行。
 ---
 ## 先画一条轨道

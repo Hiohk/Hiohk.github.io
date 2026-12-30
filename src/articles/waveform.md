@@ -1,7 +1,7 @@
 ---
 title: 在浏览器中绘制音频波形
 date: "2024-12-20"
-tags: Web Audio / Canvas
+tags: Web Audio / Canvas / JavaScript
 intro: 一段三分钟的音频要塞进一千像素的时间轴。怎样让一次短促的鼓点在缩放时仍然清晰可见？
 ---
 ## 一个像素能装多少声音

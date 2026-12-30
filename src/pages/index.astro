@@ -8,10 +8,11 @@ import "../styles/home.css";
 import { prints } from "../data/life";
 import MailCard from "../components/MailCard.astro";
 import { samples } from "../data/mail";
-import { notes } from "../data/notes";
+import { getNotes } from "../data/notes";
 import Base from "../layouts/Base.astro";
 import { navigation, projects } from "../data/site";
 import "../styles/orbit.css";
+const notes = await getNotes();
 const descriptions = [
   "展开作品夹",
   "翻开笔记本",
@@ -211,7 +212,7 @@ const cta = ["全部作品", "文章目录", "进入相册", "前往留言簿", 
     </section>
   </div>
   <main>
-    <FieldNotes />
+    <FieldNotes notes={notes} />
     <ReadingShelf />
     <PhotoRoll />
   </main>

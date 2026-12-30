@@ -3,7 +3,9 @@ const attachMail = (server) => {
   server.middlewares.use(mailHandler());
 };
 import { defineConfig } from "astro/config";
+import mdx from "@astrojs/mdx";
 export default defineConfig({
+  integrations: [mdx()],
   site: "https://hiohk.github.io",
   markdown: {
     shikiConfig: {
@@ -36,6 +38,8 @@ export default defineConfig({
         configurePreviewServer: attachMail,
       },
     ],
-    optimizeDeps: { include: ["three", "gsap"] },
+    optimizeDeps: {
+      include: ["three", "three/addons/renderers/SVGRenderer.js", "gsap"],
+    },
   },
 });
