@@ -35,7 +35,7 @@ const related = notes
 
 <Base active="writing" title={note.title} article={note}>
   <Fragment slot="tools">
-    <a href={url}>← 文章目录</a>
+    <a href={url} data-catalog-return>← 文章目录</a>
     <button aria-label="循环切换正文字号" id="size">
       Aa
     </button>
@@ -48,7 +48,7 @@ const related = notes
   ></progress>
   <main class="reader">
     <aside>
-      <a href={url} class="back-notes">
+      <a href={url} class="back-notes" data-catalog-return>
         ←　文章目录
       </a>
       <details>
@@ -113,7 +113,7 @@ const related = notes
         </section>
       )}
       <div class="endnotes">
-        <a href={url}>← 文章目录</a>
+        <a href={url} data-catalog-return>← 文章目录</a>
         <a href={"/writing/" + next.slug + "/"}>
           <small>下一篇</small>
           {next.title} ↗

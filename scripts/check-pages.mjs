@@ -92,6 +92,15 @@ try {
     await capture("reader");
     await page.click(".experiment > button");
     await page.waitForSelector(".lab svg path");
+    await page.click(".endnotes [data-catalog-return]");
+    await page.waitForSelector("#results mark");
+    assert.equal(await page.inputValue("#search"), "临界阻尼");
+    await page.route("**/images/life/*-preview.webp", (route) => route.abort());
+    await page.goto("/life/");
+    await page.waitForFunction(() => {
+      const photo = document.querySelector(".exposure img");
+      return photo?.naturalWidth && photo.src.endsWith("-256.webp");
+    });
     assert.deepEqual(errors, []);
     await page.close();
   }

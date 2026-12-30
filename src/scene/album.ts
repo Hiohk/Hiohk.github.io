@@ -85,11 +85,24 @@ function upgrade(node: HTMLImageElement, src: string) {
   };
   full.src = src;
 }
+function keepThumbnail(image: HTMLImageElement, photo: (typeof moments)[number]) {
+  const fallback = () => {
+    if (image.getAttribute("src") !== photo.preview) return;
+    console.warn("预览图加载失败，改用缩略图", photo.preview);
+    image.src = photo.thumbnail;
+  };
+  image.addEventListener("error", fallback, { once: true });
+  // The server-rendered first photo may have failed before this script ran.
+  if (image.complete && !image.naturalWidth) fallback();
+}
+const initialPhoto = stage.querySelector("img");
+if (initialPhoto) keepThumbnail(initialPhoto, moments[index]);
 function render(target: HTMLElement, dir: number) {
   const m = moments[index];
   const node = m.src ? new Image() : document.createElement("span");
   if (node instanceof HTMLImageElement) {
     node.src = m.preview;
+    keepThumbnail(node, m);
     node.alt = m.alt;
     if (target === light) node.onload = transform;
   } else {

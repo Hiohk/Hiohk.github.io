@@ -1,3 +1,8 @@
+const source = document.referrer && new URL(document.referrer);
+if (source && source.origin === location.origin && source.pathname === "/writing/" && source.search) {
+  for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-catalog-return]"))
+    link.search = source.search;
+}
 const progress =
   document.querySelector<HTMLProgressElement>(".reading-progress")!;
 const toc = document.querySelector<HTMLDetailsElement>(".reader details")!;
