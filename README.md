@@ -108,14 +108,14 @@ npm run preview
 
 默认构建为**公开预览**：保持 `SITE_RELEASE` 未设置或设为 `preview`，无需更改审核状态即可重新部署。所有页面 `noindex`，`robots.txt` 禁止抓取，`sitemap.xml` 不列出网址，不上报访问事件；已配置的留言服务和公开足迹查询仍可用。
 
-`profile.reviewed` 为 `false` 时，构建产物不输出工作经历、技术栈清单、教育经历、个人项目、邮箱和简历下载入口。首页改为链接「关于我」，保留技术实践和公开 GitHub 链接。通过 `npm run dev` 在本机审阅完整履历，不要对外暴露开发服务器。`noindex` 不是访问控制：推送会公开仓库源码与提交历史；站点作品、照片、文章、分享图和 RSS 也可直接访问。不要提交机密数据或将私密文件放入 `public/`。
+`profile.reviewed` 已设为 `true`，表示本人已确认公开**精简履历**：构建产物会展示 2023.07 至今的工作经历、经核实的精简技术栈、技术实践、Laya 个人项目与 96.6% / 95.5% 指标；不输出未确认的教育经历与泛化技术项；联系方式与简历入口仅在配置后显示，未配置时保留留言和打印入口。`profile.reviewed` 与搜索引擎收录相互独立：前者只控制履历是否公开，后者仍由 `SITE_RELEASE` 控制；保持默认或 `preview` 时全站仍是 `noindex`，`robots.txt` 禁止抓取，`sitemap.xml` 不列出网址。`noindex` 不是访问控制：推送会公开仓库源码与提交历史；站点作品、照片、文章、分享图和 RSS 也可直接访问。不要提交机密数据或将私密文件放入 `public/`。
 
-本机运行 `SITE_RELEASE=rehearsal PUBLIC_STATIC_GUESTBOOK=true npm run build`，模拟开放收录，产物隔离在 `.astro/rehearsal/`，不上传 Pages。此模式仍禁用统计，待确认的履历与 404 保留 `noindex`，不进入站点地图。草稿不会生成详情、RSS 条目或分享图。文章封面在构建时由 Sharp 与本地 Noto Sans SC 生成，不需要访客加载字体。
+本机运行 `SITE_RELEASE=rehearsal PUBLIC_STATIC_GUESTBOOK=true npm run build`，模拟开放收录，产物隔离在 `.astro/rehearsal/`，不上传 Pages。此模式仍禁用统计，404 保留 `noindex`；已确认的简历与文章按模拟收录策略进入站点，但仍不会上传 Pages。草稿不会生成详情、RSS 条目或分享图。文章封面在构建时由 Sharp 与本地 Noto Sans SC 生成，不需要访客加载字体。
 
 开放收录前：
 
-1. 本人确认公开署名、GitHub 账号、简介、项目归属、文章和相册授权，核实联系方式、履历下载地址与统计选择。未配置邮箱和简历文件时保留留言和打印入口。
-2. 本人核实工作经历、个人项目指标和全部公开资料后，才将 `src/data/profile.ts` 中的 `profile.reviewed` 设为 `true`。未确认或工作经历不完整时 `SITE_RELEASE=approved` 会中止构建。
+1. 核对公开署名、GitHub 账号、简介、项目归属、文章和相册授权，核实联系方式、履历下载地址与统计选择。未配置邮箱和简历文件时保留留言和打印入口。
+2. 已由本人确认公开精简履历，`src/data/profile.ts` 中的 `profile.reviewed` 为 `true`；后续如履历有变更，应重新确认并检查构建输出。未确认或工作经历不完整时 `SITE_RELEASE=approved` 会中止构建。
 3. 获本人明确批准后才将 Pages 仓库变量 `SITE_RELEASE` 设为小写 `approved`，重新运行发布工作流。核对线上 `/robots.txt`、`/sitemap.xml`、`/rss.xml`、文章分享图和未知网址的 404 响应。撤回时清空变量并重新构建发布；已被索引的地址不一定立即消失。
 
 推送到 `main` 后，GitHub Actions 会运行类型检查、构建并发布到 GitHub Pages。正式留言功能由独立 Worker 提供；网站构建需要配置以下 **Repository variables**：
