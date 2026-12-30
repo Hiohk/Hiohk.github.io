@@ -79,9 +79,19 @@ const feed = new URL("/rss.xml", Astro.site).href;
   <div class="catalog-bar" hidden>
     <div class="catalog-modes" role="group" aria-label="目录视图">
       <button id="notebook" aria-pressed="true" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M6.5 3.5h12v17h-12a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Zm0 0v17M9.5 8h6M9.5 12h6M9.5 16h3.5"
+          />
+        </svg>
         笔记本
       </button>
       <button id="list" aria-pressed="false" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M8 6h11.5M8 12h11.5M8 18h11.5M4 6h.01M4 12h.01M4 18h.01"
+          />
+        </svg>
         列表
       </button>
     </div>

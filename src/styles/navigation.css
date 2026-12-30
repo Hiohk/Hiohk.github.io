@@ -26,9 +26,14 @@ body:not(.work-site) {
   --menu-time: 0.32s;
   --ui-accent: #164bc4;
   --ui-gap: clamp(8px, 1vw, 16px);
+  --topbar-pill: var(--glass);
+  --topbar-pill-line: color-mix(in srgb, var(--ink) 14%, transparent);
+  --topbar-pill-hover: color-mix(in srgb, var(--ui-accent) 12%, var(--glass));
+  --topbar-pill-shadow: 0 2px 10px #0b1f4714;
 }
 [data-theme="night"] body:not(.work-site) {
   --ui-accent: #a4c5ff;
+  --topbar-pill-shadow: 0 2px 12px #0007;
 }
 body:not(.work-site) :is(header .tools, .turns, .browse, .switcher) {
   gap: var(--ui-gap);
@@ -686,12 +691,24 @@ header .tools button {
 body header .tools b {
   font: 600 16px Arial;
 }
-body header .tools a[aria-label],
-#expand-photo {
+body header .tools a[aria-label] {
   font: 24px/38px Arial;
   width: 38px;
   padding: 0;
   text-align: center;
+}
+#expand-photo {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+#expand-photo svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
 }
 #results {
   width: min(90%, 1120px);
@@ -723,12 +740,50 @@ body .case .case-top,
   header .tools b {
     display: none;
   }
-  body header .tools a[aria-label],
-  #expand-photo {
+  body header .tools a[aria-label] {
     width: 30px;
     line-height: 32px;
   }
-  body header .album-controls button svg {
-    display: none;
+}
+
+/* Shared secondary topbar controls: a glass pill readable on every page. */
+body:not(.work-site) header :is(#theme-toggle, .tools > button, .tools > a) {
+  background: var(--topbar-pill);
+  border: 1px solid var(--topbar-pill-line);
+  color: var(--ink);
+  box-shadow: var(--topbar-pill-shadow);
+  backdrop-filter: blur(16px) saturate(1.15);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+}
+body:not(.work-site)
+  header
+  :is(#theme-toggle, .tools > button, .tools > a):is(
+    :hover,
+    :focus-visible
+  ):not(:disabled) {
+  color: var(--ui-accent);
+  background: var(--topbar-pill-hover);
+  border-color: color-mix(in srgb, var(--ui-accent) 35%, transparent);
+  text-decoration: none;
+}
+body:not(.work-site) header #theme-toggle[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--ui-accent) 30%, transparent);
+}
+body:not(.work-site) header :is(#theme-toggle, .tools > button, .tools > a):disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.work-site) header :is(#theme-toggle, .tools > button, .tools > a) {
+    transition:
+      background-color 160ms,
+      color 160ms,
+      border-color 160ms,
+      scale 140ms var(--ui-ease);
+  }
+  body:not(.work-site)
+    header
+    :is(#theme-toggle, .tools > button, .tools > a):active:not(:disabled) {
+    scale: 0.96;
   }
 }

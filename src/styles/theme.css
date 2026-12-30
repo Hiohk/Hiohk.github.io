@@ -99,7 +99,7 @@ html[data-reveal]:has(body:not(.work-site))::view-transition-new(root) {
 }
 body:not(.work-site) #theme-toggle[aria-pressed="true"] {
   color: var(--ui-accent);
-  background: var(--paper);
+  background: var(--topbar-pill-hover);
 }
 @keyframes light-wave {
   from {

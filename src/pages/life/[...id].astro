@@ -15,7 +15,17 @@ const months = [...new Set(moments.map((m) => m.date.slice(0, 7)))];
 
 <Base title={item.title + " · 生活碎片"} active="life">
   <button slot="tools" aria-label="放大照片" id="expand-photo">
-    ⛶
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.6"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5" />
+    </svg>
   </button>
   <script>
     document.querySelector<HTMLButtonElement>("#expand-photo")!.onclick = () =>

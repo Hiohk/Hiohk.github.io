@@ -82,11 +82,25 @@
   cursor: pointer;
 }
 .catalog-modes button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
   padding: 0 9px;
+}
+.catalog-modes svg {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .catalog-modes [aria-pressed="true"] {
   color: var(--ui-accent);
-  text-decoration: underline 2px;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
   text-underline-offset: 6px;
 }
 .catalog-bar .catalog-control {
@@ -96,19 +110,34 @@
   padding: 0 9px;
   white-space: nowrap;
 }
-.catalog-bar :is(button:hover, select:hover, [aria-expanded="true"], [data-active], a:hover),
+.catalog-bar
+  :is(button, select):is(
+    :hover,
+    :focus-visible,
+    [aria-expanded="true"],
+    [data-active]
+  ),
 .result-summary button,
 .writing-site :is(.paper-action, .experiment button) {
   color: var(--ui-accent);
 }
-.catalog-bar :is(.catalog-control, .catalog-modes button):hover {
+.catalog-bar :is(.catalog-control, .catalog-modes button):is(:hover, :focus-visible, :active) {
   background: var(--paper-tool-hover);
 }
-.catalog-bar :is([aria-expanded="true"], [data-active], .catalog-control:hover) + .filter-chevron {
+.catalog-bar :is([aria-expanded="true"], [data-active]) {
+  background: var(--paper-tool-tint);
+}
+.catalog-bar
+  :is([aria-expanded="true"], [data-active], .catalog-control:is(:hover, :focus-visible))
+  + .filter-chevron {
   color: var(--ui-accent);
 }
+.catalog-bar :is(button, select):disabled {
+  color: var(--sub);
+  cursor: default;
+}
 .writing-site :is(.paper-action, .experiment button):enabled:is(:hover, :focus-visible),
-.result-summary button:hover {
+.result-summary button:is(:hover, :focus-visible) {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -129,7 +158,10 @@
   appearance: none;
   text-overflow: ellipsis;
 }
-.catalog-filter select:focus-visible,
+.catalog-filter select:focus-visible {
+  outline: 3px solid var(--ui-accent);
+  outline-offset: 2px;
+}
 .subscription-address input:focus-visible {
   outline: 2px solid var(--ui-accent);
   outline-offset: 1px;
