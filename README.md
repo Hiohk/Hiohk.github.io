@@ -105,6 +105,16 @@ npm run preview
 
 ## 部署
 
+默认构建为**预览**：所有页面 `noindex`，`robots.txt` 禁止抓取，`sitemap.xml` 不列出网址，不上报访问事件。预览不等于私密：推送 `main` 仍会公开静态页面、分享图和 RSS。不要把未获授权的资料写进仓库。
+
+本机运行 `SITE_RELEASE=rehearsal PUBLIC_STATIC_GUESTBOOK=true npm run build`，模拟开放收录，产物隔离在 `.astro/rehearsal/`，不上传 Pages。此模式仍禁用统计，示例履历与 404 保留 `noindex`，不进入站点地图。草稿不会生成详情、RSS 条目或分享图。文章封面在构建时由 Sharp 与本地 Noto Sans SC 生成，不需要访客加载字体。
+
+开放收录前：
+
+1. 本人确认公开署名、GitHub 账号、简介、项目归属、文章和相册授权，核实联系方式、履历下载地址与统计选择。未配置邮箱和简历文件时保留留言和打印入口。
+2. 在 `src/data/profile.ts` 的 `verifiedRoles` 填入已核实的经历，勿复制样例。仍为示例时 `SITE_RELEASE=approved` 会中止构建。
+3. 获本人明确批准后才将 Pages 仓库变量 `SITE_RELEASE` 设为小写 `approved`，重新运行发布工作流。核对线上 `/robots.txt`、`/sitemap.xml`、`/rss.xml`、文章分享图和未知网址的 404 响应。撤回时清空变量并重新构建发布；已被索引的地址不一定立即消失。
+
 推送到 `main` 后，GitHub Actions 会运行类型检查、构建并发布到 GitHub Pages。正式留言功能由独立 Worker 提供；网站构建需要配置以下 **Repository variables**：
 
 | 变量 | 用途 |
@@ -153,7 +163,7 @@ npm run preview
 
 ### 网站访问统计
 
-首页页脚显示累计页面浏览次数；“网站足迹”面板可查看访问、页面浏览、作品浏览等每日汇总。统计由 Cloudflare Worker 写入 D1，不保存原始访问记录或访客标识，并遵守 DNT/GPC。浏览次数不等于独立访客人数。
+首页“网站足迹”面板可查看访问、页面浏览、作品浏览、履历查看和 GitHub 点击的每日汇总。正式站用 sessionStorage 在当前标签页去重；Worker 可按 IP 限频，D1 只存日期、事件类别和计数，不保存原始访问记录或访客标识。浏览次数不等于独立访客人数。
 
 首次部署或 D1 尚未初始化时，先创建数据库并将 Wrangler 返回的 `database_id` 填入 `wrangler.issues.jsonc` 与 `wrangler.jsonc`，再应用 migrations 并部署 Worker：
 
@@ -163,7 +173,7 @@ npm run issues:migrate
 npm run issues:deploy
 ```
 
-GitHub Pages 构建沿用 `PUBLIC_POSTCARD_WORKER` Repository variable，将统计请求发送到留言 Worker；`PUBLIC_DISABLE_STATS=true` 可关闭统计埋点。Cloudflare Web Analytics 则在 Cloudflare 控制台查看，不会被公开 API 暴露。
+仅在 `https://hiohk.github.io` 的正式构建配置 `PUBLIC_POSTCARD_WORKER` 后才上报；另设仓库变量 `PUBLIC_CF_ANALYTICS_TOKEN` 可启用 Cloudflare Web Analytics（页面地址、来源、性能数据，单独在控制台查看）。`PUBLIC_DISABLE_STATS=true`、DNT 或 GPC 均阻止两类上报。打开面板仍会读取公开汇总。留言审核、Turnstile 和托管服务的请求处理与访问计数相互独立。
 
 ## 其他部署模式
 

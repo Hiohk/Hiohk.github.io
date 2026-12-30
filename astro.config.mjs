@@ -5,6 +5,8 @@ const attachMail = (server) => {
 import { defineConfig } from "astro/config";
 import mdx from "@astrojs/mdx";
 export default defineConfig({
+  outDir:
+    process.env.SITE_RELEASE === "rehearsal" ? "./.astro/rehearsal" : "./dist",
   integrations: [mdx()],
   site: "https://hiohk.github.io",
   markdown: {
