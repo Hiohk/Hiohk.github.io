@@ -1,9 +1,10 @@
 ---
 import Base from "../layouts/Base.astro";
 import { prints } from "../data/life";
-import { profile, skills, techStack } from "../data/profile";
+import { profile, showResume, skills, techStack } from "../data/profile";
 import "../styles/life.css";
 import "../styles/about.css";
+const email = showResume ? profile.email : "";
 ---
 
 <Base title="关于我" active="about">
@@ -11,7 +12,7 @@ import "../styles/about.css";
     <a data-github href={profile.github} target="_blank" rel="noopener">
       GitHub ↗
     </a>
-    <button onclick="window.print()">打印履历</button>
+    {showResume && <button onclick="window.print()">打印履历</button>}
   </Fragment>
   <main class="about">
     <div class="profile-hero">
@@ -39,17 +40,13 @@ import "../styles/about.css";
           Hakliu<span>.</span>
         </h1>
         <p class="intro">
-          一名前端开发工程师，喜欢研究交互，也喜欢摄影。
+          {profile.focus}。
           <br />
           最近在用 <a href="/writing/orbit/">Three.js</a> 做空间交互，偶尔也去
           <a href="/life/">街上拍照</a>。
         </p>
         <section id="contact" aria-label="联系方式">
-          <a
-            href={
-              profile.email ? "mailto:" + profile.email : "/guestbook/#write"
-            }
-          >
+          <a href={email ? "mailto:" + email : "/guestbook/#write"}>
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -59,7 +56,7 @@ import "../styles/about.css";
             >
               <path d="M2 4h20v16H2zM2 5l10 8L22 5" />
             </svg>
-            {profile.email || "写张明信片"}
+            {email || "写张明信片"}
           </a>
           <a
             data-github
@@ -74,9 +71,9 @@ import "../styles/about.css";
           </a>
           <button
             class="copy-contact"
-            data-value={profile.email || profile.github}
-            aria-label={profile.email ? "复制邮箱" : "复制 GitHub 地址"}
-            title={profile.email ? "复制邮箱" : "复制 GitHub 地址"}
+            data-value={email || profile.github}
+            aria-label={email ? "复制邮箱" : "复制 GitHub 地址"}
+            title={email ? "复制邮箱" : "复制 GitHub 地址"}
           >
             <svg
               viewBox="0 0 24 24"
@@ -93,46 +90,50 @@ import "../styles/about.css";
       </div>
     </div>
     <div class="profile-content">
-      <section class="cv-row" id="resume">
-        <div class="row-title">
-          <h2>工作经历</h2>
-          <div class="print-row">
-            {profile.resume ? (
-              <a href={profile.resume} download>
-                下载简历 ↗
-              </a>
-            ) : (
-              <button id="print">打印履历 ↗</button>
-            )}
-          </div>
-        </div>
-        <div class="timeline">
-          {profile.roles.map((role) => (
-            <details open>
-              <summary>
-                <span>{role.period}</span>
-                <b>{role.title}</b>
-                <i aria-hidden="true"></i>
-                <p>{role.summary}</p>
-              </summary>
-              <div class="contribution">
-                <p>{role.detail}</p>
+      {showResume && (
+        <>
+          <section class="cv-row" id="resume">
+            <div class="row-title">
+              <h2>工作经历</h2>
+              <div class="print-row">
+                {profile.resume ? (
+                  <a href={profile.resume} download>
+                    下载简历 ↗
+                  </a>
+                ) : (
+                  <button id="print">打印履历 ↗</button>
+                )}
               </div>
-            </details>
-          ))}
-        </div>
-      </section>
-      <section class="cv-row" id="tech-stack">
-        <h2>技术栈</h2>
-        <dl class="tech-stack">
-          {techStack.map(([category, tools]) => (
-            <div>
-              <dt>{category}</dt>
-              <dd>{tools}</dd>
             </div>
-          ))}
-        </dl>
-      </section>
+            <div class="timeline">
+              {profile.roles.map((role) => (
+                <details open>
+                  <summary>
+                    <span>{role.period}</span>
+                    <b>{role.title}</b>
+                    <i aria-hidden="true"></i>
+                    <p>{role.summary}</p>
+                  </summary>
+                  <div class="contribution">
+                    <p>{role.detail}</p>
+                  </div>
+                </details>
+              ))}
+            </div>
+          </section>
+          <section class="cv-row" id="tech-stack">
+            <h2>技术栈</h2>
+            <dl class="tech-stack">
+              {techStack.map(([category, tools]) => (
+                <div>
+                  <dt>{category}</dt>
+                  <dd>{tools}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        </>
+      )}
       <section class="cv-row skills">
         <h2>技术实践</h2>
         <div>
@@ -154,23 +155,43 @@ import "../styles/about.css";
           ))}
         </div>
       </section>
-      <section class="cv-row personal-project">
-        <h2>个人项目</h2>
-        <div>
-          <h3>中文对话意图识别模型微调与服务化实践</h3>
-          <p>基于开源决策模型 Laya 微调中文多类别意图识别模型。独立测试集准确率 <strong>96.6%</strong>，宏平均 F1 <strong>95.5%</strong>。</p>
-          <details>
-            <summary>训练、服务与部署细节</summary>
-            <ul>
-              <li><b>数据与微调：</b>用 Python 清洗原始对话，统一类别标签并分层切分数据，用官方训练工具微调，在独立测试集上评估。</li>
-              <li><b>推理服务：</b>用 laya-serve 封装 HTTP 接口，支持 Bearer Token 鉴权、单条与批量推理、健康检查和模型路由配置。客户端可直接提交 JSON。</li>
-              <li><b>离线部署：</b>用 Docker 与 Docker Compose 实现离线部署，编写一键脚本完成镜像构建与导入、断网自检、启停、日志查看和健康检查。解决跨平台镜像架构、NVIDIA 驱动与 CUDA 版本不匹配及离线镜像分片传输校验问题。</li>
-              <li><b>自动化评估：</b>编写脚本读取 JSONL 或 CSV 测试集，批量调用接口，输出准确率、各类别指标、混淆矩阵和错例明细，核对线上接口结果与训练报告的一致性。</li>
-            </ul>
-          </details>
-        </div>
-      </section>
-      {profile.education.length > 0 && (
+      {showResume && (
+        <section class="cv-row personal-project">
+          <h2>个人项目</h2>
+          <div>
+            <h3>中文对话意图识别模型微调与服务化实践</h3>
+            <p>
+              基于开源决策模型 Laya 微调中文多类别意图识别模型。独立测试集准确率{" "}
+              <strong>96.6%</strong>，宏平均 F1 <strong>95.5%</strong>。
+            </p>
+            <details>
+              <summary>训练、服务与部署细节</summary>
+              <ul>
+                <li>
+                  <b>数据与微调：</b>用 Python
+                  清洗原始对话，统一类别标签并分层切分数据，用官方训练工具微调，在独立测试集上评估。
+                </li>
+                <li>
+                  <b>推理服务：</b>用 laya-serve 封装 HTTP 接口，支持 Bearer
+                  Token
+                  鉴权、单条与批量推理、健康检查和模型路由配置。客户端可直接提交
+                  JSON。
+                </li>
+                <li>
+                  <b>离线部署：</b>用 Docker 与 Docker Compose
+                  实现离线部署，编写一键脚本完成镜像构建与导入、断网自检、启停、日志查看和健康检查。解决跨平台镜像架构、NVIDIA
+                  驱动与 CUDA 版本不匹配及离线镜像分片传输校验问题。
+                </li>
+                <li>
+                  <b>自动化评估：</b>编写脚本读取 JSONL 或 CSV
+                  测试集，批量调用接口，输出准确率、各类别指标、混淆矩阵和错例明细，核对线上接口结果与训练报告的一致性。
+                </li>
+              </ul>
+            </details>
+          </div>
+        </section>
+      )}
+      {showResume && profile.education.length > 0 && (
         <section class="cv-row">
           <h2>教育</h2>
           <div>

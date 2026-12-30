@@ -28,7 +28,7 @@ if (
 export const indexing = released || mode === "rehearsal";
 
 export const summaries = new Map([
-  ["/", "Hakliu 的个人站，展示全栈开发与 AI 作品、前端技术手记和摄影记录。"],
+  ["/", `Hakliu 的个人站。${profile.focus}，分享作品、技术手记和摄影记录。`],
   [
     "/work/",
     "浏览 Hakliu 的精选作品，从虚拟博物馆到 AI 应用，了解项目背景、交互设计与技术实现。",
@@ -41,7 +41,7 @@ export const summaries = new Map([
   ["/guestbook/", "在留言簿翻阅公开明信片，或写一张明信片给 Hakliu。"],
   [
     "/about/",
-    "了解 Hakliu 的前端开发经历、Java 后端实践和中文对话意图识别个人项目。",
+    `你好，我是 Hakliu。${profile.focus}。在这里了解我的技术实践和摄影记录。`,
   ],
   ...projects.map(
     (p) => [`/work/${p.slug}/`, `${p.name}：${p.sections[0][1]}`] as const,

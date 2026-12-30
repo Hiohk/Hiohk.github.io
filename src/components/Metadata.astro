@@ -23,7 +23,7 @@ const person = {
   "@type": "Person",
   name: "Hakliu",
   url: Astro.site?.href,
-  sameAs: [profile.github],
+  sameAs: profile.reviewed ? [profile.github] : undefined,
 };
 const schema = article
   ? {
@@ -62,7 +62,7 @@ const schema = article
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content={article ? title : "Hakliu · 全栈开发与 AI"}
+      content={article ? title : `Hakliu · ${profile.focus}`}
     />
     {article && (
       <meta property="article:published_time" content={article.date} />

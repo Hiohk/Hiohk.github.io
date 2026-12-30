@@ -105,7 +105,9 @@ npm run preview
 
 ## 部署
 
-默认构建为**预览**：所有页面 `noindex`，`robots.txt` 禁止抓取，`sitemap.xml` 不列出网址，不上报访问事件。预览不等于私密：推送 `main` 仍会公开静态页面、分享图和 RSS。不要把未获授权的资料写进仓库。
+默认构建为**公开预览**：保持 `SITE_RELEASE` 未设置或设为 `preview`，无需更改审核状态即可重新部署。所有页面 `noindex`，`robots.txt` 禁止抓取，`sitemap.xml` 不列出网址，不上报访问事件；已配置的留言服务和公开足迹查询仍可用。
+
+`profile.reviewed` 为 `false` 时，构建产物不输出工作经历、技术栈清单、教育经历、个人项目、邮箱和简历下载入口。首页改为链接「关于我」，保留技术实践和公开 GitHub 链接。通过 `npm run dev` 在本机审阅完整履历，不要对外暴露开发服务器。`noindex` 不是访问控制：推送会公开仓库源码与提交历史；站点作品、照片、文章、分享图和 RSS 也可直接访问。不要提交机密数据或将私密文件放入 `public/`。
 
 本机运行 `SITE_RELEASE=rehearsal PUBLIC_STATIC_GUESTBOOK=true npm run build`，模拟开放收录，产物隔离在 `.astro/rehearsal/`，不上传 Pages。此模式仍禁用统计，待确认的履历与 404 保留 `noindex`，不进入站点地图。草稿不会生成详情、RSS 条目或分享图。文章封面在构建时由 Sharp 与本地 Noto Sans SC 生成，不需要访客加载字体。
 

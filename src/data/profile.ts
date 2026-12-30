@@ -1,4 +1,5 @@
 export const profile = {
+  focus: "以前端为核心，探索全栈开发与 AI 应用",
   github: "https://github.com/Hiohk",
   email: import.meta.env.PUBLIC_CONTACT_EMAIL || "",
   resume: import.meta.env.PUBLIC_RESUME_URL || "",
@@ -14,6 +15,8 @@ export const profile = {
     },
   ],
 };
+
+export const showResume = import.meta.env.DEV || profile.reviewed;
 
 export const techStack = [
   [

@@ -1,4 +1,5 @@
 import { cover } from "../cover";
+import { profile } from "../data/profile";
 
 export const GET = () =>
-  cover("全栈开发与 AI", "作品  /  文章  /  生活碎片", false);
+  cover(profile.focus, "作品  /  文章  /  生活碎片", false);
