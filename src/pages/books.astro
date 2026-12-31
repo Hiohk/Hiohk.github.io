@@ -102,73 +102,77 @@ for (const book of books) {
   </main>
 </Base>
 <script>
-  const contents = document.querySelector<HTMLElement>(".contents")!;
-  const links = [...contents.querySelectorAll("a")];
-  const entries = [
-    ...document.querySelectorAll<HTMLElement>(".entries article"),
-  ];
-  const filters = document.querySelector<HTMLElement>(".shelf-filters")!;
-  const topic = filters.querySelector<HTMLSelectElement>("#book-topic")!;
-  const status = filters.querySelector<HTMLSelectElement>("#book-status");
-  const clear = filters.querySelector("button")!;
-  let visible = entries;
-  let current = -1;
-  function selectBook() {
-    const bottom =
-      scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-    const next =
-      bottom && scrollY > 0
-        ? visible.length - 1
-        : Math.max(
-            0,
-            visible.findLastIndex(
-              (el) => el.getBoundingClientRect().top <= innerHeight * 0.35,
-            ),
-          );
-    if (next === current) return;
-    contents.querySelector("[aria-current]")?.removeAttribute("aria-current");
-    current = next;
-    const link = links[entries.indexOf(visible[current])];
-    if (!link) return;
-    link.setAttribute("aria-current", "location");
-    if (contents.scrollWidth > contents.clientWidth)
-      contents.scrollLeft = link.offsetLeft - 16;
-  }
-  function filterBooks() {
-    contents.querySelector("[aria-current]")?.removeAttribute("aria-current");
-    current = -1;
-    visible = entries.filter((entry, i) => {
-      const matches =
-        (!topic.value || entry.dataset.topic === topic.value) &&
-        (!status?.value || entry.dataset.status === status.value);
-      entry.hidden = links[i].hidden = !matches;
-      return matches;
-    });
-    clear.hidden = !topic.value && !status?.value;
-    filters.querySelector("output")!.value = visible.length
-      ? `${visible.length} 本`
-      : "没有符合条件的书";
-    if (
-      entries.some((entry) => entry.hidden && `#${entry.id}` === location.hash)
-    )
-      history.replaceState(
-        history.state,
-        "",
-        location.pathname + location.search,
-      );
-    selectBook();
-  }
-  filters.hidden = false;
-  filters.onchange = filterBooks;
-  clear.onclick = () => {
-    topic.value = "";
-    if (status) status.value = "";
+  import { onPage } from "../page";
+
+  onPage(".shelf-filters", (signal) => {
+    const contents = document.querySelector<HTMLElement>(".contents")!;
+    const links = [...contents.querySelectorAll("a")];
+    const entries = [
+      ...document.querySelectorAll<HTMLElement>(".entries article"),
+    ];
+    const filters = document.querySelector<HTMLElement>(".shelf-filters")!;
+    const topic = filters.querySelector<HTMLSelectElement>("#book-topic")!;
+    const status = filters.querySelector<HTMLSelectElement>("#book-status");
+    const clear = filters.querySelector("button")!;
+    let visible = entries;
+    let current = -1;
+    function selectBook() {
+      const bottom =
+        scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+      const next =
+        bottom && scrollY > 0
+          ? visible.length - 1
+          : Math.max(
+              0,
+              visible.findLastIndex(
+                (el) => el.getBoundingClientRect().top <= innerHeight * 0.35,
+              ),
+            );
+      if (next === current) return;
+      contents.querySelector("[aria-current]")?.removeAttribute("aria-current");
+      current = next;
+      const link = links[entries.indexOf(visible[current])];
+      if (!link) return;
+      link.setAttribute("aria-current", "location");
+      if (contents.scrollWidth > contents.clientWidth)
+        contents.scrollLeft = link.offsetLeft - 16;
+    }
+    function filterBooks() {
+      contents.querySelector("[aria-current]")?.removeAttribute("aria-current");
+      current = -1;
+      visible = entries.filter((entry, i) => {
+        const matches =
+          (!topic.value || entry.dataset.topic === topic.value) &&
+          (!status?.value || entry.dataset.status === status.value);
+        entry.hidden = links[i].hidden = !matches;
+        return matches;
+      });
+      clear.hidden = !topic.value && !status?.value;
+      filters.querySelector("output")!.value = visible.length
+        ? `${visible.length} 本`
+        : "没有符合条件的书";
+      if (
+        entries.some((entry) => entry.hidden && `#${entry.id}` === location.hash)
+      )
+        history.replaceState(
+          history.state,
+          "",
+          location.pathname + location.search,
+        );
+      selectBook();
+    }
+    filters.hidden = false;
+    filters.onchange = filterBooks;
+    clear.onclick = () => {
+      topic.value = "";
+      if (status) status.value = "";
+      filterBooks();
+      topic.focus();
+    };
     filterBooks();
-    topic.focus();
-  };
-  filterBooks();
-  window.addEventListener("scroll", selectBook, { passive: true });
-  window.addEventListener("resize", selectBook);
+    window.addEventListener("scroll", selectBook, { signal, passive: true });
+    window.addEventListener("resize", selectBook, { signal });
+  });
 </script>
 <style>
   :global([data-theme="night"]) .library {

@@ -1,8 +1,12 @@
 <button
+  transition:persist="music-trigger"
   id="site-music"
   type="button"
   aria-label="背景音乐"
-  aria-pressed="false"
+  aria-expanded="false"
+  aria-controls="music-panel"
+  aria-haspopup="dialog"
+  title="背景音乐"
   hidden
 >
   <svg
@@ -32,50 +36,6 @@
     ))}
   </svg>
 </button>
-<audio id="site-track" preload="none" loop src="/audio/glimmer.mp3"></audio>
-<span class="music-status" role="status"></span>
-
-<script>
-  const button = document.querySelector<HTMLButtonElement>("#site-music")!;
-  const track = document.querySelector<HTMLAudioElement>("#site-track")!;
-  const message = track.nextElementSibling!;
-  track.volume = 0.16;
-  button.hidden = false;
-  let notice: number;
-  const work = document.body.classList.contains("work-site");
-  if (!work) button.title = "播放背景音乐";
-
-  function sync() {
-    button.setAttribute("aria-pressed", String(!track.paused));
-    if (work) return;
-    button.title = track.paused ? "播放背景音乐" : "暂停背景音乐";
-    if (track.error) return;
-    clearTimeout(notice);
-    message.textContent = track.paused ? "音乐已暂停" : "正在播放背景音乐";
-    notice = window.setTimeout(() => (message.textContent = ""), 1500);
-  }
-
-  track.addEventListener(work ? "play" : "playing", sync);
-  track.addEventListener("pause", sync);
-  button.addEventListener("click", async () => {
-    if (!track.paused) {
-      track.pause();
-      return;
-    }
-    message.textContent = "";
-    if (track.error) track.load();
-    try {
-      await track.play();
-    } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") return;
-      track.pause();
-      clearTimeout(notice);
-      button.setAttribute("aria-pressed", "false");
-      if (!work) button.title = "重试播放背景音乐";
-      message.textContent = "音乐播放失败，请点击重试";
-    }
-  });
-</script>
 
 <style>
   #site-music:not([hidden]) {
@@ -96,12 +56,11 @@
     position: absolute;
     inset: -3px;
   }
-  #site-music[aria-pressed="true"] {
-    background: var(--ink);
-    color: var(--bg);
+  body header #site-music[data-playing] {
+    color: var(--ui-accent, var(--blue));
   }
   @media (hover: hover) {
-    #site-music[aria-pressed="false"]:hover {
+    #site-music:hover {
       color: var(--blue);
     }
   }
@@ -115,7 +74,7 @@
     }
   }
   @media (prefers-reduced-motion: no-preference) {
-    [aria-pressed="true"] .wave rect {
+    [data-playing] .wave rect {
       transform-origin: center;
       animation: equalize 1.1s ease-in-out infinite alternate;
     }
@@ -137,19 +96,8 @@
       transform: scaleY(1);
     }
   }
-  [aria-pressed="false"] .wave,
-  [aria-pressed="true"] .note,
-  .music-status:empty {
+  :not([data-playing]) > .wave,
+  [data-playing] .note {
     display: none;
-  }
-  .music-status {
-    position: absolute;
-    top: 100%;
-    right: 4vw;
-    background: var(--bg);
-    color: var(--ink);
-    padding: 8px 12px;
-    border-radius: 10px;
-    font-size: 14px;
   }
 </style>

@@ -17,13 +17,17 @@ import "../styles/guestbook.css";
     写明信片
   </button>
   <script>
-    document.querySelector<HTMLButtonElement>("#compose")!.onclick = () => {
-      if (!document.querySelector<HTMLElement>(".receipt")!.hidden)
-        document.querySelector<HTMLButtonElement>(".receipt button")!.click();
-      const field = document.querySelector("textarea")!;
-      field.focus();
-      field.scrollIntoView({ block: "center" });
-    };
+    import { onPage } from "../page";
+
+    onPage("#compose", () => {
+      document.querySelector<HTMLButtonElement>("#compose")!.onclick = () => {
+        if (!document.querySelector<HTMLElement>(".receipt")!.hidden)
+          document.querySelector<HTMLButtonElement>(".receipt button")!.click();
+        const field = document.querySelector("textarea")!;
+        field.focus();
+        field.scrollIntoView({ block: "center" });
+      };
+    });
   </script>
   <main class="postal">
     <section class="writing-desk" id="write">

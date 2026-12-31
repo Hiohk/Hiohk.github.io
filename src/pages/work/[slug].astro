@@ -86,10 +86,14 @@ const back = "/work/#" + p.slug;
   </dialog>
 </Base>
 <script>
-  const viewer = document.querySelector<HTMLDialogElement>(".viewer")!;
-  document.querySelector<HTMLButtonElement>(".screen")!.onclick = () =>
-    viewer.showModal();
-  viewer.onclick = (e) => {
-    if (e.target === viewer) viewer.close();
-  };
+  import { onPage } from "../../page";
+
+  onPage(".screen", () => {
+    const viewer = document.querySelector<HTMLDialogElement>(".viewer")!;
+    document.querySelector<HTMLButtonElement>(".screen")!.onclick = () =>
+      viewer.showModal();
+    viewer.onclick = (e) => {
+      if (e.target === viewer) viewer.close();
+    };
+  });
 </script>

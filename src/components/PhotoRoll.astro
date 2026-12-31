@@ -71,96 +71,105 @@ const shots = [...moments].sort(
   </div>
 </section>
 <script>
-  const near = new IntersectionObserver((entries) => {
-    for (const { target, isIntersecting } of entries) {
-      if (!isIntersecting || !(target instanceof HTMLImageElement)) continue;
-      target.src = target.dataset.preview!;
-      near.unobserve(target);
+  import { onPage } from "../page";
+
+  onPage(".frames", (signal) => {
+    const near = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting || !(target instanceof HTMLImageElement)) continue;
+        target.src = target.dataset.preview!;
+        near.unobserve(target);
+      }
+    }, {rootMargin: "75% 100%"});
+    document.querySelectorAll(".frames img[data-preview]").forEach(image => near.observe(image));
+    const frames = document.querySelector<HTMLElement>(".frames")!;
+    const photos = [...frames.querySelectorAll("a")];
+    const paging = document.querySelector<HTMLElement>(".paging")!;
+    const [prev, next] = paging.querySelectorAll("button");
+    const output = paging.querySelector("output")!;
+    const number = (n: number) => String(n).padStart(2, "0");
+    const offset = (photo: HTMLElement) =>
+      Math.min(
+        photo.offsetLeft - photos[0].offsetLeft,
+        frames.scrollWidth - frames.clientWidth,
+      );
+    function current() {
+      return photos.reduce(
+        (chosen, photo, i) =>
+          Math.abs(offset(photo) - frames.scrollLeft) <
+          Math.abs(offset(photos[chosen]) - frames.scrollLeft)
+            ? i
+            : chosen,
+        0,
+      );
     }
-  }, {rootMargin: "75% 100%"});
-  document.querySelectorAll(".frames img[data-preview]").forEach(image => near.observe(image));
-  const frames = document.querySelector<HTMLElement>(".frames")!;
-  const photos = [...frames.querySelectorAll("a")];
-  const paging = document.querySelector<HTMLElement>(".paging")!;
-  const [prev, next] = paging.querySelectorAll("button");
-  const output = paging.querySelector("output")!;
-  const number = (n: number) => String(n).padStart(2, "0");
-  const offset = (photo: HTMLElement) =>
-    Math.min(
-      photo.offsetLeft - photos[0].offsetLeft,
-      frames.scrollWidth - frames.clientWidth,
-    );
-  function current() {
-    return photos.reduce(
-      (chosen, photo, i) =>
-        Math.abs(offset(photo) - frames.scrollLeft) <
-        Math.abs(offset(photos[chosen]) - frames.scrollLeft)
-          ? i
-          : chosen,
-      0,
-    );
-  }
-  function sync() {
-    const i = current();
-    paging.style.setProperty(
-      "--portion",
-      ((i + 1) / photos.length) * 100 + "%",
-    );
-    prev.disabled = i === 0;
-    next.disabled = i === photos.length - 1;
-    const label = number(i + 1) + " / " + number(photos.length);
-    if (output.value !== label) output.value = label;
-  }
-  function step(dir: number) {
-    frames.dataset.manual = "true";
-    const target = photos[current() + dir];
-    if (target) frames.scrollTo({ left: offset(target) });
-  }
-  frames.addEventListener("focusin", (e) => {
-    if (e.target instanceof Element && e.target.matches(":focus-visible"))
+    function sync() {
+      const i = current();
+      paging.style.setProperty(
+        "--portion",
+        ((i + 1) / photos.length) * 100 + "%",
+      );
+      prev.disabled = i === 0;
+      next.disabled = i === photos.length - 1;
+      const label = number(i + 1) + " / " + number(photos.length);
+      if (output.value !== label) output.value = label;
+    }
+    function step(dir: number) {
       frames.dataset.manual = "true";
-  });
-  let origin: Touch | undefined;
-  frames.addEventListener(
-    "touchstart",
-    (e) => {
-      origin = e.touches[0];
-    },
-    { passive: true },
-  );
-  frames.addEventListener(
-    "touchmove",
-    (e) => {
-      if (!origin) return;
-      const dx = Math.abs(e.touches[0].clientX - origin.clientX);
-      const dy = Math.abs(e.touches[0].clientY - origin.clientY);
-      if (Math.max(dx, dy) < 8) return;
-      if (dx > dy) frames.dataset.manual = "true";
-      origin = undefined;
-    },
-    { passive: true },
-  );
-  frames.addEventListener(
-    "wheel",
-    (e) => {
-      if (Math.abs(e.deltaX) > Math.abs(e.deltaY))
+      const target = photos[current() + dir];
+      if (target) frames.scrollTo({ left: offset(target) });
+    }
+    frames.addEventListener("focusin", (e) => {
+      if (e.target instanceof Element && e.target.matches(":focus-visible"))
         frames.dataset.manual = "true";
-    },
-    { passive: true },
-  );
-  prev.onclick = () => step(-1);
-  next.onclick = () => step(1);
-  frames.addEventListener("scroll", sync, { passive: true });
-  frames.addEventListener("keydown", (e) => {
-    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-    e.stopPropagation();
-    e.preventDefault();
-    frames.focus({ preventScroll: true });
-    step(e.key === "ArrowLeft" ? -1 : 1);
+    });
+    let origin: Touch | undefined;
+    frames.addEventListener(
+      "touchstart",
+      (e) => {
+        origin = e.touches[0];
+      },
+      { passive: true },
+    );
+    frames.addEventListener(
+      "touchmove",
+      (e) => {
+        if (!origin) return;
+        const dx = Math.abs(e.touches[0].clientX - origin.clientX);
+        const dy = Math.abs(e.touches[0].clientY - origin.clientY);
+        if (Math.max(dx, dy) < 8) return;
+        if (dx > dy) frames.dataset.manual = "true";
+        origin = undefined;
+      },
+      { passive: true },
+    );
+    frames.addEventListener(
+      "wheel",
+      (e) => {
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY))
+          frames.dataset.manual = "true";
+      },
+      { passive: true },
+    );
+    prev.onclick = () => step(-1);
+    next.onclick = () => step(1);
+    frames.addEventListener("scroll", sync, { passive: true });
+    frames.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.stopPropagation();
+      e.preventDefault();
+      frames.focus({ preventScroll: true });
+      step(e.key === "ArrowLeft" ? -1 : 1);
+    });
+    const observer = new ResizeObserver(sync);
+    observer.observe(frames);
+    signal.addEventListener("abort", () => {
+      near.disconnect();
+      observer.disconnect();
+    });
+    paging.hidden = false;
+    sync();
   });
-  new ResizeObserver(sync).observe(frames);
-  paging.hidden = false;
-  sync();
 </script>
 <style>
   .roll {

@@ -504,3 +504,23 @@ main.about {
     break-inside: avoid;
   }
 }
+body.life-site header .tools a[data-github] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 14px;
+  font: 600 14px/1.2 var(--ui-font);
+}
+@media (max-width: 800px) {
+  body.life-site header .tools a[data-github] {
+    padding: 0;
+    width: 44px;
+  }
+  header [data-github] span {
+    display: none;
+  }
+}

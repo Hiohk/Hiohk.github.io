@@ -4,7 +4,7 @@ export const statsEndpoint =
     ? worker + "/api/stats"
     : "/api/stats";
 const token = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
-const disabled =
+const disabled = () =>
   document.documentElement.dataset.analytics !== "enabled" ||
   location.origin !== "https://hiohk.github.io" ||
   (import.meta.env.PUBLIC_STATIC_GUESTBOOK === "true" && !worker) ||
@@ -46,6 +46,7 @@ function start() {
     const script = document.createElement("script");
     script.src = "https://static.cloudflareinsights.com/beacon.min.js";
     script.dataset.cfBeacon = JSON.stringify({ token });
+    script.dataset.astroTransitionPersist = "cf-beacon";
     script.defer = true;
     document.head.append(script);
   }
@@ -77,6 +78,11 @@ function start() {
       { threshold: 0.5 },
     );
     observer.observe(resume);
+    document.addEventListener("astro:before-swap", () => {
+      clearTimeout(timer);
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", check);
+    }, { once: true });
     document.addEventListener("visibilitychange", check);
   }
   const github = document.querySelector("[data-github]");
@@ -88,10 +94,19 @@ function start() {
     if ((e as MouseEvent).button === 1) outgoing(e);
   });
 }
-if (!disabled) {
+function visit() {
+  firstRequest = undefined;
+  if (disabled()) return;
   document.addEventListener("visibilitychange", start);
   start();
 }
+document.addEventListener("astro:before-swap", (event) => {
+  document.removeEventListener("visibilitychange", start);
+  const beacon = document.querySelector("script[data-cf-beacon]");
+  if (beacon) event.newDocument.head.append(beacon.cloneNode());
+});
+document.addEventListener("astro:after-swap", visit);
+visit();
 export function initialPageView() {
   return firstRequest;
 }

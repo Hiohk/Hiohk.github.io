@@ -11,6 +11,7 @@ export function createGallery(
   images: (HTMLImageElement | null)[],
   select: (index: number, dir: number) => void,
   open: () => void,
+  signal: AbortSignal,
 ) {
   const cards = Array.from(root.querySelectorAll("button"));
   const size = document.querySelector<HTMLInputElement>(".gallery-size input")!;
@@ -21,6 +22,7 @@ export function createGallery(
   function prepare() {
     return (loading ??= import("./photo-surface")
       .then(({ createSurface }) => {
+        if (signal.aborted) return;
         surface = createSurface(root, images, radius, paint);
         paint();
       })
@@ -56,7 +58,7 @@ export function createGallery(
     timer = 0;
   }
   function paint() {
-    if (root.hidden || document.hidden || !h || !w) return;
+    if (signal.aborted || root.hidden || document.hidden || !h || !w) return;
     const refocus = cards.includes(document.activeElement as HTMLButtonElement);
     const nearest = wrap(Math.round(position));
     if (current !== nearest) {
@@ -144,9 +146,8 @@ export function createGallery(
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) reset(order[current]);
     else resize();
-  });
-  window.addEventListener("pagehide", (event) => {
-    if (event.persisted) return;
+  }, { signal });
+  signal.addEventListener("abort", () => {
     clearWheel();
     cancelAnimationFrame(raf);
     observer.disconnect();
@@ -255,7 +256,7 @@ export function createGallery(
         );
       }, 125);
     },
-    { passive: false },
+    { signal, passive: false },
   );
   root.onpointerdown = (e) => {
     if (e.button !== 0 || !e.isPrimary) return;

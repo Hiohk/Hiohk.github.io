@@ -1,4 +1,4 @@
-/* Cross-document transitions preserve ordinary links, native history and WebGL teardown. */
+/* Keep native transitions for full navigations outside the client router. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;

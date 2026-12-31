@@ -1,0 +1,76 @@
+---
+import Base from "../layouts/Base.astro";
+import MusicPanel from "../components/MusicPanel.astro";
+import "../styles/music.css";
+---
+
+<Base active="music" title="音乐空间">
+  <a slot="tools" href="/" id="music-return">
+    ← 返回首页
+  </a>
+  <main id="music-space">
+    <h1>音乐空间</h1>
+    <MusicPanel />
+    <section class="library" aria-label="曲库">
+      <div class="views" role="group" aria-label="切换视图">
+        <button data-view="queue" aria-pressed="true">
+          播放队列
+        </button>
+        <button data-view="stars" aria-pressed="false">
+          收藏
+        </button>
+        <button data-view="lyrics" aria-pressed="false">
+          歌词
+        </button>
+      </div>
+      <ol id="song-list" aria-label="播放队列"></ol>
+      <template id="song-row">
+        <li>
+          <button class="choose">
+            <span></span>
+            <strong></strong>
+            <small></small>
+          </button>
+          <button class="remove" aria-label="移出队列">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              aria-hidden="true"
+            >
+              <path d="m3 3 10 10M13 3 3 13" />
+            </svg>
+          </button>
+        </li>
+      </template>
+      <div
+        id="lyric-lines"
+        hidden
+        tabindex="0"
+        role="region"
+        aria-label="当前曲目歌词"
+      ></div>
+      <p id="music-empty" hidden></p>
+      <div class="imports">
+        <button id="add-songs">＋ 添加本机音乐</button>
+        <button id="add-lyrics" hidden>
+          导入歌词
+        </button>
+        <input
+          type="file"
+          accept="audio/*,.flac,.m4a,.ogg,.opus"
+          multiple
+          hidden
+        />
+        <input type="file" accept=".lrc,.txt" hidden />
+        <p id="local-note">仅本机播放，不上传。刷新后需重新选择。</p>
+      </div>
+      <p id="music-message" role="status"></p>
+      <noscript>请启用 JavaScript 播放音乐。</noscript>
+    </section>
+  </main>
+</Base>
+<script src="../music-space.ts"></script>

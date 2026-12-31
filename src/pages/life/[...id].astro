@@ -29,8 +29,12 @@ const months = [...new Set(moments.map((m) => m.date.slice(0, 7)))];
     </svg>
   </button>
   <script>
-    document.querySelector<HTMLButtonElement>("#expand-photo")!.onclick = () =>
-      document.querySelector<HTMLButtonElement>(".exposure")!.click();
+    import { onPage } from "../../page";
+
+    onPage("#expand-photo", () => {
+      document.querySelector<HTMLButtonElement>("#expand-photo")!.onclick = () =>
+        document.querySelector<HTMLButtonElement>(".exposure")!.click();
+    });
   </script>
   <div
     slot="album-controls"

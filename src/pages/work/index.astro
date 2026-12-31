@@ -26,13 +26,17 @@ import "../../styles/work.css";
     ))}
   </main>
   <script>
-    const toggle = document.querySelector<HTMLButtonElement>("#layout")!;
-    const grid = document.querySelector<HTMLElement>("#selection")!;
-    toggle.onclick = () => {
-      grid.hidden = !grid.hidden;
-      document.querySelector<HTMLElement>(".archive")!.hidden = !grid.hidden;
-      toggle.textContent = grid.hidden ? "网格视图" : "列表视图";
-    };
+    import { onPage } from "../../page";
+
+    onPage("#layout", () => {
+      const toggle = document.querySelector<HTMLButtonElement>("#layout")!;
+      const grid = document.querySelector<HTMLElement>("#selection")!;
+      toggle.onclick = () => {
+        grid.hidden = !grid.hidden;
+        document.querySelector<HTMLElement>(".archive")!.hidden = !grid.hidden;
+        toggle.textContent = grid.hidden ? "网格视图" : "列表视图";
+      };
+    });
   </script>
   <main class="archive" id="archive" hidden>
     <section class="index-rail">
@@ -99,80 +103,84 @@ import "../../styles/work.css";
   </main>
 </Base>
 <script>
-  const links = [
-    ...document.querySelectorAll<HTMLAnchorElement>(".project-link"),
-  ];
-  const images = [...document.querySelectorAll<HTMLAnchorElement>(".art")];
-  const specs = [...document.querySelectorAll<HTMLElement>(".specs dl")];
-  const preview = document.querySelector<HTMLElement>(".showcase")!;
-  let current = 0;
-  function show(index: number) {
-    current = (index + links.length) % links.length;
-    links.forEach((link, i) => {
-      const on = i === current;
-      if (on) link.setAttribute("aria-current", "true");
-      else link.removeAttribute("aria-current");
-      images[i].ariaHidden = String(!on);
-      images[i].tabIndex = on ? 0 : -1;
-      specs[i].hidden = !on;
-    });
-    history.replaceState(
-      { ...history.state, project: links[current].dataset.key },
-      "",
-    );
-  }
-  const requested = location.hash.slice(1);
-  const saved = links.findIndex(
-    (link) => link.dataset.key === (history.state?.project ?? requested),
-  );
-  if (requested && saved >= 0)
-    document.querySelector<HTMLButtonElement>("#layout")!.click();
-  show(Math.max(0, saved));
-  links.forEach((link, i) => {
-    link.addEventListener("pointerenter", (e) => {
-      if (e.pointerType === "mouse") show(i);
-    });
-    link.addEventListener("focus", () => show(i));
-    link.addEventListener("click", () => show(i));
-  });
-  document
-    .querySelectorAll<HTMLButtonElement>(".cycle button")
-    .forEach((btn, i) => (btn.onclick = () => show(current + (i ? 1 : -1))));
-  document.addEventListener("keydown", (e) => {
-    if (preview.closest("[hidden]")) return;
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-      if (!document.activeElement?.matches(".project-link")) return;
+  import { onPage } from "../../page";
+
+  onPage("#layout", (signal) => {
+    const links = [
+      ...document.querySelectorAll<HTMLAnchorElement>(".project-link"),
+    ];
+    const images = [...document.querySelectorAll<HTMLAnchorElement>(".art")];
+    const specs = [...document.querySelectorAll<HTMLElement>(".specs dl")];
+    const preview = document.querySelector<HTMLElement>(".showcase")!;
+    let current = 0;
+    function show(index: number) {
+      current = (index + links.length) % links.length;
+      links.forEach((link, i) => {
+        const on = i === current;
+        if (on) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+        images[i].ariaHidden = String(!on);
+        images[i].tabIndex = on ? 0 : -1;
+        specs[i].hidden = !on;
+      });
+      history.replaceState(
+        { ...history.state, project: links[current].dataset.key },
+        "",
+      );
     }
-    const dir = ["ArrowLeft", "ArrowUp"].includes(e.key)
-      ? -1
-      : ["ArrowRight", "ArrowDown"].includes(e.key)
-        ? 1
-        : 0;
-    if (!dir) return;
-    e.preventDefault();
-    show(current + dir);
-    links[current].focus({ preventScroll: true });
-  });
-  let start: number | undefined;
-  preview.addEventListener(
-    "touchstart",
-    (e) => {
-      start = e.touches[0].clientX;
-    },
-    { passive: true },
-  );
-  preview.addEventListener(
-    "touchend",
-    (e) => {
-      if (start === undefined) return;
-      const dx = e.changedTouches[0].clientX - start;
-      if (Math.abs(dx) > 44) {
-        e.preventDefault();
-        show(current - Math.sign(dx));
+    const requested = location.hash.slice(1);
+    const saved = links.findIndex(
+      (link) => link.dataset.key === (history.state?.project ?? requested),
+    );
+    if (requested && saved >= 0)
+      document.querySelector<HTMLButtonElement>("#layout")!.click();
+    show(Math.max(0, saved));
+    links.forEach((link, i) => {
+      link.addEventListener("pointerenter", (e) => {
+        if (e.pointerType === "mouse") show(i);
+      });
+      link.addEventListener("focus", () => show(i));
+      link.addEventListener("click", () => show(i));
+    });
+    document
+      .querySelectorAll<HTMLButtonElement>(".cycle button")
+      .forEach((btn, i) => (btn.onclick = () => show(current + (i ? 1 : -1))));
+    document.addEventListener("keydown", (e) => {
+      if (preview.closest("[hidden]")) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        if (!document.activeElement?.matches(".project-link")) return;
       }
-      start = undefined;
-    },
-    { passive: false },
-  );
+      const dir = ["ArrowLeft", "ArrowUp"].includes(e.key)
+        ? -1
+        : ["ArrowRight", "ArrowDown"].includes(e.key)
+          ? 1
+          : 0;
+      if (!dir) return;
+      e.preventDefault();
+      show(current + dir);
+      links[current].focus({ preventScroll: true });
+    }, { signal });
+    let start: number | undefined;
+    preview.addEventListener(
+      "touchstart",
+      (e) => {
+        start = e.touches[0].clientX;
+      },
+      { passive: true },
+    );
+    preview.addEventListener(
+      "touchend",
+      (e) => {
+        if (start === undefined) return;
+        const dx = e.changedTouches[0].clientX - start;
+        if (Math.abs(dx) > 44) {
+          e.preventDefault();
+          show(current - Math.sign(dx));
+        }
+        start = undefined;
+      },
+      { passive: false },
+    );
+  });
 </script>

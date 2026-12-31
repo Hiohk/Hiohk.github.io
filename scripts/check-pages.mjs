@@ -22,6 +22,11 @@ try {
       reducedMotion: "reduce",
     });
     const errors = [];
+    let audioRequests = 0;
+    page.on("request", (request) => {
+      if (new URL(request.url()).pathname.startsWith("/audio/"))
+        audioRequests++;
+    });
     page.on("pageerror", (error) => errors.push(error.message));
     await page.route("**/*", (route) => {
       const url = new URL(route.request().url());
@@ -64,6 +69,219 @@ try {
     await page.waitForSelector("#dock:focus-within");
     await page.keyboard.press("Escape");
     assert.ok(await page.locator("#menu:focus").count());
+    await page.click("#site-music");
+    assert.equal(audioRequests, 0);
+    await page.click("#music-panel .play");
+    await page.waitForFunction(
+      () => document.querySelector("audio").currentTime > 0,
+    );
+    await page.evaluate(() => {
+      window.track = document.querySelector("audio");
+      window.pauses = 0;
+      window.track.addEventListener("pause", () => window.pauses++);
+    });
+    await page.keyboard.press("Escape");
+    assert.ok(await page.locator("#site-music:focus").count());
+    async function dock(path) {
+      await page.click("#menu");
+      await page.click(`#dock a[href="${path}"]`);
+      await page.waitForURL(path);
+    }
+    let last = 0;
+    async function continuous() {
+      await page.waitForFunction(
+        (time) => window.track?.currentTime > time,
+        last,
+      );
+      last = await page.evaluate(() => {
+        const nodes = document.querySelectorAll("audio");
+        if (nodes.length !== 1 || nodes[0] !== window.track || window.pauses)
+          throw Error("Audio replaced, duplicated or interrupted");
+        return window.track.currentTime;
+      });
+    }
+    await dock("/writing/");
+    await continuous();
+    await page.fill("#search", "临界阻尼");
+    await page.click('#results a[href="/writing/orbit/"]');
+    await page.waitForSelector(".fold-code");
+    assert.equal(
+      await page
+        .locator("[data-catalog-return]")
+        .first()
+        .evaluate((link) => new URL(link.href).searchParams.get("q")),
+      "临界阻尼",
+    );
+    await continuous();
+    await dock("/life/");
+    await continuous();
+    await dock("/about/");
+    await continuous();
+    const github = page.locator("header [data-github]");
+    const box = await github.boundingBox();
+    assert.ok(box.height >= 44 && box.width >= 44);
+    assert.equal(await github.locator("span").isVisible(), width > 800);
+    await page.click(".brand");
+    await page.waitForSelector(".orbit.ready");
+    await continuous();
+    await page.goBack();
+    await page.waitForSelector(".about");
+    await continuous();
+    await page.goForward();
+    await page.waitForSelector(".orbit.ready");
+    await continuous();
+    await page.click("#site-music");
+    await page.click('#music-panel a[href="/music/"]');
+    await page.waitForSelector("#music-space .play");
+    await continuous();
+    assert.equal(await page.locator("#song-list li").count(), 5);
+    assert.equal(await page.locator("[data-skip]:visible").count(), 2);
+    await page.click("#music-return");
+    await page.waitForSelector(".orbit.ready");
+    await continuous();
+    await page.click("#site-music");
+    await page.click("#music-panel .play");
+    await page.waitForFunction(() => window.track.paused);
+    const paused = await page.evaluate(() => window.track.currentTime);
+    await dock("/guestbook/");
+    await page.click(".pile");
+    await page.waitForSelector(".read-mail[open]");
+    await page.keyboard.press("Escape");
+    await dock("/writing/");
+    await page.fill("#search", "临界阻尼");
+    await page.waitForSelector("#results mark");
+    assert.equal(await page.evaluate(() => window.track.currentTime), paused);
+    await page.click("#site-music");
+    await page.locator("#music-panel input").first().press("PageUp");
+    await page.locator("#music-panel input").last().press("End");
+    await page.click(".volume button:first-child");
+    await page.waitForFunction(
+      () => window.track.muted && window.track.currentTime > 1,
+    );
+    const saved = await page.evaluate(() => window.track.currentTime);
+    const beforeReload = audioRequests;
+    await page.reload();
+    await page.click("#site-music");
+    assert.equal(audioRequests, beforeReload);
+    assert.ok(
+      await page
+        .locator("audio")
+        .evaluate((a) => a.paused && a.muted && a.volume === 1),
+    );
+    await page.route("**/audio/glimmer.mp3", (route) => route.abort(), {
+      times: 1,
+    });
+    await page.click("#music-panel .play");
+    await page.waitForSelector(".play[data-error]");
+    await page.click("#music-panel .play");
+    await page.waitForFunction(
+      (time) => document.querySelector("audio").currentTime >= time,
+      saved,
+    );
+    await page.click(".brand");
+    await page.waitForSelector(".orbit.ready");
+    await page.locator("[data-open]").first().dispatchEvent("click");
+    await page.waitForSelector(".orbit dialog[open]");
+    await page.keyboard.press("Escape");
+    await page.waitForSelector(".orbit dialog[open]", { state: "hidden" });
+    await page.goto("/music/");
+    await page.click(".favorite");
+    await page.reload();
+    await page.waitForSelector('.favorite[aria-pressed="true"]');
+    await page.click(".play");
+    await page.waitForFunction(
+      () => document.querySelector("audio").currentTime > 0,
+    );
+    await page.evaluate(() => {
+      window.track = document.querySelector("audio");
+      window.track.currentTime = 10;
+    });
+    for (const [id, title] of [
+      ["morning-dust", "晨光微尘"],
+      ["paper-rain", "雨落纸页"],
+      ["blue-window", "蓝调窗口"],
+      ["zero-orbit", "失重轨道"],
+    ]) {
+      await page.click('[data-skip="1"]');
+      await page.waitForFunction(
+        (name) =>
+          window.track.currentSrc.endsWith(`/audio/${name}.mp3`) &&
+          window.track.duration > 90 &&
+          window.track.currentTime > 0,
+        id,
+      );
+      assert.equal(await page.locator(".song strong").textContent(), title);
+    }
+    await page.evaluate(() => (window.track.currentTime = 8));
+    await dock("/about/");
+    assert.ok(
+      await page.evaluate(
+        () =>
+          window.track === document.querySelector("audio") &&
+          !window.track.paused &&
+          window.track.currentTime >= 8,
+      ),
+    );
+    const previousRequests = audioRequests;
+    await page.reload();
+    await page.click("#site-music");
+    assert.equal(audioRequests, previousRequests);
+    assert.equal(await page.locator(".song strong").textContent(), "失重轨道");
+    await page.click("#music-panel a");
+    await page.waitForSelector("#song-list li");
+    await page.evaluate(() => (window.track = document.querySelector("audio")));
+    const files = page.locator('#music-space input[type="file"]');
+    await files.first().setInputFiles("public/audio/glimmer.mp3");
+    await files.first().setInputFiles("public/audio/glimmer.mp3");
+    assert.equal(await page.locator("#song-list li").count(), 6);
+    await page.click('[data-skip="1"]');
+    await page.waitForFunction(
+      () =>
+        window.track.currentSrc.startsWith("blob:") &&
+        window.track.currentTime > 0,
+    );
+    await page.click('[data-view="stars"]');
+    assert.equal(await page.locator("#song-list li").count(), 1);
+    await page.click(".favorite");
+    assert.equal(await page.locator("#song-list li").count(), 2);
+    await page.click('[data-view="lyrics"]');
+    await page.waitForSelector("#music-empty");
+    await files.last().setInputFiles({
+      name: "markers.lrc",
+      mimeType: "text/plain",
+      buffer: Buffer.from("[00:00.00]0\n[00:12.50]1"),
+    });
+    const line = page.locator("#lyric-lines [aria-current]");
+    assert.equal(await line.textContent(), "0");
+    await page.evaluate(() => (window.track.currentTime = 14));
+    await page.waitForFunction(
+      () =>
+        document.querySelector("#lyric-lines [aria-current]")?.textContent ===
+        "1",
+    );
+    await dock("/about/");
+    await page.click("#site-music");
+    assert.ok(
+      await page.evaluate(
+        () =>
+          window.track === document.querySelector("audio") &&
+          !window.track.paused &&
+          window.track.currentTime >= 14,
+      ),
+    );
+    await page.click('[data-skip="1"]');
+    await page.waitForFunction(
+      () =>
+        window.track.currentSrc.endsWith("/glimmer.mp3") &&
+        window.track.currentTime >= 10,
+    );
+    await page.click("#music-panel a");
+    await page.waitForSelector("#song-list .remove:visible");
+    await page.click("#song-list .remove:visible");
+    assert.equal(await page.locator("#song-list li").count(), 5);
+    assert.ok(
+      await page.evaluate(() => !window.track.loop && !window.track.paused),
+    );
     await page.goto("/life/");
     await page.waitForSelector(".strip img");
     await page.waitForFunction(() =>

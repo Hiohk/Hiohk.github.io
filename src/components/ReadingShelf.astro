@@ -49,67 +49,71 @@ import BookCover from "./BookCover.astro";
   </div>
 </section>
 <script>
-  const shelf = document.querySelector<HTMLElement>(".shelf")!;
-  const info = document.querySelector<HTMLElement>(".book-info")!;
-  const covers = [...shelf.querySelectorAll("a")];
-  const captions = [...info.querySelectorAll("a")];
-  const [prev, next] = info.querySelectorAll("button");
-  let active = 0;
-  function display(index: number) {
-    const count = covers.length;
-    active = (index + count) % count;
-    covers.forEach((el, i) => {
-      const distance =
-        ((i - active + count + Math.floor(count / 2)) % count) -
-        Math.floor(count / 2);
-      el.style.setProperty("--depth", String(Math.abs(distance)));
-      // Give the larger central covers more room without widening the whole row.
-      el.style.setProperty(
-        "--position",
-        String(
-          distance + Math.sign(distance) * (3 - Math.abs(distance)) * 0.08,
-        ),
-      );
-      el.style.zIndex = String(count - Math.abs(distance));
-      el.tabIndex = i === active ? 0 : -1;
-      el.setAttribute("aria-current", String(i === active));
-      captions[i].hidden = i !== active;
-    });
-  }
-  covers.forEach((el, i) =>
-    el.addEventListener("click", (e) => {
-      if (i === active || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
-        return;
+  import { onPage } from "../page";
+
+  onPage(".shelf", () => {
+    const shelf = document.querySelector<HTMLElement>(".shelf")!;
+    const info = document.querySelector<HTMLElement>(".book-info")!;
+    const covers = [...shelf.querySelectorAll("a")];
+    const captions = [...info.querySelectorAll("a")];
+    const [prev, next] = info.querySelectorAll("button");
+    let active = 0;
+    function display(index: number) {
+      const count = covers.length;
+      active = (index + count) % count;
+      covers.forEach((el, i) => {
+        const distance =
+          ((i - active + count + Math.floor(count / 2)) % count) -
+          Math.floor(count / 2);
+        el.style.setProperty("--depth", String(Math.abs(distance)));
+        // Give the larger central covers more room without widening the whole row.
+        el.style.setProperty(
+          "--position",
+          String(
+            distance + Math.sign(distance) * (3 - Math.abs(distance)) * 0.08,
+          ),
+        );
+        el.style.zIndex = String(count - Math.abs(distance));
+        el.tabIndex = i === active ? 0 : -1;
+        el.setAttribute("aria-current", String(i === active));
+        captions[i].hidden = i !== active;
+      });
+    }
+    covers.forEach((el, i) =>
+      el.addEventListener("click", (e) => {
+        if (i === active || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+          return;
+        e.preventDefault();
+        display(i);
+      }),
+    );
+    prev.onclick = () => display(active - 1);
+    next.onclick = () => display(active + 1);
+    shelf.onkeydown = (e) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.stopPropagation();
       e.preventDefault();
-      display(i);
-    }),
-  );
-  prev.onclick = () => display(active - 1);
-  next.onclick = () => display(active + 1);
-  shelf.onkeydown = (e) => {
-    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-    e.stopPropagation();
-    e.preventDefault();
-    display(active + (e.key === "ArrowRight" ? 1 : -1));
-    covers[active].focus({ preventScroll: true });
-  };
-  let start: number | undefined;
-  shelf.addEventListener("touchstart", (e) => (start = e.touches[0].clientX), {
-    passive: true,
+      display(active + (e.key === "ArrowRight" ? 1 : -1));
+      covers[active].focus({ preventScroll: true });
+    };
+    let start: number | undefined;
+    shelf.addEventListener("touchstart", (e) => (start = e.touches[0].clientX), {
+      passive: true,
+    });
+    shelf.addEventListener(
+      "touchend",
+      (e) => {
+        if (start === undefined) return;
+        const delta = e.changedTouches[0].clientX - start;
+        if (Math.abs(delta) > 42) display(active - Math.sign(delta));
+        start = undefined;
+      },
+      { passive: true },
+    );
+    display(0);
+    shelf.classList.add("ready");
+    info.hidden = false;
   });
-  shelf.addEventListener(
-    "touchend",
-    (e) => {
-      if (start === undefined) return;
-      const delta = e.changedTouches[0].clientX - start;
-      if (Math.abs(delta) > 42) display(active - Math.sign(delta));
-      start = undefined;
-    },
-    { passive: true },
-  );
-  display(0);
-  shelf.classList.add("ready");
-  info.hidden = false;
 </script>
 <style>
   #books {

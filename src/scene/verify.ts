@@ -31,14 +31,17 @@ async function loadClient() {
 }
 
 // Mount only after a valid submit. Each attempt gets a fresh single-use token.
-export async function verifyPostcard(sitekey: string) {
+export async function verifyPostcard(sitekey: string, signal: AbortSignal) {
+  signal.throwIfAborted();
   const api = await loadClient();
+  signal.throwIfAborted();
   const slot = document.querySelector<HTMLElement>(".verification")!;
   let id: string | undefined;
   let timer = 0;
   try {
     return await new Promise<string>((resolve, reject) => {
       timer = window.setTimeout(reject, 120000);
+      signal.addEventListener("abort", () => reject(signal.reason), { once: true });
       id = api.render(slot, {
         sitekey,
         action: "postcard",

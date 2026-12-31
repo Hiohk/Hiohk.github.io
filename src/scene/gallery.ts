@@ -454,6 +454,7 @@ export async function gallery(
     }
     environment.dispose();
     renderer.dispose();
+    renderer.forceContextLoss();
   }
   return {
     renderer,

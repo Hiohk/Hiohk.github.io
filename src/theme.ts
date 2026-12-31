@@ -1,11 +1,11 @@
 const root = document.documentElement;
-const button = document.querySelector<HTMLButtonElement>("#theme-toggle")!;
 const system = matchMedia("(prefers-color-scheme: dark)");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const key = "hakliu.theme";
 type Mode = "night" | "day";
 let preference: Mode | null = null;
 function apply(mode: Mode) {
+  const button = document.querySelector<HTMLButtonElement>("#theme-toggle")!;
   root.dataset.theme = mode;
   button.ariaPressed = String(mode === "night");
   button.title = mode === "night" ? "切换至日间" : "切换至夜间";
@@ -26,7 +26,13 @@ window.addEventListener("storage", (e) => {
   if (!e.key || e.key === key) sync();
 });
 let transition: ViewTransition | undefined;
-button.onclick = async () => {
+document.addEventListener("astro:before-swap", (event) => {
+  event.newDocument.documentElement.dataset.theme = root.dataset.theme;
+});
+document.addEventListener("astro:after-swap", sync);
+document.addEventListener("click", async (event) => {
+  const button = event.target instanceof Element && event.target.closest("#theme-toggle");
+  if (!button) return;
   const next = root.dataset.theme === "night" ? "day" : "night";
   preference = next;
   try {
@@ -56,5 +62,5 @@ button.onclick = async () => {
     delete root.dataset.reveal;
     transition = undefined;
   }
-};
+});
 export {};

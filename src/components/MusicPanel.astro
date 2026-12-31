@@ -1,0 +1,418 @@
+<audio
+  transition:persist="site-track"
+  id="site-track"
+  preload="none"
+></audio>
+<div
+  transition:persist="music-panel"
+  id="music-panel"
+  hidden
+  role="dialog"
+  aria-label="背景音乐"
+>
+  <div class="track">
+    <svg class="cover" viewBox="0 0 80 80" aria-hidden="true">
+      <defs>
+        <linearGradient id="glimmer-sky" x2=".45" y2="1">
+          <stop stop-color="#1025a6" />
+          <stop offset=".6" stop-color="#507cff" />
+          <stop offset="1" stop-color="#badfff" />
+        </linearGradient>
+      </defs>
+      <path fill="url(#glimmer-sky)" d="M0 0H80V80H0Z" />
+      <circle fill="#fff9d8" cx="49" cy="35" r="11" />
+      <path fill="#193ae0" d="M0 39Q21 51 47 43T80 37V80H0Z" />
+      {Array.from({ length: 16 }, (_, i) => (
+        <path
+          d={`M-4 ${41 + i * 2.8} q24 ${15 - i} 51 2t38 -5`}
+          stroke="#b6dcff"
+          stroke-opacity={1 - i / 20}
+          stroke-width=".8"
+          fill="none"
+        />
+      ))}
+      <path d="M19 13q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6" fill="white" />
+    </svg>
+    <div class="song">
+      <strong>Glimmer</strong>
+      <span role="status">背景音乐</span>
+    </div>
+    <button
+      type="button"
+      class="favorite"
+      aria-label="收藏当前曲目"
+      aria-pressed="false"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        width="23"
+        height="23"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        aria-hidden="true"
+      >
+        <path d="M12 21 3.7 13C-2.4 6.5 6.2-1.4 12 5.6 17.8-1.4 26.4 6.5 20.3 13Z" />
+      </svg>
+    </button>
+  </div>
+  <div class="transport">
+    <button type="button" data-skip="-1" aria-label="上一首">
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M5 4h3v16H5zm3 8 12-8v16z" />
+      </svg>
+    </button>
+    <button type="button" class="play" aria-label="播放">
+      <svg
+        viewBox="0 0 24 24"
+        width="22"
+        height="22"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path
+          class="start"
+          d="M6 4a1.5 1.5 0 0 1 2.3-1.2l13 8a1.4 1.4 0 0 1 0 2.4l-13 8A1.5 1.5 0 0 1 6 20Z"
+        />
+        <path class="pause" d="M5 4h5v16H5zm9 0h5v16h-5z" />
+        <path
+          class="retry"
+          d="M20 10a8 8 0 1 0 0 5M20 4v6h-6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </button>
+    <button type="button" data-skip="1" aria-label="下一首">
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M16 4h3v16h-3zm0 8L4 4v16z" />
+      </svg>
+    </button>
+  </div>
+  <input
+    type="range"
+    aria-label="播放进度"
+    min="0"
+    max="0"
+    value="0"
+    step="0.1"
+    disabled
+  />
+  <div class="times">
+    <span>0:00</span>
+    <span>–:––</span>
+  </div>
+  <div class="volume">
+    <button type="button" aria-label="静音" aria-pressed="false">
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M3 9h4l5-4v14l-5-4H3Z" />
+        <path class="sound" d="M16 9q2 3 0 6m3-9q5 6 0 12" />
+        <path class="silent" d="m16 10 5 5m0-5-5 5" />
+      </svg>
+    </button>
+    <input type="range" min="0" max="100" aria-label="音量" />
+    <a href="/music/">音乐空间 ↗</a>
+    <button type="button" aria-label="收起播放器">
+      <svg
+        viewBox="0 0 24 24"
+        width="20"
+        height="20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="m6 9 6 6 6-6" />
+      </svg>
+    </button>
+  </div>
+</div>
+<script src="../music.ts"></script>
+<style>
+  #music-panel {
+    --accent: var(--ui-accent, var(--blue));
+    position: fixed;
+    z-index: 120;
+    inset: var(--anchor-y) var(--anchor-x) auto auto;
+    width: min(320px, 94vw);
+    max-height: calc(100dvh - var(--anchor-y) - 12px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 20px 20px 8px;
+    border-radius: 24px;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--bg) 89%, transparent);
+    border: 1px solid color-mix(in srgb, var(--ink) 13%, transparent);
+    box-shadow:
+      0 14px 44px #04133724,
+      0 2px 6px #0413370c;
+    backdrop-filter: blur(26px) saturate(1.3);
+    -webkit-backdrop-filter: blur(26px) saturate(1.3);
+    font: 500 13px/1.4 var(--ui-font, system-ui);
+  }
+  .track,
+  .volume,
+  .times,
+  .transport {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .cover {
+    flex: none;
+    width: 66px;
+    border-radius: 14px;
+  }
+  [data-art="local"] .cover {
+    filter: hue-rotate(45deg);
+  }
+  [data-art="morning-dust"] .cover {
+    filter: hue-rotate(158deg) saturate(.8) brightness(1.15);
+  }
+  [data-art="paper-rain"] .cover {
+    filter: hue-rotate(-36deg) saturate(.55);
+  }
+  [data-art="blue-window"] .cover {
+    filter: hue-rotate(-12deg) brightness(.85);
+  }
+  [data-art="zero-orbit"] .cover {
+    filter: hue-rotate(34deg) brightness(.82);
+  }
+  .song {
+    min-width: 0;
+  }
+  strong {
+    display: block;
+    font:
+      800 20px/1.5 Inter,
+      sans-serif;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .favorite,
+  #music-panel:not([data-multiple]) [data-skip] {
+    display: none;
+  }
+  .favorite[aria-pressed="true"] svg {
+    fill: currentColor;
+    color: var(--accent);
+  }
+  .transport {
+    gap: 0;
+  }
+  :global(body:not(.music-site)) #music-panel:not([data-multiple]) .track {
+    padding-right: 56px;
+    justify-content: flex-start;
+  }
+  :global(body:not(.music-site)) #music-panel:not([data-multiple]) .transport {
+    position: absolute;
+    right: 20px;
+    top: 31px;
+  }
+  :global(body:not(.music-site)) [data-multiple] .track {
+    justify-content: flex-start;
+  }
+  :global(body:not(.music-site)) [data-multiple] .transport {
+    justify-content: center;
+    gap: 16px;
+    margin-top: 10px;
+  }
+  [role="status"],
+  .times {
+    color: color-mix(in srgb, var(--ink) 72%, var(--bg));
+  }
+  button {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+    background: transparent;
+    border: none;
+  }
+  button:hover {
+    background: var(--topbar-pill-hover, var(--paper));
+  }
+  .play {
+    background: #2547ed;
+    color: white;
+  }
+  .play:hover {
+    background: #1734cd;
+  }
+  .play:not([data-playing]) .pause,
+  .play[data-playing] .start,
+  .play:not([data-error]) .retry,
+  .play[data-error] .start,
+  [aria-pressed="true"] .sound,
+  [aria-pressed="false"] .silent {
+    display: none;
+  }
+  input {
+    appearance: none;
+    display: block;
+    margin: 0;
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    cursor: pointer;
+    background: linear-gradient(
+        to right,
+        var(--accent) var(--fill, 0%),
+        color-mix(in srgb, var(--ink) 16%, transparent) 0
+      )
+      center/100% 4px no-repeat;
+  }
+  input::-webkit-slider-thumb {
+    appearance: none;
+    background: var(--accent);
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+  }
+  input::-moz-range-thumb {
+    background: var(--accent);
+    border: none;
+  }
+  input:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  .times {
+    margin-top: -8px;
+    pointer-events: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .volume {
+    margin: 4px -10px 0;
+    gap: 8px;
+  }
+  .volume input {
+    width: 42%;
+    margin-right: auto;
+  }
+  .volume a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    flex: none;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .volume a:hover {
+    text-decoration: underline;
+  }
+  @media (max-width: 680px) {
+    #music-panel {
+      inset: auto 12px calc(52px + env(safe-area-inset-bottom)) 12px;
+      width: auto;
+      max-height: calc(100dvh - 124px - env(safe-area-inset-bottom));
+    }
+    :global(body.open) #music-panel {
+      bottom: calc(116px + env(safe-area-inset-bottom));
+    }
+  }
+  :global(#music-space) #music-panel {
+    position: static;
+    width: 100%;
+    max-height: none;
+    overflow: visible;
+    z-index: auto;
+    display: grid;
+    grid-template-rows: auto 44px auto auto auto;
+    align-content: start;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    border: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  :global(#music-space) .track {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 22px 8px;
+  }
+  :global(#music-space) .cover {
+    grid-column: 1 / -1;
+    width: 100%;
+    border-radius: 7%;
+    box-shadow: 0 14px 32px -14px #09257570;
+  }
+  :global(#music-space) strong {
+    font-size: clamp(24px, 2.4vw, 32px);
+    letter-spacing: -0.035em;
+  }
+  :global(#music-space) .favorite {
+    display: grid;
+  }
+  :global(#music-space) .transport {
+    grid-row: 4;
+    justify-content: center;
+    gap: 18px;
+    margin-block: 8px;
+  }
+  :global(#music-space) .play {
+    width: 56px;
+    height: 56px;
+  }
+  :global(#music-space) .volume a,
+  :global(#music-space) .volume button:last-child {
+    display: none;
+  }
+  :global(#music-space) .volume {
+    margin: 0;
+    justify-content: center;
+  }
+  :global(#music-space) .volume input {
+    width: 45%;
+    margin: 0 22px 0 0;
+  }
+  @media (max-width: 740px) {
+    :global(#music-space) .cover {
+      width: min(68vw, 27svh);
+      justify-self: center;
+    }
+    :global(#music-space) .track {
+      row-gap: 14px;
+    }
+    :global(#music-space) .transport {
+      margin-block: 0;
+    }
+  }
+  @media print {
+    #music-panel {
+      display: none;
+    }
+  }
+</style>

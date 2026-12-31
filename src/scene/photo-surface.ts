@@ -180,6 +180,7 @@ export function createSurface(
       m?.material.dispose();
     });
     renderer.dispose();
+    renderer.forceContextLoss();
     canvas.remove();
   }
   return { begin, place, replace, draw, snapshot, dispose };

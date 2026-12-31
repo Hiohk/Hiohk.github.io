@@ -14,29 +14,33 @@ const { slug } = Astro.props;
   </section>
 )}
 <script>
-  const demo = document.querySelector<HTMLElement>("[data-demo]");
-  if (demo) {
-    demo.hidden = false;
-    const button = demo.querySelector("button")!;
-    const lab = demo.querySelector<HTMLElement>(".lab")!;
-    const status = demo.querySelector<HTMLElement>("[role=status]")!;
-    button.onclick = async () => {
-      button.disabled = true;
-      status.textContent = "正在加载…";
-      try {
-        const { mount } = await import("../writing/demos");
-        await mount(lab, demo.dataset.demo!);
-        button.hidden = true;
-        status.textContent = "";
-        lab.querySelector("input")?.focus({ preventScroll: true });
-      } catch (error) {
-        console.error(error);
-        lab.replaceChildren();
-        button.disabled = false;
-        status.textContent = "示例加载失败，请重试。";
-      }
-    };
-  }
+  import { onPage } from "../page";
+
+  onPage("[data-demo]", () => {
+    const demo = document.querySelector<HTMLElement>("[data-demo]");
+    if (demo) {
+      demo.hidden = false;
+      const button = demo.querySelector("button")!;
+      const lab = demo.querySelector<HTMLElement>(".lab")!;
+      const status = demo.querySelector<HTMLElement>("[role=status]")!;
+      button.onclick = async () => {
+        button.disabled = true;
+        status.textContent = "正在加载…";
+        try {
+          const { mount } = await import("../writing/demos");
+          await mount(lab, demo.dataset.demo!);
+          button.hidden = true;
+          status.textContent = "";
+          lab.querySelector("input")?.focus({ preventScroll: true });
+        } catch (error) {
+          console.error(error);
+          lab.replaceChildren();
+          button.disabled = false;
+          status.textContent = "示例加载失败，请重试。";
+        }
+      };
+    }
+  });
 </script>
 <style is:global>
   .experiment {

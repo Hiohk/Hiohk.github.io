@@ -4,6 +4,12 @@ Astro 静态生成页面，TypeScript 管理交互，CSS 变量共享样式。�
 
 ## 模块与数据流
 
+`Base.astro` 使用 Astro ClientRouter。站内链接保留原生 `href`，脚本跳转用 `navigate()`。页面脚本通过 `onPage` 在匹配页面挂载，换页前用 `AbortSignal` 解绑全局事件并释放观察器、动画帧和 WebGL 资源。
+
+## 音乐空间
+
+迷你播放器与 `/music/` 通过 `transition:persist` 共享入口、面板和同一个音频节点。`music.ts` 只绑定一次，首次点击播放才加载对应音频。`playlist.ts` 中的 `library` 定义本站曲目，按队列循环；本机文件用对象 URL 播放，移出时释放 URL。LRC 时间标签驱动当前行，TXT 按行展示；本机音频和歌词均不上传，刷新后需重选。浏览器本地记住本站曲目和各自进度、音量、静音与收藏标记（本机曲目按文件名、大小和修改时间识别），刷新不会自动播放。
+
     src/
       pages/             index、work/index、work/[slug]、about、writing、life、guestbook
       layouts/           SiteLayout 负责导航、标题、分享预览和主内容区

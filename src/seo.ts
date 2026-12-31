@@ -38,6 +38,7 @@ export const summaries = new Map([
     "按年份和标签浏览技术手记，查找前端工程、空间交互与浏览器实践。",
   ],
   ["/books/", "翻阅 Hakliu 的个人书架，查看收藏的书籍与阅读记录。"],
+  ["/music/", "聆听 Glimmer、轻钢琴、雨声电钢琴、Lo-fi 爵士与氛围电子，也可选择本机音频和歌词。"],
   ["/guestbook/", "在留言簿翻阅公开明信片，或写一张明信片给 Hakliu。"],
   [
     "/about/",

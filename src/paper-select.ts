@@ -1,3 +1,5 @@
+import { onPage } from "./page";
+
 interface Controller {
   root: HTMLElement;
   trigger: HTMLButtonElement;
@@ -22,7 +24,7 @@ function optionDisplay(option: HTMLOptionElement) {
   return option.dataset.display ?? option.text;
 }
 
-function init(root: HTMLElement) {
+function init(root: HTMLElement, signal: AbortSignal) {
   if (root.dataset.paperSelectReady) return;
   root.dataset.paperSelectReady = "true";
   const trigger = root.querySelector<HTMLButtonElement>(
@@ -229,7 +231,7 @@ function init(root: HTMLElement) {
   });
 
   select.addEventListener("change", sync);
-  desktopQuery.addEventListener("change", applyMode);
+  desktopQuery.addEventListener("change", applyMode, { signal });
 
   function applyMode() {
     const desktop = desktopQuery.matches;
@@ -250,14 +252,14 @@ function init(root: HTMLElement) {
     if (!(target instanceof Node)) return;
     if (root.contains(target) || panel.contains(target)) return;
     close(false);
-  });
+  }, { signal });
   document.addEventListener("focusin", (event) => {
     if (!controller.open) return;
     const target = event.target;
     if (!(target instanceof Node)) return;
     if (root.contains(target) || panel.contains(target)) return;
     close(false);
-  });
+  }, { signal });
   document.addEventListener(
     "keydown",
     (event) => {
@@ -266,11 +268,11 @@ function init(root: HTMLElement) {
       event.stopPropagation();
       close(true);
     },
-    { capture: true },
+    { signal, capture: true },
   );
   window.addEventListener("resize", () => {
     if (controller.open) positionPanel();
-  });
+  }, { signal });
   document.addEventListener(
     "scroll",
     (event) => {
@@ -279,26 +281,23 @@ function init(root: HTMLElement) {
       if (target instanceof Node && panel.contains(target)) return;
       positionPanel();
     },
-    true,
+    { signal, capture: true },
   );
 
   controller.sync = sync;
   controller.close = close;
   controllers.set(select, controller);
+  signal.addEventListener("abort", () => openControllers.delete(controller));
   applyMode();
   sync();
 }
 
-export function initPaperSelects(scope: ParentNode = document) {
-  scope
+onPage("[data-paper-select]", (signal) => {
+  document
     .querySelectorAll<HTMLElement>("[data-paper-select]")
-    .forEach((root) => init(root));
-}
+    .forEach((root) => init(root, signal));
+});
 
 export function syncPaperSelect(select: HTMLSelectElement) {
   controllers.get(select)?.sync();
 }
-
-if (document.readyState === "loading")
-  document.addEventListener("DOMContentLoaded", () => initPaperSelects());
-else initPaperSelects();
