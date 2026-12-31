@@ -108,6 +108,8 @@ npm run preview
 
 默认构建为**公开预览**：保持 `SITE_RELEASE` 未设置或设为 `preview`，无需更改审核状态即可重新部署。所有页面 `noindex`，`robots.txt` 禁止抓取，`sitemap.xml` 不列出网址，不上报访问事件；已配置的留言服务和公开足迹查询仍可用。
 
+启用正式公开收录时，将 Pages 仓库变量 `SITE_RELEASE` 设为小写 `approved`。此模式为可收录的公开页面输出 `index,follow` 和自引用 canonical，`robots.txt` 允许抓取并声明 `/sitemap.xml`，站点地图只列公开页面；404 保留 `noindex`，草稿不生成页面、RSS 条目或站点地图条目。
+
 `profile.reviewed` 已设为 `true`，表示本人已确认公开**精简履历**：构建产物会展示 2023.07 至今的工作经历、经核实的精简技术栈、技术实践、Laya 个人项目与 96.6% / 95.5% 指标；不输出未确认的教育经历与泛化技术项；联系方式与简历入口仅在配置后显示，未配置时保留留言和打印入口。`profile.reviewed` 与搜索引擎收录相互独立：前者只控制履历是否公开，后者仍由 `SITE_RELEASE` 控制；保持默认或 `preview` 时全站仍是 `noindex`，`robots.txt` 禁止抓取，`sitemap.xml` 不列出网址。`noindex` 不是访问控制：推送会公开仓库源码与提交历史；站点作品、照片、文章、分享图和 RSS 也可直接访问。不要提交机密数据或将私密文件放入 `public/`。
 
 本机运行 `SITE_RELEASE=rehearsal PUBLIC_STATIC_GUESTBOOK=true npm run build`，模拟开放收录，产物隔离在 `.astro/rehearsal/`，不上传 Pages。此模式仍禁用统计，404 保留 `noindex`；已确认的简历与文章按模拟收录策略进入站点，但仍不会上传 Pages。草稿不会生成详情、RSS 条目或分享图。文章封面在构建时由 Sharp 与本地 Noto Sans SC 生成，不需要访客加载字体。
